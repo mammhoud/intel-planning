@@ -1,0 +1,211 @@
+---
+/**
+ * EventCheckout — the interactive half of `/events/<slug>/`.
+ *
+ * The page itself is prerendered; this block is hydrated by the
+ * `eventCheckout` Alpine component (src/lib/event-checkout.ts) which fetches
+ * the live detail payload, so seat counts and the visitor's own registration
+ * are current at the moment they book.
+ */
+import type { EventTicket } from '@/lib/api';
+
+interface Props {
+  slug: string;
+  title?: string;
+  tickets?: EventTicket[];
+  authenticated?: boolean;
+}
+
+const { slug, title = '', tickets = [], authenticated = false } = Astro.props;
+const configJson = JSON.stringify({ slug, title, tickets, authenticated });
+---
+
+<section
+  class="op-checkout card p-6 md:p-8"
+  aria-label="Registration"
+  data-island="event-checkout"
+  x-data={`eventCheckout(${configJson})`}
+  x-init="init()"
+>
+  <div class="flex items-baseline justify-between gap-3 border-b border-op-line pb-4">
+    <p class="tag-marker">registration</p>
+    <p class="font-mono text-[0.68rem] uppercase tracking-[0.09em] text-op-muted" x-show="seatsLeft !== null">
+      <span x-text="seatsLeft"></span> seats left
+    </p>
+  </div>
+
+  <div x-show="status === 'loading'" class="mt-5 space-y-3" aria-live="polite">
+    <span class="block h-5 w-40 animate-fusion-pulse rounded bg-op-line/60"></span>
+    <span class="block h-10 w-full animate-fusion-pulse rounded bg-op-line/40"></span>
+  </div>
+
+  <div x-show="status === 'error'" class="mt-5 border-l-2 border-op-link pl-4">
+    <p class="text-sm text-op-muted" x-text="errorMessage"></p>
+    <button type="button" class="btn-secondary mt-4 !px-4 !py-2 text-sm" @click="status = 'loading'; load()">
+      Try again
+    </button>
+  </div>
+
+  <div x-show="status === 'ready'" class="mt-5 space-y-5">
+    <!-- Signed out -->
+    <div x-show="!authenticated">
+      <p class="text-sm leading-relaxed text-op-muted">
+        Sign in to reserve a seat and receive your confirmation by email.
+      </p>
+      <div class="mt-4 flex flex-col gap-3 sm:flex-row">
+        <button type="button" class="btn-primary" @click.window="open = true">
+          Sign in to register
+        </button>
+        <a href="/accounts/signup/" class="btn-secondary">Create account</a>
+      </div>
+    </div>
+    <p x-show="!authenticated && status === 'ready'" class="mt-4 text-sm text-op-muted" x-text="message"></p>
+
+    <!-- Already registered -->
+    <div x-show="authenticated && seatHeld" class="border-l-2 border-op-live pl-4">
+      <p class="tag-marker mb-2" x-text="registration.status === 'waitlisted' ? 'waiting list' : 'your seat'"></p>
+      <p class="font-display text-lg text-op-ink">
+        You are registered for this event.
+      </p>
+      <p class="mt-1 text-sm text-op-muted">
+        <span x-text="registration.quantity"></span> &times;
+        <span x-text="registration.status"></span>
+        &middot;
+        <span x-text="formatMoney(registration.total)"></span>
+      </p>
+      <p
+        x-show="registration.status === 'confirmed' && registration.attendees && registration.attendees.length"
+        class="mt-2 text-xs text-op-muted"
+      >
+        <span x-text="registration.attendees.map((a) => `${a.first_name} ${a.last_name}`.trim()).filter(Boolean).join(', ')"></span>
+      </p>
+      <button
+        type="button"
+        class="btn-secondary mt-4 !px-4 !py-2 text-sm"
+        :disabled="submitting"
+        @click="refund()"
+      >
+        <span x-show="!submitting">Cancel registration</span>
+        <span x-show="submitting">Working…</span>
+      </button>
+    </div>
+
+    <!-- Booking form -->
+    <form x-show.immediate="authenticated && !seatHeld" class="space-y-5" @submit.prevent="submit()">
+      <fieldset x-show="tickets.length > 1">
+        <legend class="tag-marker mb-2">Ticket</legend>
+        <div class="space-y-2">
+          <template x-for="ticket in tickets" :key="ticket.id">
+            <label class="op-checkout__option">
+              <input
+                type="radio"
+                name="ticket"
+                :value="ticket.id"
+                :checked="ticket.id === ticketId"
+                @change="setTicket(ticket.id)"
+                :disabled="ticket.seats_remaining !== null && ticket.seats_remaining <= 0"
+              />
+              <span class="op-checkout__option-label" x-text="ticket.name"></span>
+              <span class="op-checkout__option-price" x-text="formatMoney(ticket.price)"></span>
+            </label>
+          </template>
+        </div>
+      </fieldset>
+
+      <div class="flex items-end gap-3">
+        <label class="flex-1">
+          <span class="tag-marker mb-2 block">Seats</span>
+          <input
+            type="number"
+            min="1"
+            max="20"
+            class="op-checkout__input"
+            :value="quantity"
+            @change="setQuantity($event.target.value)"
+          />
+        </label>
+        <p class="pb-2 text-right">
+          <span class="tag-marker block">Total</span>
+          <span class="font-mono text-lg text-op-ink" x-text="needsPayment ? formatMoney(total) : 'Free'"></span>
+        </p>
+      </div>
+
+      <!-- One row per seat after the booking holder, so the organiser
+           knows who is coming. Blank rows are simply not submitted. -->
+      <fieldset x-show="extraAttendees > 0" class="space-y-3">
+        <legend class="tag-marker mb-2">Attendees</legend>
+        <template x-for="(attendee, index) in attendees" :key="index">
+          <div class="op-checkout__guest">
+            <div class="grid gap-2 sm:grid-cols-2">
+              <label>
+                <span class="op-checkout__hint">First name</span>
+                <input type="text" class="op-checkout__input" autocomplete="off" x-model="attendee.first_name" />
+              </label>
+              <label>
+                <span class="op-checkout__hint">Last name</span>
+                <input type="text" class="op-checkout__input" autocomplete="off" x-model="attendee.last_name" />
+              </label>
+            </div>
+            <label class="mt-2 block">
+              <span class="op-checkout__hint">Email</span>
+              <input type="email" class="op-checkout__input" autocomplete="off" x-model="attendee.email" />
+            </label>
+          </div>
+        </template>
+      </fieldset>
+
+      <fieldset x-show="needsPayment && providers.length > 1">
+        <legend class="tag-marker mb-2">Payment method</legend>
+        <div class="grid gap-2 sm:grid-cols-2">
+          <template x-for="option in providers" :key="option">
+            <label class="op-checkout__option">
+              <input
+                type="radio"
+                name="provider"
+                :value="option"
+                :checked="provider === option"
+                @change="setProvider(option)"
+              />
+              <span class="op-checkout__option-label" x-text="providerLabel(option)"></span>
+            </label>
+          </template>
+        </div>
+      </fieldset>
+
+      <!-- Stripe Elements mounts here once the PaymentIntent exists -->
+      <div x-show="cardReady" class="op-checkout__stripe">
+        <div id="event-payment-element"></div>
+        <p class="mt-2 text-sm text-red-600 dark:text-red-400" x-show="stripeError" x-text="stripeError"></p>
+        <button type="button" class="btn-primary mt-4 w-full" :disabled="submitting" @click="confirmStripe()">
+          Pay and confirm
+        </button>
+      </div>
+
+      <button type="submit" class="btn-primary w-full" x-show="!cardReady" :disabled="!canRegister">
+        <span x-show="!submitting" x-text="needsPayment ? 'Continue to payment' : 'Reserve my seat'"></span>
+        <span x-show="submitting">Working…</span>
+      </button>
+
+      <p
+        x-show="message"
+        x-text="message"
+        role="status"
+        aria-live="polite"
+        class="text-sm"
+        :class="messageKind === 'error' ? 'text-red-600 dark:text-red-400' : 'text-op-muted'"
+      ></p>
+    </form>
+
+    <p
+      x-show="message && !authenticated"
+      x-text="message"
+      role="status"
+      aria-live="polite"
+      class="text-sm text-op-muted"
+    ></p>
+
+    <p class="text-xs leading-relaxed text-op-muted">
+      Free cancellation until the event starts.
+    </p>
+  </div>
+</section>

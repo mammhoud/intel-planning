@@ -1,0 +1,96 @@
+/* ═══════════════════════════════════════════════════════════════════
+   Educational Theme Tokens — op-educational-*
+   ─────────────────────────────────────────────────────────────────────
+   Friendly warm blue-green palette. Rounded corners, generous spacing,
+   approachable and energetic. Optimised for learning platforms,
+   classrooms, and academic portals.
+   ═══════════════════════════════════════════════════════════════════ */
+
+:root {
+  /* ── Surface / Ink ── */
+  --op-educational-paper:        60 20% 98%;
+  --op-educational-ink:          210 30% 15%;
+  --op-educational-muted:        210 12% 46%;
+  --op-educational-line:         210 18% 90%;
+  --op-educational-card:         0 0% 100%;
+  --op-educational-link:         200 80% 42%;
+  --op-educational-link-dark:    200 70% 34%;
+  --op-educational-mark:         45 95% 55%;
+  --op-educational-live:         145 60% 38%;
+
+  /* ── Brand accent palette (friendly blue + warm amber) ── */
+  --op-educational-primary:       200 80% 42%;
+  --op-educational-primary-dark:  200 70% 34%;
+  --op-educational-primary-light: 200 90% 95%;
+  --op-educational-secondary:     35 90% 50%;
+  --op-educational-secondary-light: 35 100% 96%;
+  --op-educational-accent:        15 85% 58%;
+  --op-educational-success:       145 60% 38%;
+  --op-educational-warning:       38 92% 50%;
+  --op-educational-error:         0 70% 52%;
+  --op-educational-info:          199 89% 46%;
+
+  /* ── Pastel category surfaces ── */
+  --op-educational-card-1: 48 100% 90%;
+  --op-educational-card-2: 200 100% 94%;
+  --op-educational-card-3: 145 100% 93%;
+  --op-educational-card-4: 15 100% 95%;
+
+  /* ── Spacing (generous, friendly) ── */
+  --op-educational-space-xs:  0.375rem;
+  --op-educational-space-sm:  0.625rem;
+  --op-educational-space-md:  1.25rem;
+  --op-educational-space-lg:  1.75rem;
+  --op-educational-space-xl:  2.5rem;
+  --op-educational-space-2xl: 3.5rem;
+  --op-educational-space-3xl: 5rem;
+
+  --op-educational-section-lg: 6rem;
+  --op-educational-section-xl: 8rem;
+
+  /* ── Radius (rounded, friendly) ── */
+  --op-educational-radius-sm:   0.5rem;
+  --op-educational-radius-md:   0.75rem;
+  --op-educational-radius-lg:   1rem;
+  --op-educational-radius-xl:   1.5rem;
+  --op-educational-radius-full: 9999px;
+
+  /* ── Shadows (soft, playful) ── */
+  --op-educational-shadow-card:        0 2px 8px 0 hsl(210 30% 15% / 0.05);
+  --op-educational-shadow-card-hover:  0 8px 24px 0 hsl(210 30% 15% / 0.10);
+  --op-educational-shadow-modal:       0 20px 56px 0 hsl(210 30% 15% / 0.14);
+  --op-educational-shadow-toast:       0 8px 24px 0 hsl(210 30% 15% / 0.10);
+
+  /* ── Transitions (bouncy, friendly) ── */
+  --op-educational-transition-fast:     150ms ease;
+  --op-educational-transition-standard: 250ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  --op-educational-transition-slow:     400ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  --op-educational-transition-reveal:   600ms cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* ── Z-index scale ── */
+  --op-educational-z-dropdown:       100;
+  --op-educational-z-sticky:         200;
+  --op-educational-z-modal-backdrop: 300;
+  --op-educational-z-modal:          400;
+  --op-educational-z-toast:          500;
+  --op-educational-z-tooltip:        600;
+
+  /* ── Typography (rounded, friendly) ── */
+  --op-educational-font-sans:    'Nunito', 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --op-educational-font-mono:    'JetBrains Mono', ui-monospace, monospace;
+  --op-educational-font-display: 'Nunito', 'Inter', ui-sans-serif, system-ui, sans-serif;
+}
+
+/* ── Dark mode override ── */
+.dark[data-theme="educational"],
+[data-theme="educational"].dark {
+  --op-educational-paper:      210 25% 8%;
+  --op-educational-ink:        210 20% 94%;
+  --op-educational-muted:      210 12% 64%;
+  --op-educational-line:       210 15% 18%;
+  --op-educational-card:       210 16% 11%;
+  --op-educational-link:       200 85% 70%;
+  --op-educational-link-dark:  200 75% 58%;
+  --op-educational-mark:       45 95% 62%;
+  --op-educational-live:       145 60% 50%;
+}

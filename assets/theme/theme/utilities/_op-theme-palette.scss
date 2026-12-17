@@ -1,0 +1,40 @@
+/* ═══════════════════════════════════════════════════════════════════
+   Variation: theme — token swatch grid
+     Used by the authored reference pages (templates/pages/index.html) to
+     show the measured palette. Each swatch paints its own token, so a token
+     change is visible in the visual index without touching the page.
+   ═══════════════════════════════════════════════════════════════════ */
+
+.op-theme-palette {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  gap: var(--op-theme-space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: var(--op-theme-space-sm);
+    padding: var(--op-theme-space-xs);
+    background: hsl(var(--op-theme-card));
+    border: 1px solid hsl(var(--op-theme-line));
+    border-radius: var(--op-theme-radius-md);
+    min-inline-size: 0;
+  }
+
+  li > span {
+    inline-size: 2rem;
+    block-size: 2rem;
+    border-radius: var(--op-theme-radius-sm);
+    flex: none;
+  }
+
+  code {
+    font-family: var(--op-theme-font-mono);
+    font-size: 0.6875rem;
+    color: hsl(var(--op-theme-muted));
+    overflow-wrap: anywhere;
+  }
+}

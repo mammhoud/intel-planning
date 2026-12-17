@@ -1,0 +1,47 @@
+{% extends "pages/base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Order" %} #{{ order.pk }}{% endblock %}
+
+{% block content %}
+<section class="container-fusion" style="padding-block:4rem;display:grid;gap:1.5rem;max-width:40rem;">
+  <div>
+    <p class="tag-marker" style="margin:0 0 .4rem;">{% trans "shop" %} · {% trans "order" %}</p>
+    <h1 style="font-size:1.75rem;font-weight:700;margin:0;">{% trans "Order" %} #{{ order.pk }}</h1>
+    <p style="margin:.5rem 0 0;color:hsl(var(--op-muted));font-size:.875rem;">
+      {{ order.created_at|date:"M j, Y, H:i" }} · {{ order.get_status_display }}
+      {% if order.email %}· {{ order.email }}{% endif %}
+    </p>
+  </div>
+
+  <div class="card" style="padding:1.5rem;display:grid;gap:.75rem;">
+    {% for item in order.items.all %}
+    <div style="display:flex;justify-content:space-between;gap:1rem;font-size:.9rem;">
+      <span>{{ item.quantity }}× {{ item.title }}</span>
+      <span style="font-family:'JetBrains Mono',monospace;">{{ item.line_total|floatformat:2 }}</span>
+    </div>
+    {% endfor %}
+    <div style="display:flex;justify-content:space-between;font-weight:700;border-top:1px solid hsl(var(--op-border));padding-top:.75rem;">
+      <span>{% trans "Total" %}</span>
+      <span data-order-total style="font-family:'JetBrains Mono',monospace;">{{ order.total|floatformat:2 }}</span>
+    </div>
+  </div>
+
+  <p data-order-status style="margin:0;font-size:.8rem;color:hsl(var(--op-muted));">
+    {% if order.status == "paid" %}
+      {% trans "Payment received. A confirmation email is on its way, and we'll email you again when the order ships." %}
+    {% else %}
+      {% trans "This order is awaiting payment. We'll email you when payment is confirmed and again when it ships." %}
+    {% endif %}
+  </p>
+  {% if order.payment_reference %}
+  <p style="margin:0;font-size:.7rem;color:hsl(var(--op-muted));font-family:'JetBrains Mono',monospace;">
+    {% trans "Payment reference" %}: {{ order.payment_reference }}
+  </p>
+  {% endif %}
+
+  <div style="display:flex;gap:1rem;flex-wrap:wrap;font-size:.85rem;">
+    <a href="/components/ecomm/orders/" style="color:hsl(var(--op-link));">← {% trans "All orders" %}</a>
+    <a href="/products/" style="color:hsl(var(--op-link));">{% trans "Continue shopping" %} →</a>
+  </div>
+</section>
+{% endblock %}

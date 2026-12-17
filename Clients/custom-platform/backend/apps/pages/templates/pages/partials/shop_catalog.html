@@ -1,0 +1,63 @@
+{% comment %} ──────────────────────────────────────────────────────────
+   pages/partials/shop_catalog.html — the storefront grid.
+
+   Rendered from the Product snippet catalog (page.get_shop_items) so the
+   prices shown here are the same prices the ecomm cart charges: every card
+   posts directly to the ecomm ``add`` view (session or account cart) and
+   the badge/fragment roads stay in sync.
+
+   Consumed by:
+   - pages/shop.html (Django road, full page) via the shared content partial
+   - pages/fragments/page.html (HTMX road) — same partial, same swap target
+   The Astro road fetches ``shop_items`` from the page API instead, so the
+   grid markup lives in exactly one template.
+   ────────────────────────────────────────────────────────────────────── {% endcomment %}
+{% load i18n %}
+{% with shop_items=page.get_shop_items %}
+{% if shop_items %}
+<section id="shop-catalog" class="shop-catalog container-fusion" style="padding-block:2rem 5rem;">
+  <div class="shop-catalog__head" style="max-width:42rem;margin-bottom:2rem;">
+    <span class="tag-marker">storefront</span>
+    <h2 style="font-family:'Bricolage Grotesque',sans-serif;font-size:1.875rem;margin:.75rem 0 .5rem;">{% trans "Buy the products" %}</h2>
+    <p style="color:hsl(var(--op-text) / .7);font-size:.875rem;margin:0;">
+      {% trans "One catalog, one cart — every price here is the price the cart charges. Checkout captures your order; payment is completed separately." %}
+    </p>
+  </div>
+  <div class="shop-catalog__grid" style="display:grid;gap:1.25rem;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));">
+    {% for item in shop_items %}
+    <article class="shop-card card reveal" style="--reveal-i: {{ forloop.counter0 }};display:flex;flex-direction:column;gap:.6rem;padding:1.5rem;" x-data x-intersect="$el.classList.add('reveal-visible')">
+      <div class="shop-card__top" style="display:flex;align-items:center;justify-content:space-between;gap:.5rem;">
+        <span class="edition-chip">{{ item.category }}</span>
+        {% if item.status == "development" %}<span class="badge-dev">under development</span>{% endif %}
+        {% if item.is_featured %}<span class="badge-primary" style="font-size:.62rem;">featured</span>{% endif %}
+      </div>
+      <h3 class="shop-card__title" style="font-family:'Bricolage Grotesque',sans-serif;font-size:1.05rem;font-weight:600;margin:0;color:hsl(var(--op-ink));">{{ item.title }}</h3>
+      {% if item.short_description %}<p class="shop-card__desc" style="color:hsl(var(--op-text) / .7);font-size:.875rem;line-height:1.6;margin:0;">{{ item.short_description }}</p>{% endif %}
+      <div class="shop-card__meta" style="display:flex;flex-wrap:wrap;gap:.5rem;align-items:baseline;margin-top:auto;">
+        <span class="font-mono" style="font-size:1.4rem;font-weight:600;color:hsl(var(--op-ink));">
+          {% if item.is_free %}{% trans "Free" %}{% else %}{{ item.price }} <span style="font-size:.7rem;color:hsl(var(--op-muted));">{{ item.currency }}</span>{% endif %}
+        </span>
+        {% if item.version %}<span class="font-mono" style="font-size:.62rem;text-transform:uppercase;letter-spacing:.14em;color:hsl(var(--op-muted));">{{ item.version }}</span>{% endif %}
+      </div>
+      <div class="shop-card__actions" style="display:flex;flex-wrap:wrap;gap:.5rem;">
+        {% if item.is_free %}
+        <a class="btn btn-secondary" style="flex:1;text-align:center;" href="{{ item.href }}">{% trans "Open the product" %}</a>
+        {% else %}
+        <form class="shop-card__form" method="post" action="/components/ecomm/add/{{ item.id }}/" style="flex:1;">
+          {% csrf_token %}
+          <input type="hidden" name="quantity" value="1" />
+          <input type="hidden" name="next" value="{{ request.path }}" />
+          <button type="submit" class="btn btn-primary" style="width:100%;">{% trans "Add to cart" %}</button>
+        </form>
+        <a class="btn btn-secondary" href="{{ item.href }}" aria-label="{% trans 'Product details' %}">{% trans "Details" %}</a>
+        {% endif %}
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  <p class="shop-catalog__cart-link" style="margin-top:1.75rem;font-size:.875rem;color:hsl(var(--op-text) / .7);">
+    {% trans "Ready to check out?" %} <a href="/components/ecomm/" style="color:hsl(var(--op-link));font-weight:500;">{% trans "Open your cart" %}</a>
+  </p>
+</section>
+{% endif %}
+{% endwith %}

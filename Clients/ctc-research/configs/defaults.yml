@@ -1,0 +1,55 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# operit-custom-platform — defaults.yml (project-level cascade layer)
+# ─────────────────────────────────────────────────────────────────────────────
+# Local-dev and deployment *defaults* for Evidara (custom-platform-research.com). This is the lowest
+# project-owned layer of the config cascade; every value here can be overridden
+# by `Env/_site.yml`, the project `.env`, or environment variables (Compose
+# `environment:` wins over everything).
+#
+# Loaded by the shared configs stack (`Clients/ctc-research/configs/settings/conf.py`
+# → `cfg()`) BEFORE `Env/_site.yml`, and by django-fusion's `config.project`
+# loader (same order). See configs/README.md.
+# ─────────────────────────────────────────────────────────────────────────────
+
+default:
+  # ── Local-dev defaults ──────────────────────────────────────────────
+  DEBUG: true
+  ALLOWED_HOSTS:
+    - localhost
+    - 127.0.0.1
+    - .custom-platform-research.com
+    - custom-platform-research.com
+    - www.custom-platform-research.com
+    - .structa.cloud
+    - structa.cloud
+    - www.structa.cloud
+    - core.structa.cloud
+    - lms.structa.cloud
+    - custom-platform-website
+  PORT: 5071
+  FRONTEND_PORT: 3003        # Astro container port (host maps 3003:3002)
+  FUSION_RENDER_FIRST: false
+
+  # ── Static files reference (read → output → deploy) ────────────────
+  STATIC:
+    read_dirs:                # STATICFILES_DIRS — what collectstatic reads
+      - backend/assets/static
+      - assets/static
+      - frontend/public
+    output_dir: backend/assets/staticfiles   # STATIC_ROOT (bind-mounted to proxy)
+    media_dir: assets/media                  # host shared media tree (assets/media/operit-custom-platform)
+    bundle_stats: backend/assets/static/bundles/bundles.json
+    css_path: assets/static/css/fusion.css   # compiled design system
+    deploy:
+      static_url: /static/
+      media_url: /media/operit-custom-platform/
+      static_server: "shared-proxy nginx → /var/www/sites/operit-custom-platform/static"
+      media_server: "shared-proxy nginx → /var/www/media/operit-custom-platform"
+      container_static_root: /app/operit-custom-platform/assets/staticfiles
+      container_media_root: /app/media
+
+development:
+  DEBUG: true
+
+production:
+  DEBUG: false

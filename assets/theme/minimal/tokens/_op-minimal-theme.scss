@@ -1,0 +1,91 @@
+/* ═══════════════════════════════════════════════════════════════════
+   Minimal Theme Tokens — op-minimal-*
+   ─────────────────────────────────────────────────────────────────────
+   Monochrome palette with a single restrained accent. Hairline borders,
+   near-zero shadows, generous whitespace, editorial typography.
+   Optimised for portfolios, documentation, and premium minimal UIs.
+   ═══════════════════════════════════════════════════════════════════ */
+
+:root {
+  /* ── Surface / Ink (monochrome) ── */
+  --op-minimal-paper:        0 0% 99%;
+  --op-minimal-ink:          0 0% 9%;
+  --op-minimal-muted:        0 0% 42%;
+  --op-minimal-line:         0 0% 88%;
+  --op-minimal-card:         0 0% 100%;
+  --op-minimal-link:         210 90% 38%;
+  --op-minimal-link-dark:    210 85% 30%;
+  --op-minimal-mark:         210 90% 38%;
+  --op-minimal-live:         150 60% 32%;
+
+  /* ── Brand accent palette (single restrained accent) ── */
+  --op-minimal-primary:       0 0% 9%;
+  --op-minimal-primary-dark:  0 0% 0%;
+  --op-minimal-primary-light: 0 0% 95%;
+  --op-minimal-secondary:     0 0% 35%;
+  --op-minimal-secondary-light: 0 0% 93%;
+  --op-minimal-accent:        210 90% 38%;
+  --op-minimal-success:       150 60% 32%;
+  --op-minimal-warning:       38 92% 46%;
+  --op-minimal-error:         0 70% 46%;
+  --op-minimal-info:          199 89% 42%;
+
+  /* ── Spacing (generous whitespace) ── */
+  --op-minimal-space-xs:  0.375rem;
+  --op-minimal-space-sm:  0.75rem;
+  --op-minimal-space-md:  1.25rem;
+  --op-minimal-space-lg:  2rem;
+  --op-minimal-space-xl:  3rem;
+  --op-minimal-space-2xl: 4rem;
+  --op-minimal-space-3xl: 6rem;
+
+  --op-minimal-section-lg: 6rem;
+  --op-minimal-section-xl: 8rem;
+
+  /* ── Radius (small, crisp) ── */
+  --op-minimal-radius-sm:   0;
+  --op-minimal-radius-md:   0.125rem;
+  --op-minimal-radius-lg:   0.25rem;
+  --op-minimal-radius-xl:   0.375rem;
+  --op-minimal-radius-full: 9999px;
+
+  /* ── Shadows (near-zero, hairline) ── */
+  --op-minimal-shadow-card:        none;
+  --op-minimal-shadow-card-hover:  0 1px 2px 0 hsl(0 0% 9% / 0.04);
+  --op-minimal-shadow-modal:       0 8px 32px 0 hsl(0 0% 9% / 0.10);
+  --op-minimal-shadow-toast:       0 2px 8px 0 hsl(0 0% 9% / 0.06);
+
+  /* ── Transitions (quiet, elegant) ── */
+  --op-minimal-transition-fast:     150ms ease;
+  --op-minimal-transition-standard: 250ms ease;
+  --op-minimal-transition-slow:     400ms ease;
+  --op-minimal-transition-reveal:   550ms ease-out;
+
+  /* ── Z-index scale ── */
+  --op-minimal-z-dropdown:       100;
+  --op-minimal-z-sticky:         200;
+  --op-minimal-z-modal-backdrop: 300;
+  --op-minimal-z-modal:          400;
+  --op-minimal-z-toast:          500;
+  --op-minimal-z-tooltip:        600;
+
+  /* ── Typography (clean, wide tracking) ── */
+  --op-minimal-font-sans:    'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --op-minimal-font-serif:   'Source Serif Pro', Georgia, serif;
+  --op-minimal-font-mono:    'JetBrains Mono', ui-monospace, monospace;
+  --op-minimal-font-display: 'Inter', ui-sans-serif, system-ui, sans-serif;
+}
+
+/* ── Dark mode override ── */
+.dark[data-theme="minimal"],
+[data-theme="minimal"].dark {
+  --op-minimal-paper:      0 0% 6%;
+  --op-minimal-ink:        0 0% 94%;
+  --op-minimal-muted:      0 0% 58%;
+  --op-minimal-line:       0 0% 16%;
+  --op-minimal-card:       0 0% 9%;
+  --op-minimal-link:       210 90% 70%;
+  --op-minimal-link-dark:  210 85% 60%;
+  --op-minimal-mark:       210 90% 70%;
+  --op-minimal-live:       150 60% 50%;
+}

@@ -1,0 +1,78 @@
+// ═══════════════════════════════════════════════════════════════════════════
+// Bootstrap overrides — Kanakku admin flavor
+// ═══════════════════════════════════════════════════════════════════════════
+//
+// This partial customizes Bootstrap's theme variables and a few component
+// styles so the admin shell matches the Kanakku demo feel while staying
+// consistent with the Operit POS brand tokens.
+//
+// Keep this thin. If a Bootstrap component needs heavy surgery, consider
+// writing a standalone component partial rather than fighting Bootstrap's
+// selector hierarchy.
+
+// ── Theme variables (example overrides; adjust to match final look) ───────
+
+$primary: #5eead4;
+$secondary: #94a3b8;
+$success: #6ee7b7;
+$warning: #fcd34d;
+$danger: #fca5a5;
+$info: #7dd3fc;
+
+$font-family-sans-serif: 'Outfit', ui-sans-serif, system-ui, -apple-system,
+  'Segoe UI', Roboto, sans-serif;
+
+$border-radius: 0.5rem;
+$border-radius-sm: 0.375rem;
+$border-radius-lg: 0.75rem;
+
+$card-bg: #1e293b;
+$body-bg: #0f172a;
+
+$dropdown-bg: #1e293b;
+$dropdown-border-color: #334155;
+$dropdown-link-color: #e2e8f0;
+
+$nav-link-color: #94a3b8;
+$nav-link-active-color: #e2e8f0;
+
+$input-bg: #0f172a;
+$input-border-color: #334155;
+$input-focus-border-color: #5eead4;
+$input-focus-box-shadow: 0 0 0 2px rgba(94, 234, 212, 0.15);
+
+$table-color-type: #94a3b8;
+$table-striped-bg: rgba(94, 234, 212, 0.03);
+
+$btn-border-radius: 0.375rem;
+
+$enable-negative-margins: true;
+
+// ── Component tweaks ──────────────────────────────────────────────────────
+
+// Make badges a little more compact in dense admin tables.
+.badge {
+  font-weight: 600;
+}
+
+// Sidebar-style lists often live outside Bootstrap's nav component; give
+// simple UL navigation a clean base when used in the admin shell.
+.kk-sidebar__nav {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+// Keep form labels compact in admin settings pages.
+.form-label {
+  font-size: 0.8rem;
+  color: #94a3b8;
+  margin-bottom: 0.35rem;
+  font-weight: 500;
+}
+
+// Utility-ish density for admin tables.
+.table-sm td,
+.table-sm th {
+  padding: 0.5rem 0.75rem;
+}

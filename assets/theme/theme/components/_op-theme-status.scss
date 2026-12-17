@@ -1,0 +1,170 @@
+/* ═══════════════════════════════════════════════════════════════════
+   Variation: theme — status chips, badges, empty states
+     BEM blocks: .op-theme-chip · .op-theme-badge · .op-theme-empty
+     The reference's invoice states are first-class (paid/unpaid/overdue/
+     cancelled); chips are soft-fill + AA text, never colour-only — each
+     carries a glyph/word so the state survives greyscale.
+   ═══════════════════════════════════════════════════════════════════ */
+
+.op-theme-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.1875rem 0.5rem;
+  border-radius: var(--op-theme-radius-full);
+  border: 1px solid transparent;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+
+  &::before {
+    content: '';
+    inline-size: 0.375rem;
+    block-size: 0.375rem;
+    border-radius: 50%;
+    background: currentColor;
+    flex: none;
+  }
+
+  &--paid,
+  &--success {
+    color: hsl(var(--op-theme-success));
+    background: hsl(var(--op-theme-success) / 0.1);
+    border-color: hsl(var(--op-theme-success) / 0.28);
+  }
+
+  &--unpaid,
+  &--warning {
+    color: hsl(var(--op-theme-warning));
+    background: hsl(var(--op-theme-warning) / 0.12);
+    border-color: hsl(var(--op-theme-warning) / 0.32);
+  }
+
+  &--overdue,
+  &--error {
+    color: hsl(var(--op-theme-error));
+    background: hsl(var(--op-theme-error) / 0.1);
+    border-color: hsl(var(--op-theme-error) / 0.28);
+  }
+
+  &--info {
+    color: hsl(var(--op-theme-info));
+    background: hsl(var(--op-theme-info) / 0.1);
+    border-color: hsl(var(--op-theme-info) / 0.28);
+  }
+
+  &--cancelled,
+  &--neutral {
+    color: hsl(var(--op-theme-muted));
+    background: hsl(var(--op-theme-muted) / 0.08);
+    border-color: hsl(var(--op-theme-line));
+  }
+
+  &--primary {
+    color: hsl(var(--op-theme-primary-dark));
+    background: hsl(var(--op-theme-primary-light));
+    border-color: hsl(var(--op-theme-primary) / 0.25);
+  }
+}
+
+.op-theme-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.125rem 0.4375rem;
+  border-radius: var(--op-theme-radius-sm);
+  background: hsl(var(--op-theme-paper));
+  border: 1px solid hsl(var(--op-theme-line));
+  color: hsl(var(--op-theme-muted));
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+
+  &--count {
+    border-radius: var(--op-theme-radius-full);
+    background: hsl(var(--op-theme-primary));
+    border-color: transparent;
+    color: hsl(0 0% 100%);
+    letter-spacing: 0;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.op-theme-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--op-theme-space-sm);
+  padding: var(--op-theme-space-3xl) var(--op-theme-space-lg);
+  text-align: center;
+  color: hsl(var(--op-theme-muted));
+
+  &__icon {
+    display: grid;
+    place-items: center;
+    inline-size: 3rem;
+    block-size: 3rem;
+    border-radius: var(--op-theme-radius-full);
+    background: hsl(var(--op-theme-paper));
+    border: 1px solid hsl(var(--op-theme-line));
+    color: hsl(var(--op-theme-muted));
+  }
+
+  &__title {
+    margin: 0;
+    color: hsl(var(--op-theme-ink));
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  &__text {
+    margin: 0;
+    max-inline-size: 46ch;
+    font-size: 0.875rem;
+    line-height: 1.55;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--op-theme-space-sm);
+    margin-block-start: var(--op-theme-space-xs);
+  }
+}
+
+/* Inline alert — the reference's soft, bordered notice */
+.op-theme-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--op-theme-space-sm);
+  padding: var(--op-theme-space-md);
+  border-radius: var(--op-theme-radius-md);
+  border: 1px solid hsl(var(--op-theme-line));
+  background: hsl(var(--op-theme-paper));
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: hsl(var(--op-theme-ink));
+
+  &--success {
+    background: hsl(var(--op-theme-success) / 0.08);
+    border-color: hsl(var(--op-theme-success) / 0.3);
+    color: hsl(var(--op-theme-success));
+  }
+
+  &--warning {
+    background: hsl(var(--op-theme-warning) / 0.1);
+    border-color: hsl(var(--op-theme-warning) / 0.34);
+    color: hsl(var(--op-theme-warning));
+  }
+
+  &--error {
+    background: hsl(var(--op-theme-error) / 0.08);
+    border-color: hsl(var(--op-theme-error) / 0.3);
+    color: hsl(var(--op-theme-error));
+  }
+}

@@ -1,0 +1,52 @@
+default:
+  default: lms
+  websites:
+    lms:
+      # Operit Custom Platform is the canonical LMS project directory, relative to Clients/.
+      path: custom-platform
+      aliases: [structa, core, demo, custom-platform, operit-custom-platform, structa-main, structa-lms, research]
+      domain: custom-platform
+      port: 5071
+      module: LMS
+      ssl_enabled: false
+      allowed_hosts: [.custom-platform, custom-platform, www.custom-platform, core.custom-platform, localhost, 127.0.0.1]
+      csrf_trusted_origins: [http://custom-platform, https://custom-platform, http://www.custom-platform, https://www.custom-platform, http://core.custom-platform, https://core.custom-platform]
+      cors_allowed_origins: [http://custom-platform, https://custom-platform, http://www.custom-platform, https://www.custom-platform, http://core.custom-platform, https://core.custom-platform]
+    operit-custom-platform:
+      # Operit Custom Platform is the LMS site served on custom-platform, with the
+      # custom-platform family kept as an alias (wildcard ``.custom-platform``
+      # covers lms./core./any tenant host).
+      path: custom-platform
+      aliases: [custom-platform-website, custom-platform-research, custom-platform]
+      domain: custom-platform
+      port: 5071
+      module: LMS
+      ssl_enabled: true
+      allowed_hosts: [.custom-platform, custom-platform, www.custom-platform, core.custom-platform, lms.custom-platform, localhost, 127.0.0.1]
+      csrf_trusted_origins: [https://custom-platform, http://custom-platform, http://www.custom-platform, https://www.custom-platform, http://core.custom-platform, https://core.custom-platform, https://lms.custom-platform]
+      cors_allowed_origins: [https://custom-platform, http://custom-platform, http://www.custom-platform, https://www.custom-platform, http://core.custom-platform, https://core.custom-platform, https://lms.custom-platform]
+    ctc-research:
+      # CTC Research is the standalone medical research center site.
+      # ``structa-ctc`` is the deployed runtime identity (containers, WEBSITE
+      # values, Makefile targets) and must keep resolving to this site.
+      path: ctc-research
+      aliases: [structa-ctc, ctc, ctc-research, ctc-website, ctc-research.com, research]
+      domain: ctc-research.com
+      port: 5070
+      module: LMS
+      ssl_enabled: true
+      allowed_hosts: [.ctc-research.com, ctc-research.com, www.ctc-research.com, arch.ctc-research.com, localhost, 127.0.0.1]
+      csrf_trusted_origins: [http://ctc-research.com, https://ctc-research.com, http://www.ctc-research.com, https://www.ctc-research.com, https://arch.ctc-research.com]
+      cors_allowed_origins: [http://ctc-research.com, https://ctc-research.com, http://www.ctc-research.com, https://www.ctc-research.com, https://arch.ctc-research.com]
+    shared:
+      # Infrastructure-only sentinel for the shared worker/scheduler. It is
+      # not a public website and must never be selected by a browser request.
+      path: custom-platform/backend
+      aliases: [shared, www, shared-worker, shared-scheduler, tasks]
+      domain: localhost
+      port: 5080
+      module: CMS
+      ssl_enabled: false
+      allowed_hosts: [localhost, 127.0.0.1]
+      csrf_trusted_origins: [http://localhost, http://127.0.0.1]
+      cors_allowed_origins: [http://localhost, http://127.0.0.1]

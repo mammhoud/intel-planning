@@ -1,0 +1,9 @@
+appmap_dir: tmp/appmap
+language: python
+name: operit-custom-platform
+packages:
+- path: assets
+- path: Env
+- path: backend
+- path: configs
+record_test_cases: false

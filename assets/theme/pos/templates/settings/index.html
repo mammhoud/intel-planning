@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="pos" data-brand="formint">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings — Operit POS</title>
+  <style>
+    @import '../../../assets/theme/pos/_index.scss';
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      display: flex;
+      flex-direction: column;
+      font-family: var(--op-pos-font-sans, 'Outfit', sans-serif);
+      background: hsl(var(--op-pos-paper));
+      min-height: 100vh;
+    }
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.75rem 1rem;
+      background: hsl(var(--op-pos-card));
+      border-bottom: 1px solid hsl(var(--op-pos-line));
+      flex-shrink: 0;
+    }
+    .page-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: var(--op-pos-space-lg);
+      max-width: 64rem;
+      margin: 0 auto;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: var(--op-pos-space-lg);
+    }
+    .nav-tabs {
+      display: flex;
+      gap: 0.25rem;
+      border-bottom: 1px solid hsl(var(--op-pos-line));
+      padding-bottom: 0;
+      overflow-x: auto;
+    }
+    .nav-tab {
+      padding: 0.625rem 1rem;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: hsl(var(--op-pos-muted));
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: var(--op-pos-transition-fast);
+      white-space: nowrap;
+      background: transparent;
+      border-top: none;
+      border-left: none;
+      border-right: none;
+      font-family: var(--op-pos-font-sans);
+      min-height: var(--op-pos-touch-min);
+    }
+    .nav-tab:hover { color: hsl(var(--op-pos-ink)); }
+    .nav-tab--active {
+      color: hsl(var(--op-pos-primary));
+      border-bottom-color: hsl(var(--op-pos-primary));
+    }
+    .setting-section {
+      background: hsl(var(--op-pos-card));
+      border-radius: var(--op-pos-radius-lg);
+      border: 1px solid hsl(var(--op-pos-line));
+      padding: var(--op-pos-space-lg);
+      box-shadow: var(--op-pos-shadow-card);
+    }
+    .setting-section__header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: var(--op-pos-space-md);
+    }
+    .setting-section__title {
+      font-size: 0.875rem;
+      font-weight: 700;
+      color: hsl(var(--op-pos-ink));
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .setting-section__desc {
+      font-size: 0.75rem;
+      color: hsl(var(--op-pos-muted));
+      margin-bottom: var(--op-pos-space-md);
+      line-height: 1.5;
+    }
+    .form-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--op-pos-space-md) 0;
+      border-bottom: 1px solid hsl(var(--op-pos-line));
+      gap: 1rem;
+    }
+    .form-row:last-child { border-bottom: none; }
+    .form-row__label {
+      flex: 1;
+    }
+    .form-row__label-top {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: hsl(var(--op-pos-ink));
+      margin-bottom: 0.125rem;
+    }
+    .form-row__label-sub {
+      font-size: 0.625rem;
+      color: hsl(var(--op-pos-muted));
+      font-family: var(--op-pos-font-mono);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .form-input {
+      padding: 0.5rem 0.75rem;
+      border: 1px solid hsl(var(--op-pos-line));
+      border-radius: var(--op-pos-radius-md);
+      background: hsl(var(--op-pos-paper));
+      color: hsl(var(--op-pos-ink));
+      font-size: 0.875rem;
+      font-family: var(--op-pos-font-sans);
+      width: 12rem;
+    }
+    .form-input:focus {
+      outline: none;
+      border-color: hsl(var(--op-pos-primary));
+      box-shadow: 0 0 0 2px hsl(var(--op-pos-primary) / 0.15);
+    }
+    .form-input--mono {
+      font-family: var(--op-pos-font-mono);
+      font-size: 0.8125rem;
+      width: 8rem;
+      text-align: right;
+    }
+    .switch {
+      width: 2.5rem;
+      height: 1.5rem;
+      border-radius: 9999px;
+      background: hsl(var(--op-pos-line));
+      border: none;
+      cursor: pointer;
+      position: relative;
+      transition: var(--op-pos-transition-fast);
+      flex-shrink: 0;
+    }
+    .switch::after {
+      content: '';
+      position: absolute;
+      top: 0.125rem;
+      left: 0.125rem;
+      width: 1.25rem;
+      height: 1.25rem;
+      border-radius: 50%;
+      background: hsl(var(--op-pos-card));
+      transition: var(--op-pos-transition-fast);
+      box-shadow: 0 1px 2px hsl(var(--op-pos-ink) / 0.2);
+    }
+    .switch--on {
+      background: hsl(var(--op-pos-primary));
+    }
+    .switch--on::after {
+      left: 1.125rem;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375rem;
+      padding: 0.5rem 1rem;
+      border-radius: var(--op-pos-radius-md);
+      border: 1px solid transparent;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--op-pos-transition-fast);
+      font-family: var(--op-pos-font-sans);
+      min-height: var(--op-pos-touch-min);
+    }
+    .btn--primary {
+      background: hsl(var(--op-pos-primary));
+      color: hsl(var(--op-pos-card));
+      border-color: hsl(var(--op-pos-primary));
+    }
+    .btn--primary:hover { background: hsl(var(--op-pos-primary-dark)); }
+    .btn--outline {
+      background: transparent;
+      color: hsl(var(--op-pos-ink));
+      border-color: hsl(var(--op-pos-line));
+    }
+    .btn--outline:hover {
+      border-color: hsl(var(--op-pos-primary));
+      color: hsl(var(--op-pos-primary));
+    }
+    .btn--danger {
+      background: hsl(var(--op-pos-error) / 0.1);
+      color: hsl(var(--op-pos-error));
+      border-color: hsl(var(--op-pos-error) / 0.3);
+    }
+    .btn--danger:hover {
+      background: hsl(var(--op-pos-error) / 0.15);
+      border-color: hsl(var(--op-pos-error) / 0.5);
+    }
+    .alert-banner {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: var(--op-pos-space-md);
+      background: hsl(var(--op-pos-primary) / 0.08);
+      border: 1px solid hsl(var(--op-pos-primary) / 0.2);
+      border-radius: var(--op-pos-radius-md);
+      font-size: 0.8125rem;
+      color: hsl(var(--op-pos-ink));
+      margin-bottom: var(--op-pos-space-md);
+    }
+    .alert-banner__icon {
+      color: hsl(var(--op-pos-primary));
+      flex-shrink: 0;
+    }
+    .footer-note {
+      font-size: 0.6875rem;
+      color: hsl(var(--op-pos-muted));
+      text-align: center;
+      padding: var(--op-pos-space-md);
+      font-family: var(--op-pos-font-mono);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      border-top: 1px solid hsl(var(--op-pos-line));
+    }
+  </style>
+</head>
+<body>
+  <div class="op-pos-sidebar">
+    <div class="op-pos-sidebar__item" title="Register">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+      <span class="op-pos-sidebar__label">Register</span>
+    </div>
+    <div class="op-pos-sidebar__item" title="Products">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+      <span class="op-pos-sidebar__label">Products</span>
+    </div>
+    <div class="op-pos-sidebar__item" title="Customers">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+      <span class="op-pos-sidebar__label">Customers</span>
+    </div>
+    <div class="op-pos-sidebar__item" title="Sales">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="16" y1="4" x2="16" y2="20"/><line x1="8" y1="4" x2="8" y2="20"/><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/></svg>
+      <span class="op-pos-sidebar__label">Sales</span>
+    </div>
+    <div class="op-pos-sidebar__item op-pos-sidebar__item--active" title="Settings">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H9a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 12.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H15a1.65 1.65 0 0 0 1-1.51V9a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V15a1.65 1.65 0 0 0 1.51 1H15"/></svg>
+      <span class="op-pos-sidebar__label">Settings</span>
+    </div>
+  </div>
+
+  <div class="page-header">
+    <div>
+      <div class="op-pos-topbar__brand" style="gap:0.75rem">
+        <div class="op-pos-topbar__logo">F</div>
+        <span>Operit POS</span>
+        <span style="font-size:0.6875rem;color:hsl(var(--op-pos-muted));font-family:var(--op-pos-font-mono)">/ Settings</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="page-body">
+    <div class="nav-tabs">
+      <div class="nav-tab nav-tab--active">General</div>
+      <div class="nav-tab">Store</div>
+      <div class="nav-tab">Tax & Currency</div>
+      <div class="nav-tab">Receipts</div>
+      <div class="nav-tab">Hardware</div>
+      <div class="nav-tab">Users</div>
+    </div>
+
+    <div class="alert-banner">
+      <svg class="alert-banner__icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      <span>Settings are currently read-only in this preview. Use the actual POS app to modify.</span>
+    </div>
+
+    <div class="setting-section">
+      <div class="setting-section__header">
+        <div class="setting-section__title">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--op-pos-primary))"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H9a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 12.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H15a1.65 1.65 0 0 0 1-1.51V9a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V15a1.65 1.65 0 0 0 1.51 1H15"/></svg>
+          General Settings
+        </div>
+      </div>
+      <div class="setting-section__desc">Manage store identity, receipt options, and display preferences.</div>
+      <div class="form-row">
+        <div class="form-row__label">
+          <div class="form-row__label-top">Store Name</div>
+          <div class="form-row__label-sub">Displayed on receipts and reports</div>
+        </div>
+        <input type="text" class="form-input" value="Operit POS Cafe">
+      </div>
+      <div class="form-row">
+        <div class="form-row__label">
+          <div class="form-row__label-top">Store Number</div>
+          <div class="form-row__label-sub">Terminal identifier</div>
+        </div>
+        <input type="text" class="form-input form-input--mono" value="001">
+      </div>
+      <div class="form-row">
+        <div class="form-row__label">
+          <div class="form-row__label-top">Currency</div>
+          <div class="form-row__label-sub">All monetary values use this currency</div>
+        </div>
+        <select class="form-input" style="width:auto;min-width:10rem">
+          <option>USD ($)</option>
+          <option>EUR (€)</option>
+          <option>GBP (£)</option>
+          <option>SAR (﷼)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="setting-section">
+      <div class="setting-section__header">
+        <div class="setting-section__title">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--op-pos-primary))"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          Tax Settings
+        </div>
+      </div>
+      <div class="setting-section__desc">Configure tax rates applied to products and sales.</div>
+      <div class="form-row">
+        <div class="form-row__label">
+          <div class="form-row__label-top">Default Tax Rate</div>
+          <div class="form-row__label-sub">Applied to all products unless overridden</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:0.5rem">
+          <input type="number" class="form-input form-input--mono" value="8" min="0" max="100" step="0.5">
+          <span style="font-size:0.8125rem;color:hsl(var(--op-pos-muted));font-family:var(--op-pos-font-mono)">%</span>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-row__label">
+          <div class="form-row__label-top">Tax Inclusive</div>
+          <div class="form-row__label-sub">Prices shown include tax</div>
+        </div>
+        <button class="switch switch--off" id="tax-inclusive"></button>
+      </div>
+    </div>
+
+    <div class="setting-section">
+      <div class="setting-section__header">
+        <div class="setting-section__title">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--op-pos-primary))"><rect x="2" y="6" width="20" height="12" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+          Receipt Settings
+        </div>
+      </div>
+      <div class="setting-section__desc">Configure receipt printing and digital receipts.</div>
+      <div class="form-row">
+        <div class="form-row__label">
+          <div class="form-row__label-top">Print Receipts</div>
+          <div class="form-row__label-sub">Automatically print after each sale</div>
+        </div>
+        <button class="switch switch--on" id="print-receipts"></button>
+      </div>
+      <div class="form-row">
+        <div class="form-row__label">
+          <div class="form-row__label-top">Digital Receipts</div>
+          <div class="form-row__label-sub">Email receipt to customer when available</div>
+        </div>
+        <button class="switch switch--off" id="digital-receipts"></button>
+      </div>
+      <div class="form-row">
+        <div class="form-row__label">
+          <div class="form-row__label-top">Printer</div>
+          <div class="form-row__label-sub">Receipt printer device</div>
+        </div>
+        <select class="form-input" style="width:auto;min-width:10rem">
+          <option>EPSON TM-T88V (USB)</option>
+          <option>Star TSP143 (USB)</option>
+          <option>Network Printer</option>
+          <option>No Printer</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="setting-section">
+      <div class="setting-section__header">
+        <div class="setting-section__title">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:hsl(var(--op-pos-primary))"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          Hardware
+        </div>
+      </div>
+      <div class="setting-section__desc">Connected POS hardware devices.</div>
+      <div class="form-row">
+        <div class="form-row__label">
+          <div class="form-row__label-top">Barcode Scanner</div>
+          <div class="form-row__label-sub">USB / Bluetooth scanner</div>
+        </div>
+        <span style="font-size:0.8125rem;color:hsl(var(--op-pos-success));font-weight:600;display:flex;align-items:center;gap:0.375rem;min-width:5rem;justify-content:flex-end">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          Connected
+        </span>
+      </div>
+      <div class="form-row">
+        <div class="form-row__label">
+          <div class="form-row__label-top">Cash Drawer</div>
+          <div class="form-row__label-sub">Open on cash transactions</div>
+        </div>
+        <button class="switch switch--on" id="cash-drawer"></button>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:0.5rem;justify-content:flex-end;padding:0">
+      <button class="btn btn--outline">Cancel</button>
+      <button class="btn btn--primary" id="save-btn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+        Save Changes
+      </button>
+    </div>
+
+    <div class="footer-note">Operit POS v2.4.1 · Terminal #001 · Ubuntu 24.04</div>
+  </div>
+
+  <script>
+    // Interactive switches
+    document.querySelectorAll('.switch').forEach(s => {
+      s.addEventListener('click', () => {
+        s.classList.toggle('switch--on');
+        s.classList.toggle('switch--off');
+      });
+    });
+
+    // Save button feedback
+    document.getElementById('save-btn').addEventListener('click', () => {
+      const btn = document.getElementById('save-btn');
+      const orig = btn.innerHTML;
+      btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Saved';
+      btn.style.pointerEvents = 'none';
+      setTimeout(() => {
+        btn.innerHTML = orig;
+        btn.style.pointerEvents = '';
+      }, 1500);
+    });
+
+    // Tab navigation
+    document.querySelectorAll('.nav-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('nav-tab--active'));
+        tab.classList.add('nav-tab--active');
+      });
+    });
+  </script>
+</body>
+</html>

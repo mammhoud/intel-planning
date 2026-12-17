@@ -1,0 +1,109 @@
+/* ═══════════════════════════════════════════════════════════════════
+   CRM Component: op-crm-contact-card — BEM contact card for CRM theme.
+   Uses op-crm-* tokens.
+   ═══════════════════════════════════════════════════════════════════ */
+
+.op-crm-contact-card {
+  background: hsl(var(--op-crm-card));
+  border-radius: var(--op-crm-radius-md);
+  box-shadow: var(--op-crm-shadow-card);
+  padding: 1rem;
+  transition: var(--op-crm-transition-standard);
+  height: 100%;
+
+  &:hover {
+    box-shadow: var(--op-crm-shadow-card-hover);
+  }
+
+  &__header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+  }
+
+  &__avatar {
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: var(--op-crm-radius-full);
+    background: hsl(var(--op-crm-primary-light));
+    color: hsl(var(--op-crm-primary));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.875rem;
+    flex-shrink: 0;
+
+    img {
+      width: 100%;
+      height: 100%;
+      border-radius: var(--op-crm-radius-full);
+      object-fit: cover;
+    }
+  }
+
+  &__name {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: hsl(var(--op-crm-ink));
+    margin-bottom: 0.125rem;
+  }
+
+  &__company {
+    font-size: 0.75rem;
+    color: hsl(var(--op-crm-muted));
+  }
+
+  &__details {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+
+    .detail {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.75rem;
+      color: hsl(var(--op-crm-muted));
+
+      i {
+        width: 1rem;
+        color: hsl(var(--op-crm-primary));
+      }
+      a {
+        color: hsl(var(--op-crm-muted));
+        &:hover { color: hsl(var(--op-crm-primary)); }
+      }
+    }
+  }
+
+  &__footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid hsl(var(--op-crm-line));
+  }
+
+  &__value {
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: hsl(var(--op-crm-ink));
+  }
+
+  &__stage {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    padding: 0.125rem 0.5rem;
+    border-radius: var(--op-crm-radius-full);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+
+    &--lead { background: hsl(var(--op-crm-stage-lead) / 0.3); color: hsl(var(--op-crm-ink)); }
+    &--qualified { background: hsl(var(--op-crm-stage-qualified) / 0.3); }
+    &--won { background: hsl(var(--op-crm-stage-won) / 0.3); color: hsl(var(--op-crm-success)); }
+    &--lost { background: hsl(var(--op-crm-stage-lost) / 0.3); color: hsl(var(--op-crm-error)); }
+  }
+}

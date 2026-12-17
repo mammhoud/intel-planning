@@ -1,0 +1,109 @@
+/* ═══════════════════════════════════════════════════════════════════
+   Component: op-accordion — BEM accordion for the default theme.
+   Extracted and converted from .archives/theme/elements/_accordion.scss.
+   Uses op-default-* tokens.
+   ═══════════════════════════════════════════════════════════════════ */
+
+.op-accordion {
+  &__item {
+    background: hsl(var(--op-default-primary-light));
+    border: 0;
+    border-radius: var(--op-default-radius-md);
+    transition: var(--op-default-transition-standard);
+
+    & + & {
+      margin-top: 1.25rem;
+    }
+  }
+
+  &__header {
+    background-color: transparent;
+    border: 0;
+    box-shadow: none;
+    padding: 1.25rem 1.875rem;
+    margin-bottom: 0;
+    padding-right: 2.375rem;
+    cursor: pointer;
+
+    button {
+      font-size: 1.125rem;
+      line-height: 1.6875rem;
+      outline: none;
+      text-decoration: none;
+      box-shadow: none;
+      width: 100%;
+      text-align: left;
+      padding: 0;
+      background-color: transparent;
+      position: relative;
+      font-weight: 600;
+      color: hsl(var(--op-default-ink));
+      transition: var(--op-default-transition-standard);
+
+      &[aria-expanded="true"] {
+        color: hsl(var(--op-default-primary));
+      }
+    }
+  }
+
+  &__body {
+    border-top: 1px solid hsl(var(--op-default-line));
+    padding: 1.25rem 1.875rem 1.5625rem;
+    color: hsl(var(--op-default-muted));
+  }
+
+  /* ── Variations ── */
+  &--style-1 {
+    .op-accordion__item {
+      background: hsl(var(--op-default-card));
+      box-shadow: var(--op-default-shadow-card);
+    }
+    .op-accordion__body {
+      background: hsl(var(--op-default-primary-light) / 0.5);
+    }
+  }
+
+  &--style-2 {
+    .op-accordion__item {
+      background: transparent;
+      border-radius: 0;
+    }
+    .op-accordion__header {
+      border-bottom: 1px solid hsl(var(--op-default-line));
+      padding: 0 1.25rem 1.25rem 0;
+    }
+    .op-accordion__body {
+      padding: 1.25rem 1.25rem 1.25rem 0;
+      border-top: 0;
+      background: transparent;
+    }
+  }
+
+  &--style-3 {
+    .op-accordion__item {
+      background: transparent;
+      border-radius: 0;
+    }
+    .op-accordion__header {
+      border: 1px solid hsl(var(--op-default-line));
+      padding: 0.9375rem 1.25rem;
+      border-radius: var(--op-default-radius-md);
+    }
+    .op-accordion__body {
+      padding: 0.9375rem 1.25rem 0.625rem 0;
+      border: 0;
+      background: transparent;
+    }
+  }
+
+  &--style-4 {
+    .op-accordion__item {
+      border: 2px solid hsl(var(--op-default-line));
+      background: transparent;
+    }
+    .op-accordion__body {
+      border-top: 2px solid hsl(var(--op-default-line));
+      background: transparent;
+    }
+  }
+}

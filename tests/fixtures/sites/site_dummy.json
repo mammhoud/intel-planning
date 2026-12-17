@@ -1,0 +1,10 @@
+[
+  {
+    "model": "sites.site",
+    "pk": 101,
+    "fields": {
+      "domain": "example.com",
+      "name": "example.com dummy site"
+    }
+  }
+]

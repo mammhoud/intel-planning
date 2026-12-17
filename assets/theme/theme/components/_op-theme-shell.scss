@@ -1,0 +1,273 @@
+/* ═══════════════════════════════════════════════════════════════════
+   Variation: theme — ledger admin, table-first
+     BEM block: .op-theme-shell — sidebar + topbar + content regions.
+     Layout modifiers mirror the reference's layout families:
+       --default · --single · --mini · --horizontal · --transparent · --no-header
+     Responsive: drawer < 992px · mini 992–1199 · default ≥ 1200.
+     All spacing/color reads tokens; no hex, no hard-coded widths.
+   ═══════════════════════════════════════════════════════════════════ */
+
+.op-theme-shell {
+  display: grid;
+  grid-template-columns: var(--op-theme-sidebar-w) minmax(0, 1fr);
+  grid-template-rows: var(--op-theme-topbar-h) minmax(0, 1fr);
+  grid-template-areas:
+    'sidebar topbar'
+    'sidebar content';
+  min-block-size: 100dvh;
+  background: hsl(var(--op-theme-paper));
+  color: hsl(var(--op-theme-ink));
+  font-family: var(--op-theme-font-sans);
+
+  /* ── Regions ── */
+  &__sidebar {
+    grid-area: sidebar;
+    display: flex;
+    flex-direction: column;
+    gap: var(--op-theme-space-sm);
+    padding-block: var(--op-theme-space-md);
+    background: hsl(var(--op-theme-sidebar));
+    color: hsl(var(--op-theme-sidebar-ink));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    z-index: var(--op-theme-z-drawer, 200);
+  }
+
+  &__brand {
+    display: flex;
+    align-items: center;
+    gap: var(--op-theme-space-sm);
+    min-block-size: var(--op-theme-touch-target);
+    padding-inline: var(--op-theme-space-md);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  &__nav-group {
+    display: flex;
+    flex-direction: column;
+  }
+
+  &__nav-label {
+    padding: var(--op-theme-space-sm) var(--op-theme-space-md);
+    font-size: 0.6875rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    opacity: 0.6;
+  }
+
+  &__nav-link {
+    display: flex;
+    align-items: center;
+    gap: var(--op-theme-space-sm);
+    min-block-size: var(--op-theme-touch-target);
+    padding-inline: var(--op-theme-space-md);
+    border-inline-start: 2px solid transparent;
+    color: inherit;
+    text-decoration: none;
+    transition: background var(--op-theme-transition-fast);
+
+    &:hover,
+    &:focus-visible {
+      background: hsl(var(--op-theme-sidebar-ink) / 0.08);
+    }
+
+    &--active {
+      border-inline-start-color: hsl(var(--op-theme-primary));
+      background: hsl(var(--op-theme-primary) / 0.16);
+    }
+  }
+
+  &__topbar {
+    grid-area: topbar;
+    position: sticky;
+    inset-block-start: 0;
+    display: flex;
+    align-items: center;
+    gap: var(--op-theme-space-md);
+    padding-inline: var(--op-theme-space-lg);
+    background: hsl(var(--op-theme-card));
+    border-block-end: 1px solid hsl(var(--op-theme-line));
+    z-index: var(--op-theme-z-sticky, 100);
+  }
+
+  &__content {
+    grid-area: content;
+    container-type: inline-size;
+    container-name: shell-content;
+    padding: var(--op-theme-space-lg);
+    max-inline-size: var(--op-theme-content-max);
+    overflow-x: clip;
+    min-inline-size: 0;
+  }
+
+  &__drawer-toggle {
+    display: none; /* only rendered in the drawer layout */
+    min-block-size: var(--op-theme-touch-target);
+    min-inline-size: var(--op-theme-touch-target);
+    align-items: center;
+    justify-content: center;
+    background: none;
+    border: 0;
+    color: inherit;
+  }
+
+  &__scrim {
+    position: fixed;
+    inset: 0;
+    background: hsl(var(--op-theme-ink) / 0.45);
+    border: 0;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--op-theme-transition-standard);
+  }
+
+  /* ── Content density inside the shell (container queries, not viewport) ── */
+  @include op-theme-container('shell-content', 720px) {
+    &__content {
+      padding: var(--op-theme-space-xl);
+    }
+  }
+
+  @include op-theme-container('shell-content', 1200px) {
+    &__content {
+      padding: var(--op-theme-space-2xl);
+    }
+  }
+}
+
+/* ── Layout: collapse to drawer below the tablet breakpoint ── */
+@include op-theme-down('tab') {
+  .op-theme-shell {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'topbar'
+      'content';
+
+    &__sidebar {
+      position: fixed;
+      inset-block: 0;
+      inset-inline-start: 0;
+      inline-size: min(var(--op-theme-sidebar-w), 84dvw);
+      transform: translateX(-100%);
+      transition: transform var(--op-theme-transition-standard);
+    }
+
+    &__drawer-toggle {
+      display: inline-flex;
+    }
+
+    &--drawer-open &__sidebar {
+      transform: translateX(0);
+      box-shadow: var(--op-theme-shadow-drawer);
+    }
+
+    &--drawer-open &__scrim {
+      opacity: 1;
+      pointer-events: auto;
+    }
+  }
+
+  /* RTL needs only the off-canvas transform mirrored: `inset-inline-start: 0`
+     already resolves to the right edge, so re-anchoring with
+     `inset-inline-end: 0` parked the drawer on the LEFT and pushed it right
+     from there — a 72px slice stayed on screen at 360px, over the content.
+     The open state needs its own RTL rule because the mirrored transform is
+     declared after the drawer-open rule and would otherwise win. */
+  [dir='rtl'] .op-theme-shell__sidebar {
+    transform: translateX(100%);
+  }
+
+  [dir='rtl'] .op-theme-shell--drawer-open .op-theme-shell__sidebar {
+    transform: translateX(0);
+  }
+}
+
+/* ── Layout: mini rail — tablet landscape through small laptop ──
+   Opt-in (`--mini`), not automatic. The rail only works when the nav supplies
+   an icon per link: the rules below hide the label span and centre the icon,
+   so a text-only nav (the standalone reference pages) had its labels clipped
+   to a 70px column with nothing left to click. The responsive matrix caught
+   this at 1024 — every reference page showed a squashed, unreadable sidebar.
+   A consumer that wants the rail on this range adds the modifier; the product
+   shell keeps its own icon rail at 801px. */
+@include op-theme-between('tab', 'xl') {
+  .op-theme-shell--mini:not(.op-theme-shell--expanded) {
+    grid-template-columns: var(--op-theme-sidebar-w-mini) minmax(0, 1fr);
+
+    .op-theme-shell__nav-label,
+    .op-theme-shell__nav-link span:not(.op-theme-shell__nav-icon) {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .op-theme-shell__nav-link {
+      justify-content: center;
+      padding-inline: 0;
+    }
+  }
+}
+
+/* ── Layout: horizontal nav (wide screens / wallboard) ── */
+@include op-theme-up('wide') {
+  .op-theme-shell--horizontal {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'topbar'
+      'content';
+
+    .op-theme-shell__sidebar {
+      position: static;
+      flex-direction: row;
+      inline-size: auto;
+    }
+  }
+}
+
+/* ── Layout: transparent sidebar over the page background ── */
+.op-theme-shell--transparent .op-theme-shell__sidebar {
+  background: transparent;
+  color: hsl(var(--op-theme-ink));
+  border-inline-end: 1px solid hsl(var(--op-theme-line));
+}
+
+/* ── Layout: single column (auth, checkout, report detail) ── */
+.op-theme-shell--single {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    'topbar'
+    'content';
+
+  .op-theme-shell__content {
+    margin-inline: auto;
+    inline-size: min(100%, 42rem);
+  }
+}
+
+/* ── Layout: no topbar (kiosk / embedded panels) ── */
+.op-theme-shell--no-header {
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-areas:
+    'sidebar content';
+}
+
+/* ── Touch shells get the larger targets and hover-free states ── */
+@include op-theme-touch {
+  .op-theme-shell__nav-link,
+  .op-theme-shell__brand {
+    min-block-size: max(var(--op-theme-touch-target), 2.75rem);
+  }
+}
+
+/* ── Reduced motion: no drawer/sidebar animation ── */
+@media (prefers-reduced-motion: reduce) {
+  .op-theme-shell__sidebar,
+  .op-theme-shell__scrim,
+  .op-theme-shell__nav-link {
+    transition: none;
+  }
+}

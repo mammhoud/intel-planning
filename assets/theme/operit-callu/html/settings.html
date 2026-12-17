@@ -1,0 +1,215 @@
+{% extends "base.html" %}
+{% block title %}Settings{% endblock %}
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-4">
+  <div>
+    <h2 class="mb-1">Settings</h2>
+    <p class="text-secondary mb-0">Manage your application preferences</p>
+  </div>
+  <div>
+    <button class="btn btn-secondary">Cancel</button>
+    <button class="btn btn-primary">Save Changes</button>
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- General Settings -->
+  <div class="col-lg-4">
+    <div class="kk-widget h-100">
+      <div class="kk-widget__header">
+        <span class="kk-widget__title">General Settings</span>
+        <button class="btn btn-sm btn-light">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" /><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" /></svg>
+          Edit
+        </button>
+      </div>
+      <div class="d-flex justify-content-between align-items-start mb-3">
+        <div>
+          <div class="kk-stat-card__label">Company Name</div>
+          <div class="fw-semibold">Kanakku Inc.</div>
+        </div>
+        <div class="text-secondary small">Active</div>
+      </div>
+      <div class="d-flex justify-content-between align-items-start mb-3">
+        <div>
+          <div class="kk-stat-card__label">Currency</div>
+          <div class="fw-semibold">USD ($)</div>
+        </div>
+        <div class="text-secondary small">Default</div>
+      </div>
+      <div class="d-flex justify-content-between align-items-start mb-3">
+        <div>
+          <div class="kk-stat-card__label">Timezone</div>
+          <div class="fw-semibold">(GMT-5) Eastern Time</div>
+        </div>
+        <div class="text-secondary small">America/New_York</div>
+      </div>
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <div class="kk-stat-card__label">Date Format</div>
+          <div class="fw-semibold">MM/DD/YYYY</div>
+        </div>
+        <div class="text-secondary small">US format</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Company Settings -->
+  <div class="col-lg-4">
+    <div class="kk-widget h-100">
+      <div class="kk-widget__header">
+        <span class="kk-widget__title">Company Settings</span>
+        <button class="btn btn-sm btn-light">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" /><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" /></svg>
+          Edit
+        </button>
+      </div>
+      <div class="d-flex justify-content-between align-items-start mb-3">
+        <div>
+          <div class="kk-stat-card__label">Address</div>
+          <div class="fw-semibold">123 Business Ave, Suite 100</div>
+        </div>
+      </div>
+      <div class="d-flex justify-content-between align-items-start mb-3">
+        <div>
+          <div class="kk-stat-card__label">Phone</div>
+          <div class="fw-semibold">+1 (555) 123-4567</div>
+        </div>
+      </div>
+      <div class="d-flex justify-content-between align-items-start mb-3">
+        <div>
+          <div class="kk-stat-card__label">Email</div>
+          <div class="fw-semibold">billing@kanakku.com</div>
+        </div>
+      </div>
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <div class="kk-stat-card__label">Tax ID</div>
+          <div class="fw-semibold">12-3456789</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Account Settings -->
+  <div class="col-lg-4">
+    <div class="kk-widget h-100">
+      <div class="kk-widget__header">
+        <span class="kk-widget__title">Account Settings</span>
+        <button class="btn btn-sm btn-light">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" /><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" /></svg>
+          Edit
+        </button>
+      </div>
+      <div class="d-flex justify-content-between align-items-start mb-3">
+        <div>
+          <div class="kk-stat-card__label">Plan</div>
+          <div class="fw-semibold">Professional</div>
+        </div>
+        <div class="badge bg-primary">Active</div>
+      </div>
+      <div class="d-flex justify-content-between align-items-start mb-3">
+        <div>
+          <div class="kk-stat-card__label">Members</div>
+          <div class="fw-semibold">5 / 10</div>
+        </div>
+        <div class="text-secondary small">4 used</div>
+      </div>
+      <div class="d-flex justify-content-between align-items-start mb-3">
+        <div>
+          <div class="kk-stat-card__label">Storage</div>
+          <div class="fw-semibold">2.4 GB / 5 GB</div>
+        </div>
+        <div class="progress" style="width: 120px; height: 6px">
+          <div class="progress-bar" style="width: 48%"></div>
+        </div>
+      </div>
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <div class="kk-stat-card__label">Billing Cycle</div>
+          <div class="fw-semibold">Monthly</div>
+        </div>
+        <div class="text-secondary small">Next: Apr 16</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="kk-widget mt-4">
+  <div class="kk-widget__header">
+    <span class="kk-widget__title">Integration Status</span>
+  </div>
+  <div class="table-responsive">
+    <table class="table kk-table table-bordered table-striped">
+      <thead>
+        <tr>
+          <th>Integration</th>
+          <th>Status</th>
+          <th>Last Sync</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Stripe</strong></td>
+          <td><span class="badge bg-success kk-status kk-status--paid">Connected</span></td>
+          <td>2 min ago</td>
+          <td>
+            <div class="d-flex gap-1">
+              <button class="btn btn-sm btn-light">Configure</button>
+              <button class="btn btn-sm btn-secondary">Test</button>
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <td><strong>PayPal</strong></td>
+          <td><span class="badge bg-success kk-status kk-status--paid">Connected</span></td>
+          <td>1 hour ago</td>
+          <td>
+            <div class="d-flex gap-1">
+              <button class="btn btn-sm btn-light">Configure</button>
+              <button class="btn btn-sm btn-secondary">Test</button>
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <td><strong>Bank Transfer</strong></td>
+          <td><span class="badge bg-warning kk-status kk-status--unpaid">Pending</span></td>
+          <td>—</td>
+          <td>
+            <div class="d-flex gap-1">
+              <button class="btn btn-sm btn-light">Configure</button>
+              <button class="btn btn-sm btn-secondary">Verify</button>
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <td><strong>Email SMTP</strong></td>
+          <td><span class="badge bg-success kk-status kk-status--paid">Connected</span></td>
+          <td>Just now</td>
+          <td>
+            <div class="d-flex gap-1">
+              <button class="btn btn-sm btn-light">Configure</button>
+              <button class="btn btn-sm btn-secondary">Test</button>
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <td><strong>Google Calendar</strong></td>
+          <td><span class="badge bg-danger kk-status kk-status--overdue">Not Connected</span></td>
+          <td>—</td>
+          <td>
+            <div class="d-flex gap-1">
+              <button class="btn btn-sm btn-primary">Connect</button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="text-center mt-4 mb-2 text-secondary">
+  (c) 2026 Kanakku, All Rights Reserved · Version : v2.1.8
+</div>
+{% endblock %}

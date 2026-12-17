@@ -1,0 +1,39 @@
+/* ══════════════════════════════════════════════════════════════════
+   Variation: theme — "ledger admin, table-first"
+     Invoice/billing admin DNA (source: kanakku.dreamstechnologies.com/html,
+     read 2026-09-23). Sidebar shell, filter/table/report rhythm, RTL-ready.
+     Theme dir: assets/theme/theme/
+     Activation: <html data-theme="theme" data-brand="operit">
+   ═══════════════════════════════════════════════════════════════════ */
+
+$theme-variation: "theme" !default;
+
+/* Tokens */
+@import 'tokens/op-theme-theme';
+@import 'tokens/op-theme-breakpoints';
+
+/* Box model
+   The variation sizes controls with `inline-size: 100%`, so it has to own the
+   border-box default: without it the 320px auth card rendered both inputs 26px
+   wider than the card (padding + border), clipped by the page. The responsive
+   matrix caught it at the narrowest width. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* BEM components
+   Shell + page/card + table + forms + status; the responsive ladder applies
+   the 16-width contract to all of them. */
+@import 'components/op-theme-shell';
+@import 'components/op-theme-cards';
+@import 'components/op-theme-table';
+@import 'components/op-theme-forms';
+@import 'components/op-theme-status';
+
+/* Responsive ladder, density, RTL, print */
+@import 'responsive/op-theme-responsive';
+
+/* Utilities (reference-page swatches) */
+@import 'utilities/op-theme-palette';

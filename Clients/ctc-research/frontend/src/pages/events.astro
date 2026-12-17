@@ -1,0 +1,260 @@
+---
+import Layout from '@/layouts/Layout.astro';
+import EventCard from '@/components/blocks/EventCard.astro';
+import PageHeader from '@/components/blocks/PageHeader.astro';
+import Toast from '@/components/ui/Toast.astro';
+import { cachedSiteSettings, cachedNavigation, cachedPageData } from '@/lib/api';
+import { EVENT_MODE_OPTIONS, EVENT_TYPE_OPTIONS } from '@/lib/event-index';
+import type { SiteSettings, NavigationData, PageData, EventItem } from '@/lib/api';
+
+let siteSettings: SiteSettings | undefined;
+let navData: NavigationData | undefined;
+let pageData: PageData | undefined;
+try {
+  [siteSettings, navData, pageData] = await Promise.all([
+    cachedSiteSettings(), cachedNavigation(), cachedPageData('events'),
+  ]);
+} catch { /* use fallbacks */ }
+
+const events: EventItem[] = pageData?.events || [];
+
+const heading = pageData?.hero?.title || pageData?.title || 'Upcoming Events';
+const subtitle = pageData?.hero?.subtitle || pageData?.search_description || '';
+
+// The filter controller starts from the same option lists the selects render,
+// then adopts the backend's facet labels on the first request.
+const indexConfig = {
+  perPage: 12,
+  gridId: 'event-grid-live',
+  facets: { types: EVENT_TYPE_OPTIONS, modes: EVENT_MODE_OPTIONS },
+};
+---
+
+<Layout
+  title={heading}
+  description={pageData?.search_description || 'Workshops and symposia from Operit Custom Platform Research.'}
+  navItems={navData?.nav_items}
+  siteSettings={siteSettings}
+  pageData={pageData}
+  pageSlug="events"
+>
+  <PageHeader
+    eyebrow="operit-custom-platform research · events"
+    title={heading}
+    intro={subtitle || 'Workshops, symposia, and academic writing sessions from the research network.'}
+    variant="archive"
+    index="07"
+    titleL10n="hero.title"
+    introL10n="hero.subtitle"
+    primaryCta={{ label: 'Ask about events', href: '/contact/' }}
+    secondaryCta={{ label: 'Browse events', href: '/events/' }}
+  />
+
+  <div class="container-fusion">
+  <section class="py-20 md:py-28" x-data={`eventIndex(${JSON.stringify(indexConfig)})`} x-init="init()">
+    <!-- Filters, search and the past archive. The form works without
+         JavaScript for the server-rendered list; it upgrades in place. -->
+    <form class="fu-event-filters" role="search" @submit.prevent="applyFilters()">
+      <label class="fu-event-filters__field fu-event-filters__field--search">
+        <span class="tag-marker" data-i18n="event_search_label">Search events</span>
+        <input
+          type="search"
+          name="event_q"
+          class="fu-event-filters__input"
+          placeholder="Title, topic or city"
+          data-i18n-placeholder="event_search_placeholder"
+          x-model="q"
+        />
+      </label>
+
+      <label class="fu-event-filters__field">
+        <span class="tag-marker" data-i18n="event_filter_type">Type</span>
+        <select name="event_type" class="fu-event-filters__input" x-model="type">
+          <option value="" data-i18n="event_filter_all_types">All types</option>
+          {EVENT_TYPE_OPTIONS.map((option) => (
+            <option value={option.value}>{option.label}</option>
+          ))}
+        </select>
+      </label>
+
+      <label class="fu-event-filters__field">
+        <span class="tag-marker" data-i18n="event_filter_where">Where</span>
+        <select name="event_mode" class="fu-event-filters__input" x-model="mode">
+          <option value="" data-i18n="event_filter_all_modes">Anywhere</option>
+          {EVENT_MODE_OPTIONS.map((option) => (
+            <option value={option.value}>{option.label}</option>
+          ))}
+        </select>
+      </label>
+
+      <div class="fu-event-filters__field">
+        <span class="tag-marker" data-i18n="event_filter_when">When</span>
+        <div class="fu-event-filters__toggle" role="group" aria-label="Timeframe">
+          <button
+            type="button"
+            class="fu-event-filters__toggle-button"
+            :class="when === 'upcoming' && 'is-active'"
+            :aria-pressed="when === 'upcoming' ? 'true' : 'false'"
+            @click="setWhen('upcoming')"
+            data-i18n="event_when_upcoming"
+          >Upcoming</button>
+          <button
+            type="button"
+            class="fu-event-filters__toggle-button"
+            :class="when === 'past' && 'is-active'"
+            :aria-pressed="when === 'past' ? 'true' : 'false'"
+            @click="setWhen('past')"
+            data-i18n="event_when_past"
+          >Past</button>
+        </div>
+      </div>
+
+      <div class="fu-event-filters__actions">
+        <button type="submit" class="btn-primary !px-5 !py-2.5 text-sm" data-i18n="event_search_submit">
+          Search
+        </button>
+        <button
+          type="button"
+          class="btn-secondary !px-4 !py-2.5 text-sm"
+          x-show="isFiltered"
+          @click="reset()"
+          data-i18n="event_clear"
+        >Clear</button>
+      </div>
+    </form>
+
+    <p class="fu-event-filters__summary" aria-live="polite" x-show="loaded" x-text="summary"></p>
+    <p class="fu-event-filters__error" role="alert" x-show="error" x-text="error"></p>
+
+    <!-- Server-rendered: the upcoming list as built. -->
+    <div x-show="!loaded">
+      {events.length ? (
+        <div class="mt-14 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+          {events.map((ev, i) => (
+            <EventCard event={ev} index={i} />
+          ))}
+        </div>
+      ) : (
+        <div class="fu-event-grid__empty mt-14 border-2 border-fu-ink bg-fu-card p-8 text-center">
+          <p class="tag-marker mb-3">calendar</p>
+          <h2 class="font-display text-2xl text-fu-ink">The next research session is being scheduled</h2>
+          <p class="mx-auto mt-3 max-w-xl text-fu-muted">Join the mailing list or contact the center for upcoming workshops, symposia, and academic writing sessions.</p>
+          <a class="btn-secondary mt-6 inline-flex" href="/contact/">Ask about events</a>
+        </div>
+      )}
+    </div>
+
+    <!-- Filtered / searched / archive results. -->
+    <div
+      id="event-grid-live"
+      class="mt-14 grid gap-5 md:grid-cols-2 lg:grid-cols-3"
+      x-show="loaded"
+      aria-live="polite"
+    ></div>
+
+    <p class="fu-event-grid__empty mt-10 text-center text-fu-muted" x-show="loaded && !loading && !results.length">
+      <span data-i18n="event_no_matches">No events match these filters.</span>
+      <button type="button" class="fu-event-filters__link" @click="reset()" data-i18n="event_clear">
+        Clear
+      </button>
+    </p>
+
+    <div class="mt-10 flex justify-center" x-show="loaded && page < pages">
+      <button
+        type="button"
+        class="btn-secondary"
+        :disabled="loading"
+        @click="loadMore()"
+        data-i18n="event_load_more"
+      >Load more</button>
+    </div>
+  </section>
+  </div>
+
+  <Toast />
+</Layout>
+
+<script>
+  // The Operit Custom Platform Research frontend is intentionally static for fast delivery. When a
+  // visitor requests a locale with ?lang=, hydrate the visible Events page
+  // (header + event cards) from the authoritative localized Wagtail API
+  // instead of serving the English build artifact unchanged.
+  const SUPPORTED = ['en', 'sv', 'fr', 'de', 'es', 'ar', 'pt-br'];
+  const UI_COPY = {
+    en: { eyebrow: 'operit-custom-platform research · events', cta1: 'Ask about events', cta2: 'Browse courses', register: 'Register' },
+    ar: { eyebrow: 'أحداث إيفيدارا للأبحاث', cta1: 'اسأل عن الأحداث', cta2: 'تصفح الدورات', register: 'سجّل الآن' },
+    de: { eyebrow: 'Operit Custom Platform Research · Veranstaltungen', cta1: 'Nach Veranstaltungen fragen', cta2: 'Kurse durchstöbern', register: 'Anmelden' },
+    es: { eyebrow: 'Operit Custom Platform Research · eventos', cta1: 'Pregunta por los eventos', cta2: 'Explorar cursos', register: 'Registrarse' },
+    fr: { eyebrow: 'Operit Custom Platform Research · événements', cta1: 'Se renseigner', cta2: 'Parcourir les cours', register: 'S’inscrire' },
+    'pt-br': { eyebrow: 'Operit Custom Platform Research · eventos', cta1: 'Pergunte sobre os eventos', cta2: 'Explorar cursos', register: 'Inscrever-se' },
+    sv: { eyebrow: 'Operit Custom Platform Research · evenemang', cta1: 'Fråga om evenemang', cta2: 'Bläddra bland kurser', register: 'Registrera dig' },
+  };
+
+  const setText = (root: Element | null, selector: string, value: unknown): void => {
+    const node = root?.querySelector(selector);
+    if (node && value) node.textContent = String(value);
+  };
+  const setMany = (root: Element | null, selector: string, values: unknown[]): void => {
+    root?.querySelectorAll(selector).forEach((node: Element, index: number) => {
+      if (values[index]) node.textContent = String(values[index]);
+    });
+  };
+
+  async function syncLocalizedEvents() {
+    const requested = new URLSearchParams(window.location.search).get('lang')?.toLowerCase();
+    if (!requested || !SUPPORTED.includes(requested) || requested === 'en') return;
+    try {
+      let data: Record<string, any> | null = null;
+      for (let attempt = 0; attempt < 3 && !data; attempt += 1) {
+        try {
+          const response: Response = await window.fetch(`/apis/pages/events/?lang=${encodeURIComponent(requested)}&locale_refresh=1`, {
+            cache: 'no-store',
+            headers: { Accept: 'application/json' },
+          });
+          if (response.ok) {
+            const candidate: Record<string, any> = await response.json() as Record<string, any>;
+            if (candidate.language === requested) data = candidate;
+          }
+        } catch (error) {
+          // Retry transient network failures; the final catch below preserves
+          // the usable static page if the backend remains unavailable.
+        }
+        if (!data && attempt < 2) await new Promise((resolve) => setTimeout(resolve, 250 * (attempt + 1)));
+      }
+      if (!data) return;
+      const copy = UI_COPY[requested as keyof typeof UI_COPY] || UI_COPY.en;
+      const hero = data.hero || {};
+
+      const header = document.querySelector('.page-header');
+      setText(header, '.page-header__eyebrow', copy.eyebrow);
+      setText(header, '.page-header__title', hero.title || data.title);
+      setText(header, '.page-header__intro', hero.subtitle || data.search_description);
+      setMany(header, '.page-header__actions a', [copy.cta1, copy.cta2]);
+
+      // Swap event cards in place — the backend event order matches the
+      // build-time order, so index mapping is stable. Only the label span is
+      // rewritten: replacing the whole CTA would drop its arrow icon.
+      const events: any[] = data.events || [];
+      document.querySelectorAll('.fu-event-card').forEach((card, index) => {
+        const event = events[index];
+        if (!event) return;
+        setText(card, '.fu-event-card__type', event.event_type_label);
+        setText(card, '.fu-event-card__title', event.title);
+        setText(card, '.fu-event-card__text', event.description);
+        setText(card, '.fu-event-card__meta li:first-child', event.location);
+        setText(card, '.fu-event-card__cta-label', copy.register);
+      });
+
+      document.documentElement.setAttribute('lang', requested);
+      document.documentElement.setAttribute('dir', requested === 'ar' ? 'rtl' : 'ltr');
+      document.documentElement.dataset.language = requested;
+      document.documentElement.dataset.localizedReady = requested;
+      document.title = data.title || document.title;
+      document.querySelector('meta[name="description"]')?.setAttribute('content', data.seo?.description || hero.subtitle || '');
+    } catch (error) {
+      console.warn('Localized Events content could not be loaded', error);
+    }
+  }
+
+  syncLocalizedEvents();
+</script>

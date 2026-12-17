@@ -1,0 +1,112 @@
+/* ═══════════════════════════════════════════════════════════════════
+   Variation: theme — responsive ladder, density, print
+     The shell's own drawer (below 992px) and mini-rail (992–1199px)
+     behaviour lives in components/_op-theme-shell.scss, next to the
+     regions it switches. This file applies the ladder to page rhythm,
+     density, ultra-wide measure, print and reduced motion — all from the
+     breakpoint map and tokens, never a hard-coded width.
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* ── Content gutters scale with the viewport, never below the touch floor ── */
+.op-theme-page {
+  padding: var(--op-theme-space-md);
+
+  @include op-theme-up('sm') {
+    padding: var(--op-theme-space-lg);
+  }
+
+  @include op-theme-up('laptop') {
+    padding: var(--op-theme-space-xl) var(--op-theme-space-2xl);
+  }
+
+  @include op-theme-up('wide') {
+    margin-inline: auto;
+    inline-size: 100%;
+    max-inline-size: var(--op-theme-content-max);
+  }
+}
+
+/* ── Density: compact tightens cards and page gaps together ── */
+[data-density='compact'] {
+  .op-theme-card {
+    padding: var(--op-theme-space-md);
+  }
+
+  .op-theme-page {
+    gap: var(--op-theme-space-md);
+  }
+}
+
+[data-density='comfortable'] {
+  .op-theme-card {
+    padding: var(--op-theme-space-xl);
+  }
+}
+
+/* ── Ultra-wide: cap the measure so tables do not stretch to 2560px ── */
+@include op-theme-up('ultra') {
+  .op-theme-table-wrap {
+    max-inline-size: var(--op-theme-content-max);
+  }
+}
+
+/* ── Reduced motion: collapse transitions, keep focus rings ── */
+@media (prefers-reduced-motion: reduce) {
+  .op-theme-shell__sidebar,
+  .op-theme-shell__scrim,
+  .op-theme-card,
+  .op-theme-input,
+  .op-theme-select {
+    transition: none;
+  }
+
+  .op-theme-card--interactive:hover {
+    transform: none;
+  }
+}
+
+/* ── Print: invoice surfaces drop chrome, keep totals ── */
+@media print {
+  .op-theme-shell__sidebar,
+  .op-theme-shell__topbar,
+  .op-theme-table-toolbar,
+  .op-theme-savebar {
+    display: none !important;
+  }
+
+  .op-theme-shell {
+    display: block;
+  }
+
+  .op-theme-card {
+    box-shadow: none;
+    border-color: hsl(0 0% 70%);
+  }
+}
+
+/* ── RTL text: every run resolves its own base direction ──
+   Under `dir="rtl"` a Latin sentence inherits the RTL base, so its trailing
+   period renders at the *start* (".Single-column form…") and "+8.4%" flips to
+   "8.4%+". The responsive matrix caught both on the reference pages. `plaintext`
+   lets each paragraph follow its first strong character — Arabic stays RTL,
+   English reads LTR — and numeric leaves are isolated so a leading sign keeps
+   its position. Alignment is untouched: `text-align: end` still follows the
+   container. */
+[dir='rtl'] {
+  :where(p, li, dd, dt, figcaption, th, td) {
+    unicode-bidi: plaintext;
+  }
+
+  /* Inline copy (hints, notes) and the textarea value need the same
+     treatment; `plaintext` on an inline box is honoured by Chromium/WebKit. */
+  .op-theme-field__hint,
+  .op-theme-check__text,
+  .op-theme-textarea {
+    unicode-bidi: plaintext;
+  }
+
+  .op-theme-card__delta {
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
+}

@@ -1,0 +1,6 @@
+/* Entry for the standalone reference pages: compiles the variation to one CSS
+   file next to them. Regenerate with:
+   npx sass --load-path=assets/theme \
+     assets/theme/theme/templates/assets/_preview-entry.scss \
+     assets/theme/theme/templates/assets/theme.css --no-source-map */
+@import 'theme/index';

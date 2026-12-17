@@ -1,0 +1,25 @@
+{% load i18n %}
+{% comment %} ──────────────────────────────────────────────────────────
+   pages/partials/profile_tabs.html — the account profile tab bar.
+
+   Every tab is a REAL link to /profile/settings/<tab>/ so the surface works
+   with JavaScript disabled; the hx-get attributes add the fragment road on top
+   (same URL, HX-Request yields only the panel). hx-push-url keeps the address
+   bar and the no-JS URL identical, so a shared link always resolves.
+   ────────────────────────────────────────────────────────────────────── {% endcomment %}
+<nav class="profile__tabs" aria-label="{% trans 'Profile sections' %}"
+     style="display:flex;flex-wrap:wrap;gap:.35rem;border-bottom:1px solid hsl(var(--op-line));padding-bottom:.75rem;">
+  {% for tab in tabs %}
+  <a href="/profile/settings/{{ tab.slug }}/"
+     hx-get="/profile/settings/{{ tab.slug }}/"
+     hx-target="{{ panel_target }}"
+     hx-swap="innerHTML"
+     hx-push-url="true"
+     class="profile__tab{% if tab.active %} profile__tab--active{% endif %}"
+     role="tab"
+     {% if tab.active %}aria-current="page" aria-selected="true"{% else %}aria-selected="false"{% endif %}
+     style="font-family:'JetBrains Mono',monospace;font-size:.7rem;text-transform:uppercase;letter-spacing:.12em;text-decoration:none;padding:.5rem .75rem;border-radius:.375rem;{% if tab.active %}background:hsl(var(--op-ink));color:hsl(var(--op-paper));{% else %}color:hsl(var(--op-muted));{% endif %}">
+    {{ tab.label }}
+  </a>
+  {% endfor %}
+</nav>

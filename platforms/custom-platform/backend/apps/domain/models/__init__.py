@@ -1,0 +1,9 @@
+"""Domain models — discovered by Django via apps.domain (label=shared)."""
+from ..contrib.models import Corporate  # noqa: F401
+from ..handlers.models.manage_company import Department, Organization  # noqa: F401
+from ..handlers.models.manage_service import Service  # noqa: F401
+from .certification import CertificationTemplate  # noqa: F401
+from .coupon import Coupon, CouponUsage  # noqa: F401
+from .users.team import Team, TeamInvitation, TeamMembership  # noqa: F401
+from .users.users import Person  # noqa: F401
+from .workspace import Workspace  # noqa: F401

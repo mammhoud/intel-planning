@@ -1,0 +1,166 @@
+/* ═══════════════════════════════════════════════════════════════════
+   Component Standard: op-nav — theme-agnostic BEM navigation primitives.
+   Includes: top bar, tabs, breadcrumb, mobile menu. Consumes
+   --op-token-* semantic aliases.
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* ── Horizontal nav bar ── */
+.op-nav {
+  display: flex;
+  align-items: center;
+  gap: var(--op-token-space-md);
+  padding: var(--op-token-space-sm) var(--op-token-space-lg);
+  background: var(--op-token-card);
+  border-bottom: 1px solid var(--op-token-line);
+
+  &__brand {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--op-token-space-sm);
+    font-weight: var(--op-token-weight-bold);
+    font-size: var(--op-token-text-lg);
+    color: var(--op-token-ink);
+    text-decoration: none;
+    img { max-height: 2rem; }
+  }
+
+  &__list {
+    display: flex;
+    align-items: center;
+    gap: var(--op-token-space-md);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    flex: 1;
+  }
+
+  &__item {
+    a {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: var(--op-token-space-xs) var(--op-token-space-sm);
+      font-size: var(--op-token-text-sm);
+      font-weight: var(--op-token-weight-medium);
+      color: var(--op-token-muted);
+      border-radius: var(--op-token-radius-md);
+      transition: color var(--op-token-transition-fast),
+                  background var(--op-token-transition-fast);
+      &:hover {
+        color: var(--op-token-primary);
+        background: hsl(var(--op-default-primary) / 0.06);
+      }
+    }
+
+    &.active a {
+      color: var(--op-token-primary);
+      font-weight: var(--op-token-weight-semibold);
+    }
+  }
+
+  &__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--op-token-space-sm);
+  }
+
+  &__toggle {
+    display: none;
+    background: transparent;
+    border: 1px solid var(--op-token-line);
+    border-radius: var(--op-token-radius-md);
+    padding: var(--op-token-space-xs) var(--op-token-space-sm);
+    cursor: pointer;
+    color: var(--op-token-ink);
+
+    @media (max-width: 768px) {
+      display: inline-flex;
+    }
+  }
+
+  /* ── Mobile collapse ── */
+  @media (max-width: 768px) {
+    &__list {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      flex-direction: column;
+      background: var(--op-token-card);
+      padding: var(--op-token-space-md);
+      box-shadow: var(--op-token-shadow-modal);
+
+      &.open { display: flex; }
+    }
+  }
+
+  /* ── Sticky variant ── */
+  &--sticky {
+    position: sticky;
+    top: 0;
+    z-index: var(--op-token-z-sticky);
+    backdrop-filter: blur(8px);
+    background: hsl(var(--op-default-card) / 0.9);
+  }
+
+  /* ── Transparent variant (over hero) ── */
+  &--transparent {
+    background: transparent;
+    border-bottom: 0;
+    .op-nav__item a { color: var(--op-token-card); }
+    .op-nav__brand { color: var(--op-token-card); }
+  }
+}
+
+/* ── Tabs ── */
+.op-nav-tabs {
+  display: flex;
+  gap: 0;
+  border-bottom: 2px solid var(--op-token-line);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+
+  &__item {
+    a {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--op-token-space-xs);
+      padding: var(--op-token-space-sm) var(--op-token-space-md);
+      font-size: var(--op-token-text-sm);
+      font-weight: var(--op-token-weight-medium);
+      color: var(--op-token-muted);
+      border-bottom: 2px solid transparent;
+      margin-bottom: -2px;
+      transition: color var(--op-token-transition-fast),
+                  border-color var(--op-token-transition-fast);
+      &:hover {
+        color: var(--op-token-ink);
+      }
+    }
+
+    &.active a {
+      color: var(--op-token-primary);
+      border-bottom-color: var(--op-token-primary);
+    }
+  }
+
+  /* ── Pill variant ── */
+  &--pills {
+    border-bottom: 0;
+    gap: var(--op-token-space-xs);
+
+    .op-nav-tabs__item a {
+      border: 0;
+      border-radius: var(--op-token-radius-full);
+      padding: var(--op-token-space-xs) var(--op-token-space-md);
+
+      &.active,
+      .op-nav-tabs__item.active & {
+        background: var(--op-token-primary);
+        color: var(--op-token-card);
+      }
+    }
+  }
+}

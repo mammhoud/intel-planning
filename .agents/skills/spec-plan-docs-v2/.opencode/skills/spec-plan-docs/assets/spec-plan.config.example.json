@@ -1,0 +1,12 @@
+{
+  "_comment": "Copy to .spec-plan.json at the repo root. Every key is optional; see references/discovery.md.",
+  "docs_root": "docs/plans",
+  "specs_dir": "specs",
+  "tag_prefix": "PL",
+  "reserved_tags": {
+    "PL-019": "Edition matrix (canonical decision)",
+    "PL-020": "Solo/Main merge (canonical decision)"
+  },
+  "plan_exclude_dirs": ["specs", "archive", "planinc", "workspace-*", "by-*"],
+  "analysis_engine": "auto"
+}

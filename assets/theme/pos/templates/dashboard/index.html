@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="pos" data-brand="formint">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>POS Dashboard — Operit POS</title>
+  <style>
+    /* ── Production: replace with compiled pos bundle ── */
+    /* <link rel="stylesheet" href="/static/bundles/pos/main.css"> */
+    @import '../../../assets/theme/pos/_index.scss';
+    /* ── Preview chrome ── */
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      display: flex;
+      font-family: var(--op-pos-font-sans, 'Outfit', sans-serif);
+      background: hsl(var(--op-pos-paper));
+      color: hsl(var(--op-pos-ink));
+    }
+  </style>
+</head>
+<body>
+  <div class="op-pos-sidebar">
+    <div class="op-pos-sidebar__item op-pos-sidebar__item--active op-pos-sidebar__item--register" title="Register">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+    </div>
+    <div class="op-pos-sidebar__item" title="Products">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+      <span class="op-pos-sidebar__label">Products</span>
+    </div>
+    <div class="op-pos-sidebar__item" title="Customers">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      <span class="op-pos-sidebar__label">Customers</span>
+    </div>
+    <div class="op-pos-sidebar__item" title="Orders">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      <span class="op-pos-sidebar__label">Orders</span>
+    </div>
+    <div class="op-pos-sidebar__divider"></div>
+    <div class="op-pos-sidebar__item" title="Reports">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      <span class="op-pos-sidebar__label">Reports</span>
+    </div>
+    <div class="op-pos-sidebar__item" title="Settings">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H9a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 12.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H15a1.65 1.65 0 0 0 1-1.51V9a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V15a1.65 1.65 0 0 0 1.51 1H15"/></svg>
+      <span class="op-pos-sidebar__label">Settings</span>
+    </div>
+  </div>
+
+  <main style="flex:1;display:flex;flex-direction:column;overflow:auto">
+    <div class="op-pos-topbar">
+      <div class="op-pos-topbar__brand">
+        <div class="op-pos-topbar__logo">F</div>
+        <span>Operit POS</span>
+      </div>
+      <div class="op-pos-topbar__meta">Terminal · Store #01</div>
+      <div class="op-pos-topbar__actions">
+        <span class="op-pos-topbar__time" id="pos-time"></span>
+        <button class="op-pos-topbar__btn op-pos-topbar__btn--primary">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          New Sale
+        </button>
+      </div>
+    </div>
+
+    <div class="op-pos-dashboard">
+      <div class="op-pos-dashboard__kpi-row">
+        <div class="op-pos-kpi op-pos-kpi--compact op-pos-dashboard__reveal">
+          <div class="op-pos-kpi__icon op-pos-kpi__icon--revenue">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          </div>
+          <div class="op-pos-kpi__body">
+            <div class="op-pos-kpi__label">Revenue Today</div>
+            <div class="op-pos-kpi__value">$4,280.50</div>
+            <div class="op-pos-kpi__delta op-pos-kpi__delta--up">↑ 12.5%</div>
+          </div>
+        </div>
+        <div class="op-pos-kpi op-pos-kpi--compact op-pos-dashboard__reveal">
+          <div class="op-pos-kpi__icon op-pos-kpi__icon--orders">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          </div>
+          <div class="op-pos-kpi__body">
+            <div class="op-pos-kpi__label">Orders</div>
+            <div class="op-pos-kpi__value">84</div>
+            <div class="op-pos-kpi__delta op-pos-kpi__delta--up">↑ 8.2%</div>
+          </div>
+        </div>
+        <div class="op-pos-kpi op-pos-kpi--compact op-pos-dashboard__reveal">
+          <div class="op-pos-kpi__icon op-pos-kpi__icon--items">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.5 12 12 12 12 12 20.5 12"/><line x1="12" y1="22" x2="12" y2="12"/></svg>
+          </div>
+          <div class="op-pos-kpi__body">
+            <div class="op-pos-kpi__label">Items Sold</div>
+            <div class="op-pos-kpi__value">312</div>
+            <div class="op-pos-kpi__delta op-pos-kpi__delta--up">↑ 5.1%</div>
+          </div>
+        </div>
+        <div class="op-pos-kpi op-pos-kpi--compact op-pos-dashboard__reveal">
+          <div class="op-pos-kpi__icon op-pos-kpi__icon--avg">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          </div>
+          <div class="op-pos-kpi__body">
+            <div class="op-pos-kpi__label">Avg. Order</div>
+            <div class="op-pos-kpi__value">$51.00</div>
+            <div class="op-pos-kpi__delta op-pos-kpi__delta--down">↓ 2.1%</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row" style="display:grid;grid-template-columns:1fr 1fr;gap:var(--op-pos-space-md)">
+        <div class="op-pos-dashboard__chart-card op-pos-dashboard__reveal">
+          <div class="op-pos-chart-card__header">
+            <h3>Revenue Trend</h3>
+            <span class="op-pos-chart-card__period">Last 7 days</span>
+          </div>
+          <div class="op-pos-chart-card__body" id="revenue-chart"></div>
+          <div class="op-pos-chart-card__footer">
+            <span class="op-pos-chart-card__total">$4,280</span>
+            <span class="op-pos-chart-card__delta op-pos-chart-card__delta--up">↑ 12.5% vs prev week</span>
+          </div>
+        </div>
+        <div class="op-pos-dashboard__chart-card op-pos-dashboard__reveal">
+          <div class="op-pos-chart-card__header">
+            <h3>Top Categories</h3>
+            <span class="op-pos-chart-card__period">Today</span>
+          </div>
+          <div class="op-pos-chart-card__body" id="category-chart"></div>
+          <div class="op-pos-chart-card__footer">
+            <span class="op-pos-chart-card__total">4 Categories</span>
+            <span class="op-pos-chart-card__delta op-pos-chart-card__delta--up">All active</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="op-pos-dashboard__table-card op-pos-dashboard__reveal">
+        <div class="op-pos-dashboard__table-card__header">
+          <h3>Recent Orders</h3>
+          <a href="#" style="font-size:0.75rem;color:hsl(var(--op-pos-primary));text-decoration:none;font-weight:600">View All →</a>
+        </div>
+        <div class="op-pos-dashboard__table-card__body">
+          <table>
+            <thead>
+              <tr><th>Order</th><th>Customer</th><th>Items</th><th class="text-right">Total</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span style="font-weight:700">#ORD-0241</span></td>
+                <td>James Doe</td>
+                <td>3</td>
+                <td class="text-right">$1,299.00</td>
+                <td><span class="op-pos-bezel op-pos-bezel__core op-pos-bezel__accent op-pos-bezel__accent--success" style="display:inline-block;padding:0.125rem 0.5rem;border-radius:var(--op-pos-radius-sm);font-size:0.625rem;font-weight:700;color:hsl(var(--op-pos-success))">Completed</span></td>
+              </tr>
+              <tr>
+                <td><span style="font-weight:700">#ORD-0240</span></td>
+                <td>Sarah Miller</td>
+                <td>1</td>
+                <td class="text-right">$549.00</td>
+                <td><span class="op-pos-bezel op-pos-bezel__core op-pos-bezel__accent op-pos-bezel__accent--primary" style="display:inline-block;padding:0.125rem 0.5rem;border-radius:var(--op-pos-radius-sm);font-size:0.625rem;font-weight:700;color:hsl(var(--op-pos-primary))">Processing</span></td>
+              </tr>
+              <tr>
+                <td><span style="font-weight:700">#ORD-0239</span></td>
+                <td>Robert Kim</td>
+                <td>2</td>
+                <td class="text-right">$89.00</td>
+                <td><span class="op-pos-bezel op-pos-bezel__core op-pos-bezel__accent op-pos-bezel__accent--warning" style="display:inline-block;padding:0.125rem 0.5rem;border-radius:var(--op-pos-radius-sm);font-size:0.625rem;font-weight:700;color:hsl(var(--op-pos-accent-dark))">Pending</span></td>
+              </tr>
+              <tr>
+                <td><span style="font-weight:700">#ORD-0238</span></td>
+                <td>Lisa Park</td>
+                <td>5</td>
+                <td class="text-right">$324.50</td>
+                <td><span class="op-pos-bezel op-pos-bezel__core op-pos-bezel__accent op-pos-bezel__accent--success" style="display:inline-block;padding:0.125rem 0.5rem;border-radius:var(--op-pos-radius-sm);font-size:0.625rem;font-weight:700;color:hsl(var(--op-pos-success))">Completed</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // Live clock
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('pos-time').textContent =
+        now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+    }
+    updateClock();
+    setInterval(updateClock, 10000);
+
+    // Simple bar charts rendered via DOM (no library dependency)
+    function renderBars(containerId, values, colorVar) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      container.innerHTML = '';
+      const max = Math.max(...values);
+      values.forEach((val, i) => {
+        const bar = document.createElement('div');
+        bar.className = 'bar';
+        bar.style.height = (val / max * 100) + '%';
+        bar.style.background = `hsl(var(${colorVar}))`;
+        const label = document.createElement('span');
+        label.className = 'bar__value';
+        label.textContent = '$' + val;
+        bar.appendChild(label);
+        container.appendChild(bar);
+      });
+    }
+    renderBars('revenue-chart', [280, 340, 410, 380, 450, 420, 480], '--op-pos-primary');
+    renderBars('category-chart', [180, 120, 90, 60], '--op-pos-accent');
+  </script>
+</body>
+</html>

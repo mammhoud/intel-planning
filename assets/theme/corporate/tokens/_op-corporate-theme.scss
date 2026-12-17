@@ -1,0 +1,91 @@
+/* ═══════════════════════════════════════════════════════════════════
+   Corporate Theme Tokens — op-corporate-*
+   ─────────────────────────────────────────────────────────────────────
+   Navy-steel palette inspired by classic corporate identity. Formal,
+   trustworthy, conservative. Serif display headings, flat surfaces,
+   subtle shadows, small radius.
+   ═══════════════════════════════════════════════════════════════════ */
+
+:root {
+  /* ── Surface / Ink ── */
+  --op-corporate-paper:        220 15% 99%;
+  --op-corporate-ink:          220 35% 12%;
+  --op-corporate-muted:        220 12% 42%;
+  --op-corporate-line:         220 14% 90%;
+  --op-corporate-card:         0 0% 100%;
+  --op-corporate-link:         220 70% 30%;
+  --op-corporate-link-dark:    220 65% 24%;
+  --op-corporate-mark:         40 90% 48%;
+  --op-corporate-live:         150 55% 35%;
+
+  /* ── Brand accent palette (navy / steel) ── */
+  --op-corporate-primary:       220 70% 30%;
+  --op-corporate-primary-dark:  220 65% 24%;
+  --op-corporate-primary-light: 220 50% 94%;
+  --op-corporate-secondary:     215 40% 45%;
+  --op-corporate-secondary-light: 215 30% 95%;
+  --op-corporate-accent:        40 90% 48%;
+  --op-corporate-success:       150 55% 35%;
+  --op-corporate-warning:       38 90% 46%;
+  --op-corporate-error:         0 65% 46%;
+  --op-corporate-info:          199 85% 42%;
+
+  /* ── Spacing (conservative, tight) ── */
+  --op-corporate-space-xs:  0.25rem;
+  --op-corporate-space-sm:  0.5rem;
+  --op-corporate-space-md:  0.9375rem;
+  --op-corporate-space-lg:  1.375rem;
+  --op-corporate-space-xl:  1.875rem;
+  --op-corporate-space-2xl: 2.75rem;
+  --op-corporate-space-3xl: 3.75rem;
+
+  --op-corporate-section-lg: 4.5rem;
+  --op-corporate-section-xl: 5.5rem;
+
+  /* ── Radius (small, classic) ── */
+  --op-corporate-radius-sm:   0.125rem;
+  --op-corporate-radius-md:   0.25rem;
+  --op-corporate-radius-lg:   0.375rem;
+  --op-corporate-radius-xl:   0.625rem;
+  --op-corporate-radius-full: 9999px;
+
+  /* ── Shadows (subtle, flat) ── */
+  --op-corporate-shadow-card:        0 1px 2px 0 hsl(220 35% 12% / 0.04);
+  --op-corporate-shadow-card-hover:  0 2px 6px 0 hsl(220 35% 12% / 0.08);
+  --op-corporate-shadow-modal:       0 12px 40px 0 hsl(220 35% 12% / 0.14);
+  --op-corporate-shadow-toast:       0 4px 16px 0 hsl(220 35% 12% / 0.08);
+
+  /* ── Transitions (steady) ── */
+  --op-corporate-transition-fast:     100ms ease;
+  --op-corporate-transition-standard: 180ms ease;
+  --op-corporate-transition-slow:     280ms ease;
+  --op-corporate-transition-reveal:   420ms ease-out;
+
+  /* ── Z-index scale ── */
+  --op-corporate-z-dropdown:       100;
+  --op-corporate-z-sticky:         200;
+  --op-corporate-z-modal-backdrop: 300;
+  --op-corporate-z-modal:          400;
+  --op-corporate-z-toast:          500;
+  --op-corporate-z-tooltip:        600;
+
+  /* ── Typography (serif display + clean sans body) ── */
+  --op-corporate-font-sans:    'Source Sans Pro', 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --op-corporate-font-serif:   'Source Serif Pro', Georgia, 'Times New Roman', serif;
+  --op-corporate-font-mono:    'JetBrains Mono', ui-monospace, monospace;
+  --op-corporate-font-display: 'Source Serif Pro', Georgia, serif;
+}
+
+/* ── Dark mode override ── */
+.dark[data-theme="corporate"],
+[data-theme="corporate"].dark {
+  --op-corporate-paper:      220 20% 7%;
+  --op-corporate-ink:        220 18% 93%;
+  --op-corporate-muted:      220 10% 60%;
+  --op-corporate-line:       220 12% 16%;
+  --op-corporate-card:       220 14% 10%;
+  --op-corporate-link:       220 70% 62%;
+  --op-corporate-link-dark:  220 65% 52%;
+  --op-corporate-mark:       40 90% 60%;
+  --op-corporate-live:       150 55% 50%;
+}

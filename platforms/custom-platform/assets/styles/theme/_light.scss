@@ -1,0 +1,16 @@
+/* ═══════════════════════════════════════════════════════════════════
+   Theme: Light — CSS custom properties for the light palette.
+   Mirrors globals.css :root block.
+   ═══════════════════════════════════════════════════════════════════ */
+
+:root {
+  --op-paper: 46 25% 98%;
+  --op-ink: 40 6% 10%;
+  --op-muted: 45 5% 44%;
+  --op-line: 45 14% 88%;
+  --op-card: 48 33% 100%;
+  --op-link: 217 91% 43%;
+  --op-link-dark: 218 91% 34%;
+  --op-mark: 48 100% 60%;
+  --op-live: 144 68% 37%;
+}

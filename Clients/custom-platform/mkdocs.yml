@@ -1,0 +1,35 @@
+site_name: Custom Platforms
+site_description: Custom Platforms — marketing/catalog + LMS (Django/Wagtail + Astro)
+site_url: https://custom-platform/
+repo_url: https://github.com/mammhoud/workspace
+repo_name: custom-platform
+docs_dir: docs
+site_dir: site/docs
+exclude_docs: |
+  erd/*
+  plans/*
+  screenshots/*
+  *.html
+theme:
+  name: material
+  features:
+    - navigation.sections
+    - navigation.top
+    - content.code.copy
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: deep orange
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: deep orange
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+nav:
+  - Home: README.md
+  - Fragment contract: fragments.md
+  - Island architecture: islands.md

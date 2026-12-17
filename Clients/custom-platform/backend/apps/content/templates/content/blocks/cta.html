@@ -1,0 +1,16 @@
+{% load wagtailcore_tags %}
+<section id="cta" class="cta">
+  <div class="cta__inner">
+    <div class="cta__content">
+      <h2 class="cta__heading">{{ value.title }}</h2>
+      {% if value.subtitle %}<p class="cta__intro">{{ value.subtitle }}</p>{% endif %}
+      <div class="cta__actions">
+        {% if value.primary_cta %}{% include_block value.primary_cta %}{% endif %}
+        {% if value.secondary_cta %}{% include_block value.secondary_cta %}{% endif %}
+      </div>
+      <p class="cta__status">
+        <span class="status-line"><span class="dot" aria-hidden="true"></span>ready when you are · text/html</span>
+      </p>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en" data-theme="theme" data-brand="operit" data-density="cozy">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard · Operit theme reference</title>
+  <link rel="stylesheet" href="../assets/theme.css">
+</head>
+<body class="op-theme-shell">
+  <aside class="op-theme-shell__sidebar">
+    <div class="op-theme-shell__brand">
+      <strong>Operit</strong>
+      <span>theme reference</span>
+    </div>
+    <div class="op-theme-shell__nav-group">
+      <p class="op-theme-shell__nav-label">Workspace</p>
+        <a class="op-theme-shell__nav-link" href="index.html">Overview</a>
+        <a class="op-theme-shell__nav-link op-theme-shell__nav-link--active" href="dashboard.html">Dashboard</a>
+        <a class="op-theme-shell__nav-link" href="invoices.html">Invoices</a>
+        <a class="op-theme-shell__nav-link" href="customers.html">Customers</a>
+        <a class="op-theme-shell__nav-link" href="settings.html">Settings</a>
+        <a class="op-theme-shell__nav-link" href="auth.html">Sign in</a>
+    </div>
+  </aside>
+
+  <header class="op-theme-shell__topbar">
+    <button class="op-theme-shell__drawer-toggle" type="button" aria-label="Toggle navigation">☰</button>
+    <span>Revenue operations</span>
+    <span class="op-theme-chip op-theme-chip--paid">Live data</span>
+  </header>
+
+  <main class="op-theme-shell__content">
+    <div class="op-theme-page">
+      <header class="op-theme-page__head">
+        <div class="op-theme-page__head-text">
+          <h1 class="op-theme-page__title">Dashboard</h1>
+          <p class="op-theme-page__lede">Invoice, expense and cash-flow rhythm for the workspace — the reference's stat-card shape on Operit's data.</p>
+        </div>
+        <div class="op-theme-page__actions">
+          <button class="op-theme-input" type="button">Export</button>
+          <button class="op-theme-input" type="button">New invoice</button>
+        </div>
+      </header>
+      <section class="op-theme-page__grid">
+        <article class="op-theme-card">
+          <p class="op-theme-card__title">Revenue this month</p>
+          <p class="op-theme-card__metric">$48,120 <span class="op-theme-card__delta">+8.4%</span></p>
+          <p class="op-theme-card__foot">vs. September</p>
+        </article>
+        <article class="op-theme-card">
+          <p class="op-theme-card__title">Outstanding</p>
+          <p class="op-theme-card__metric">$12,940 <span class="op-theme-card__delta">-2.1%</span></p>
+          <p class="op-theme-card__foot">3 invoices</p>
+        </article>
+        <article class="op-theme-card">
+          <p class="op-theme-card__title">Paid on time</p>
+          <p class="op-theme-card__metric">92% <span class="op-theme-card__delta">+1.2 pts</span></p>
+          <p class="op-theme-card__foot">last 90 days</p>
+        </article>
+        <article class="op-theme-card">
+          <p class="op-theme-card__title">Avg. days to pay</p>
+          <p class="op-theme-card__metric">11.4 <span class="op-theme-card__delta op-theme-card__delta--flat">flat</span></p>
+          <p class="op-theme-card__foot">target 14</p>
+        </article>
+      </section>
+      <section class="op-theme-section">
+        <h2 class="op-theme-section__title">Recent invoices</h2>
+      <div class="op-theme-card op-theme-card--flush">
+        <div class="op-theme-table-toolbar">
+          <div class="op-theme-table-toolbar__search">
+            <label class="op-theme-field">
+              <span class="op-theme-field__label">Search invoices</span>
+              <input class="op-theme-input" type="search" placeholder="INV-0001, customer…">
+            </label>
+          </div>
+          <div class="op-theme-table-toolbar__filters"><span class="op-theme-chip op-theme-chip--paid">Paid</span> <span class="op-theme-chip op-theme-chip--unpaid">Unpaid</span> <span class="op-theme-chip op-theme-chip--overdue">Overdue</span> <span class="op-theme-chip op-theme-chip--cancelled">Cancelled</span></div>
+        </div>
+        <div class="op-theme-table-wrap">
+          <table class="op-theme-table">
+            <caption class="op-theme-table__caption">Card mode below 992px: every cell carries its column label.</caption>
+            <thead>
+              <tr>
+                <th scope="col">Invoice</th>
+                <th scope="col">Customer</th>
+                <th scope="col">Issued</th>
+                <th scope="col" data-align="end">Amount</th>
+                <th scope="col">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+            <tr>
+              <td data-primary data-label="Invoice">INV-00028</td>
+              <td data-label="Customer">Northwind Studio</td>
+              <td data-type="date" data-label="Issued">2026-10-28</td>
+              <td data-type="money" data-label="Amount">$4,280.00</td>
+              <td data-label="Status"><span class="op-theme-chip op-theme-chip--paid">Paid</span></td>
+            </tr>
+            <tr>
+              <td data-primary data-label="Invoice">INV-00027</td>
+              <td data-label="Customer">Halvorsen & Co</td>
+              <td data-type="date" data-label="Issued">2026-10-26</td>
+              <td data-type="money" data-label="Amount">$6,110.00</td>
+              <td data-label="Status"><span class="op-theme-chip op-theme-chip--unpaid">Unpaid</span></td>
+            </tr>
+            <tr>
+              <td data-primary data-label="Invoice">INV-00026</td>
+              <td data-label="Customer">Atelier Rune</td>
+              <td data-type="date" data-label="Issued">2026-10-19</td>
+              <td data-type="money" data-label="Amount">$2,550.00</td>
+              <td data-label="Status"><span class="op-theme-chip op-theme-chip--overdue">Overdue</span></td>
+            </tr>
+            </tbody>
+            <tfoot>
+              <tr>
+                <td colspan="3">3 invoices</td>
+                <td data-align="end" data-label="Total">$12,940.00</td>
+                <td></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+      </section>
+      <section class="op-theme-card">
+        <div class="op-theme-card__head"><h2 class="op-theme-card__title">Activity</h2><span class="op-theme-badge op-theme-badge--count">4</span></div>
+        <ul class="op-theme-card__body">
+          <li>Payment received — INV-00028 · 4 min ago</li>
+          <li>Reminder sent — INV-00026 · 45 min ago</li>
+          <li>Invoice generated — INV-00027 · 2 h ago</li>
+        </ul>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

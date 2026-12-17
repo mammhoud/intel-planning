@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en" data-theme="theme" data-brand="operit" data-density="cozy">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Invoices · Operit theme reference</title>
+  <link rel="stylesheet" href="../assets/theme.css">
+</head>
+<body class="op-theme-shell">
+  <aside class="op-theme-shell__sidebar">
+    <div class="op-theme-shell__brand">
+      <strong>Operit</strong>
+      <span>theme reference</span>
+    </div>
+    <div class="op-theme-shell__nav-group">
+      <p class="op-theme-shell__nav-label">Workspace</p>
+        <a class="op-theme-shell__nav-link" href="index.html">Overview</a>
+        <a class="op-theme-shell__nav-link" href="dashboard.html">Dashboard</a>
+        <a class="op-theme-shell__nav-link op-theme-shell__nav-link--active" href="invoices.html">Invoices</a>
+        <a class="op-theme-shell__nav-link" href="customers.html">Customers</a>
+        <a class="op-theme-shell__nav-link" href="settings.html">Settings</a>
+        <a class="op-theme-shell__nav-link" href="auth.html">Sign in</a>
+    </div>
+  </aside>
+
+  <header class="op-theme-shell__topbar">
+    <button class="op-theme-shell__drawer-toggle" type="button" aria-label="Toggle navigation">☰</button>
+    <span>Revenue operations</span>
+    <span class="op-theme-chip op-theme-chip--paid">Live data</span>
+  </header>
+
+  <main class="op-theme-shell__content">
+    <div class="op-theme-page">
+      <header class="op-theme-page__head">
+        <div class="op-theme-page__head-text">
+          <h1 class="op-theme-page__title">Invoices</h1>
+          <p class="op-theme-page__lede">Filter shelf, status chips and a totals row — the highest-density screen in the variation.</p>
+        </div>
+      </header>
+      <form class="op-theme-filters">
+        <label class="op-theme-field"><span class="op-theme-field__label">Status</span>
+          <select class="op-theme-select"><option>All</option><option>Paid</option><option>Unpaid</option><option>Overdue</option></select>
+        </label>
+        <label class="op-theme-field"><span class="op-theme-field__label">From</span><input class="op-theme-input" type="date" value="2026-10-01"></label>
+        <label class="op-theme-field"><span class="op-theme-field__label">To</span><input class="op-theme-input" type="date" value="2026-10-31"></label>
+        <button class="op-theme-input" type="button">Apply</button>
+      </form>
+      <div class="op-theme-card op-theme-card--flush">
+        <div class="op-theme-table-toolbar">
+          <div class="op-theme-table-toolbar__search">
+            <label class="op-theme-field">
+              <span class="op-theme-field__label">Search invoices</span>
+              <input class="op-theme-input" type="search" placeholder="INV-0001, customer…">
+            </label>
+          </div>
+          <div class="op-theme-table-toolbar__filters"><span class="op-theme-chip op-theme-chip--paid">Paid</span> <span class="op-theme-chip op-theme-chip--unpaid">Unpaid</span> <span class="op-theme-chip op-theme-chip--overdue">Overdue</span> <span class="op-theme-chip op-theme-chip--cancelled">Cancelled</span></div>
+        </div>
+        <div class="op-theme-table-wrap">
+          <table class="op-theme-table">
+            <caption class="op-theme-table__caption">Card mode below 992px: every cell carries its column label.</caption>
+            <thead>
+              <tr>
+                <th scope="col">Invoice</th>
+                <th scope="col">Customer</th>
+                <th scope="col">Issued</th>
+                <th scope="col" data-align="end">Amount</th>
+                <th scope="col">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+            <tr>
+              <td data-primary data-label="Invoice">INV-00028</td>
+              <td data-label="Customer">Northwind Studio</td>
+              <td data-type="date" data-label="Issued">2026-10-28</td>
+              <td data-type="money" data-label="Amount">$4,280.00</td>
+              <td data-label="Status"><span class="op-theme-chip op-theme-chip--paid">Paid</span></td>
+            </tr>
+            <tr>
+              <td data-primary data-label="Invoice">INV-00027</td>
+              <td data-label="Customer">Halvorsen & Co</td>
+              <td data-type="date" data-label="Issued">2026-10-26</td>
+              <td data-type="money" data-label="Amount">$6,110.00</td>
+              <td data-label="Status"><span class="op-theme-chip op-theme-chip--unpaid">Unpaid</span></td>
+            </tr>
+            <tr>
+              <td data-primary data-label="Invoice">INV-00026</td>
+              <td data-label="Customer">Atelier Rune</td>
+              <td data-type="date" data-label="Issued">2026-10-19</td>
+              <td data-type="money" data-label="Amount">$2,550.00</td>
+              <td data-label="Status"><span class="op-theme-chip op-theme-chip--overdue">Overdue</span></td>
+            </tr>
+            </tbody>
+            <tfoot>
+              <tr>
+                <td colspan="3">3 invoices</td>
+                <td data-align="end" data-label="Total">$12,940.00</td>
+                <td></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+      <section class="op-theme-section">
+        <h2 class="op-theme-section__title">No results state</h2>
+        <div class="op-theme-card">
+          <div class="op-theme-empty">
+            <span class="op-theme-empty__icon">∅</span>
+            <h3 class="op-theme-empty__title">No invoices match these filters</h3>
+            <p class="op-theme-empty__text">Clear the date range or widen the status filter. Drafts stay hidden until they are issued.</p>
+            <div class="op-theme-empty__actions"><button class="op-theme-input" type="button">Clear filters</button></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,17 @@
+"""Domain models — discovered by Django via apps.domain (label=shared)."""
+from .users.users import Person  # noqa: F401
+from .users.team import Team, TeamMembership, TeamInvitation  # noqa: F401
+from .workspace import Workspace  # noqa: F401
+from .settings.newsletter import Newsletter  # noqa: F401
+from .settings.settings import GlobalSettings  # noqa: F401
+from ..handlers.models.manage_service import Service  # noqa: F401
+from ..handlers.models.manage_company import Organization, Department  # noqa: F401
+from ..contrib.models import Corporate  # noqa: F401
+from .coupon import Coupon, CouponUsage  # noqa: F401
+from .newsletter.subscriber import Subscriber  # noqa: F401
+from .newsletter.campaign import Campaign  # noqa: F401
+from .certification import CertificationTemplate  # noqa: F401
+# EmailTemplate lives with the email services but is a real app model
+# (migration 0001 creates it in this app) — import it so the registry and
+# Newsletter.template's lazy FK to 'shared.emailtemplate' resolve.
+from ..services.email.templates import EmailTemplate  # noqa: F401

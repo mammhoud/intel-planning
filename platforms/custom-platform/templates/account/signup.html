@@ -1,0 +1,43 @@
+{% extends "account/base_entrance.html" %}
+{% load i18n %}
+{% load allauth socialaccount %}
+{% block head_title %}{% trans "Sign Up" %}{% endblock %}
+{% block auth_inner %}
+<p class="tag-marker" style="margin:0 0 .25rem;">account</p>
+<h2 style="margin:0 0 .25rem;font-family:'Bricolage Grotesque',sans-serif;font-size:1.5rem;font-weight:700;color:hsl(var(--op-ink));">Create your account</h2>
+<p style="margin:0 0 1.5rem;font-size:.8rem;color:hsl(var(--op-muted));">Join Custom Platforms — one account, all products.</p>
+
+{% get_providers as socialaccount_providers %}
+{% if socialaccount_providers %}
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-bottom:1.25rem;">
+  {% for provider in socialaccount_providers %}
+  <a href="{% provider_login_url provider.id %}" style="display:flex;align-items:center;justify-content:center;gap:.5rem;padding:.65rem 1rem;border:1px solid hsl(var(--op-border));border-radius:.5rem;background:hsl(var(--op-bg));font-size:.85rem;font-weight:500;color:hsl(var(--op-ink));text-decoration:none;">
+    {{ provider.name }}
+  </a>
+  {% endfor %}
+</div>
+<div class="auth-divider">or sign up with email</div>
+{% endif %}
+
+{% if not SOCIALACCOUNT_ONLY %}
+<form method="post" action="{% url 'account_signup' %}">
+  {% csrf_token %}
+  {% for field in form %}
+    {% if field.is_hidden %}{{ field }}{% else %}
+    <div style="margin-bottom:1rem;">
+      <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+      {{ field }}
+      {% if field.help_text %}<span class="helptext">{{ field.help_text }}</span>{% endif %}
+      {% if field.errors %}<ul class="errorlist">{% for error in field.errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
+    </div>
+    {% endif %}
+  {% endfor %}
+  {{ redirect_field }}
+  <button type="submit" class="btn btn-primary" style="width:100%;padding:.7rem 1rem;">Create Account</button>
+</form>
+{% endif %}
+
+<p style="margin:1.25rem 0 0;text-align:center;font-size:.75rem;color:hsl(var(--op-muted));">
+  Already have an account? <a href="{% url 'account_login' %}" style="font-weight:500;color:hsl(var(--op-link));">Sign in</a>
+</p>
+{% endblock %}

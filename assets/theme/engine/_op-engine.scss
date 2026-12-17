@@ -1,0 +1,384 @@
+/* ═══════════════════════════════════════════════════════════════════
+   Theme Engine Core — Inheritance, Overrides, Dark Mode, Multi-brand,
+   Runtime Switching
+   ─────────────────────────────────────────────────────────────────────
+   This file implements the cascade layers that make runtime theme
+   switching work. The CSS cascade order is:
+
+     :root                            → op-default-* (base, always present)
+     [data-theme="lms"]              → op-lms-* overrides
+     [data-theme="crm"]              → op-crm-* overrides
+     [data-theme="pos"]              → op-pos-* overrides
+     [data-brand="…"]                → multi-brand color overrides
+     .dark                            → dark mode surface overrides
+     --op-token-*                    → semantic aliases (resolves from above)
+     --op-token-* (inside [data-theme]) → remaps semantic aliases
+
+   A product sets data-theme on <html> to activate a theme, and
+   data-brand for brand-level color customization. Dark mode is toggled
+   by adding/removing the .dark class on <html>.
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* ───────────────────────────────────────────────────────────────────
+   1. THEME INHERITANCE — semantic alias remapping per active theme
+   ───────────────────────────────────────────────────────────────────
+   Each [data-theme] block remaps --op-token-* to that theme's
+   op-<theme>-* custom properties. Only the active theme's block
+   applies (via attribute selector specificity).
+   ─────────────────────────────────────────────────────────────────── */
+
+/* ── Theme remap mixin ──
+   Generates the full --op-token-* remap block for a theme from its
+   op-<theme>-* custom properties. New themes only need a token file
+   plus one [data-theme] block that calls this mixin — that is the
+   entire "override logic" for a variation. */
+@mixin op-theme-remap($t) {
+  --op-token-primary:        hsl(var(--op-#{$t}-primary));
+  --op-token-primary-dark:   hsl(var(--op-#{$t}-primary-dark));
+  --op-token-primary-light:  hsl(var(--op-#{$t}-primary-light));
+  --op-token-secondary:      hsl(var(--op-#{$t}-secondary));
+  --op-token-secondary-light: hsl(var(--op-#{$t}-secondary-light));
+  --op-token-accent:         hsl(var(--op-#{$t}-accent));
+  --op-token-success:        hsl(var(--op-#{$t}-success));
+  --op-token-warning:        hsl(var(--op-#{$t}-warning));
+  --op-token-error:          hsl(var(--op-#{$t}-error));
+  --op-token-info:           hsl(var(--op-#{$t}-info));
+  --op-token-paper:          hsl(var(--op-#{$t}-paper));
+  --op-token-ink:            hsl(var(--op-#{$t}-ink));
+  --op-token-muted:          hsl(var(--op-#{$t}-muted));
+  --op-token-line:           hsl(var(--op-#{$t}-line));
+  --op-token-card:           hsl(var(--op-#{$t}-card));
+  --op-token-link:           hsl(var(--op-#{$t}-link));
+  --op-token-link-dark:      hsl(var(--op-#{$t}-link-dark));
+  --op-token-mark:           hsl(var(--op-#{$t}-mark));
+  --op-token-live:           hsl(var(--op-#{$t}-live));
+  --op-token-neutral-0:      hsl(var(--op-#{$t}-card));
+  --op-token-neutral-1:      hsl(var(--op-#{$t}-paper));
+  --op-token-neutral-3:      hsl(var(--op-#{$t}-line));
+  --op-token-neutral-5:      hsl(var(--op-#{$t}-muted) / 0.5);
+  --op-token-neutral-7:      hsl(var(--op-#{$t}-muted));
+  --op-token-neutral-9:      hsl(var(--op-#{$t}-ink));
+  --op-token-font-sans:      var(--op-#{$t}-font-sans);
+  --op-token-font-mono:      var(--op-#{$t}-font-mono);
+  --op-token-font-display:   var(--op-#{$t}-font-display);
+  --op-token-space-xs:        var(--op-#{$t}-space-xs);
+  --op-token-space-sm:        var(--op-#{$t}-space-sm);
+  --op-token-space-md:        var(--op-#{$t}-space-md);
+  --op-token-space-lg:        var(--op-#{$t}-space-lg);
+  --op-token-space-xl:        var(--op-#{$t}-space-xl);
+  --op-token-space-2xl:      var(--op-#{$t}-space-2xl);
+  --op-token-space-3xl:      var(--op-#{$t}-space-3xl);
+  --op-token-section-lg:     var(--op-#{$t}-section-lg);
+  --op-token-section-xl:     var(--op-#{$t}-section-xl);
+  --op-token-radius-sm:      var(--op-#{$t}-radius-sm);
+  --op-token-radius-md:      var(--op-#{$t}-radius-md);
+  --op-token-radius-lg:      var(--op-#{$t}-radius-lg);
+  --op-token-radius-xl:      var(--op-#{$t}-radius-xl);
+  --op-token-radius-full:    var(--op-#{$t}-radius-full);
+  --op-token-shadow-card:        var(--op-#{$t}-shadow-card);
+  --op-token-shadow-card-hover:  var(--op-#{$t}-shadow-card-hover);
+  --op-token-shadow-modal:      var(--op-#{$t}-shadow-modal);
+  --op-token-shadow-toast:      var(--op-#{$t}-shadow-toast);
+  --op-token-transition-fast:     var(--op-#{$t}-transition-fast);
+  --op-token-transition-standard: var(--op-#{$t}-transition-standard);
+  --op-token-transition-slow:     var(--op-#{$t}-transition-slow);
+  --op-token-transition-reveal:   var(--op-#{$t}-transition-reveal);
+}
+
+/* ── LMS theme activation ── */
+[data-theme="lms"] {
+  --op-token-primary:        hsl(var(--op-lms-primary));
+  --op-token-primary-dark:   hsl(var(--op-lms-primary-dark));
+  --op-token-primary-light:  hsl(var(--op-lms-primary-light));
+  --op-token-secondary:      hsl(var(--op-lms-secondary));
+  --op-token-accent:         hsl(var(--op-lms-accent));
+  --op-token-success:        hsl(var(--op-lms-success));
+  --op-token-warning:        hsl(var(--op-lms-warning));
+  --op-token-error:          hsl(var(--op-lms-error));
+  --op-token-info:           hsl(var(--op-lms-info));
+  --op-token-paper:          hsl(var(--op-lms-paper));
+  --op-token-ink:            hsl(var(--op-lms-ink));
+  --op-token-muted:          hsl(var(--op-lms-muted));
+  --op-token-line:           hsl(var(--op-lms-line));
+  --op-token-card:           hsl(var(--op-lms-card));
+  --op-token-link:           hsl(var(--op-lms-link));
+  --op-token-mark:           hsl(var(--op-lms-mark));
+  --op-token-live:           hsl(var(--op-lms-live));
+  --op-token-neutral-0:      hsl(var(--op-lms-card));
+  --op-token-neutral-1:      hsl(var(--op-lms-paper));
+  --op-token-neutral-3:      hsl(var(--op-lms-line));
+  --op-token-neutral-5:      hsl(var(--op-lms-muted) / 0.5);
+  --op-token-neutral-7:      hsl(var(--op-lms-muted));
+  --op-token-neutral-9:      hsl(var(--op-lms-ink));
+  --op-token-font-sans:      var(--op-lms-font-sans);
+  --op-token-font-mono:      var(--op-lms-font-mono);
+  --op-token-font-display:   var(--op-lms-font-sans);
+  --op-token-space-xs:        var(--op-lms-space-xs);
+  --op-token-space-sm:        var(--op-lms-space-sm);
+  --op-token-space-md:        var(--op-lms-space-md);
+  --op-token-space-lg:        var(--op-lms-space-lg);
+  --op-token-space-xl:        var(--op-lms-space-xl);
+  --op-token-space-2xl:      var(--op-lms-space-2xl);
+  --op-token-space-3xl:      var(--op-lms-space-3xl);
+  --op-token-section-lg:     var(--op-lms-section-lg);
+  --op-token-section-xl:     var(--op-lms-section-xl);
+  --op-token-radius-sm:      var(--op-lms-radius-sm);
+  --op-token-radius-md:      var(--op-lms-radius-md);
+  --op-token-radius-lg:      var(--op-lms-radius-lg);
+  --op-token-radius-xl:      var(--op-lms-radius-xl);
+  --op-token-radius-full:    var(--op-lms-radius-full);
+  --op-token-shadow-card:        var(--op-lms-shadow-card);
+  --op-token-shadow-card-hover:  var(--op-lms-shadow-card-hover);
+  --op-token-shadow-modal:      var(--op-lms-shadow-modal);
+  --op-token-shadow-toast:      var(--op-lms-shadow-toast);
+  --op-token-transition-fast:     var(--op-lms-transition-fast);
+  --op-token-transition-standard: var(--op-lms-transition-standard);
+  --op-token-transition-slow:     var(--op-lms-transition-slow);
+  --op-token-transition-reveal:   var(--op-lms-transition-reveal);
+}
+
+/* ── CRM theme activation ── */
+[data-theme="crm"] {
+  --op-token-primary:        hsl(var(--op-crm-primary));
+  --op-token-primary-dark:   hsl(var(--op-crm-primary-dark));
+  --op-token-primary-light:  hsl(var(--op-crm-primary-light));
+  --op-token-secondary:      hsl(var(--op-crm-secondary));
+  --op-token-accent:         hsl(var(--op-crm-accent));
+  --op-token-success:        hsl(var(--op-crm-success));
+  --op-token-warning:        hsl(var(--op-crm-warning));
+  --op-token-error:          hsl(var(--op-crm-error));
+  --op-token-info:           hsl(var(--op-crm-info));
+  --op-token-paper:          hsl(var(--op-crm-paper));
+  --op-token-ink:            hsl(var(--op-crm-ink));
+  --op-token-muted:          hsl(var(--op-crm-muted));
+  --op-token-line:           hsl(var(--op-crm-line));
+  --op-token-card:           hsl(var(--op-crm-card));
+  --op-token-link:           hsl(var(--op-crm-link));
+  --op-token-mark:           hsl(var(--op-crm-mark));
+  --op-token-live:           hsl(var(--op-crm-live));
+  --op-token-neutral-0:      hsl(var(--op-crm-card));
+  --op-token-neutral-1:      hsl(var(--op-crm-paper));
+  --op-token-neutral-3:      hsl(var(--op-crm-line));
+  --op-token-neutral-5:      hsl(var(--op-crm-muted) / 0.5);
+  --op-token-neutral-7:      hsl(var(--op-crm-muted));
+  --op-token-neutral-9:      hsl(var(--op-crm-ink));
+  --op-token-font-sans:      var(--op-crm-font-sans);
+  --op-token-font-mono:      var(--op-crm-font-mono);
+  --op-token-font-display:   var(--op-crm-font-display);
+  --op-token-space-xs:        var(--op-crm-space-xs);
+  --op-token-space-sm:        var(--op-crm-space-sm);
+  --op-token-space-md:        var(--op-crm-space-md);
+  --op-token-space-lg:        var(--op-crm-space-lg);
+  --op-token-space-xl:        var(--op-crm-space-xl);
+  --op-token-space-2xl:      var(--op-crm-space-2xl);
+  --op-token-space-3xl:      var(--op-crm-space-3xl);
+  --op-token-section-lg:     var(--op-crm-section-lg);
+  --op-token-section-xl:     var(--op-crm-section-xl);
+  --op-token-radius-sm:      var(--op-crm-radius-sm);
+  --op-token-radius-md:      var(--op-crm-radius-md);
+  --op-token-radius-lg:      var(--op-crm-radius-lg);
+  --op-token-radius-xl:      var(--op-crm-radius-xl);
+  --op-token-radius-full:    var(--op-crm-radius-full);
+  --op-token-shadow-card:        var(--op-crm-shadow-card);
+  --op-token-shadow-card-hover:  var(--op-crm-shadow-card-hover);
+  --op-token-shadow-modal:      var(--op-crm-shadow-modal);
+  --op-token-shadow-toast:      var(--op-crm-shadow-toast);
+  --op-token-transition-fast:     var(--op-crm-transition-fast);
+  --op-token-transition-standard: var(--op-crm-transition-standard);
+  --op-token-transition-slow:     var(--op-crm-transition-slow);
+  --op-token-transition-reveal:   var(--op-crm-transition-reveal);
+}
+
+/* ── POS theme activation ── */
+[data-theme="pos"] {
+  --op-token-primary:        hsl(var(--op-pos-primary));
+  --op-token-primary-dark:   hsl(var(--op-pos-primary-dark));
+  --op-token-primary-light:  hsl(var(--op-pos-primary-light));
+  --op-token-secondary:      hsl(var(--op-pos-secondary));
+  --op-token-accent:         hsl(var(--op-pos-accent));
+  --op-token-success:        hsl(var(--op-pos-success));
+  --op-token-warning:        hsl(var(--op-pos-warning));
+  --op-token-error:          hsl(var(--op-pos-error));
+  --op-token-info:           hsl(var(--op-pos-info));
+  --op-token-paper:          hsl(var(--op-pos-paper));
+  --op-token-ink:            hsl(var(--op-pos-ink));
+  --op-token-muted:          hsl(var(--op-pos-muted));
+  --op-token-line:           hsl(var(--op-pos-line));
+  --op-token-card:           hsl(var(--op-pos-card));
+  --op-token-link:           hsl(var(--op-pos-link));
+  --op-token-mark:           hsl(var(--op-pos-mark));
+  --op-token-live:           hsl(var(--op-pos-live));
+  --op-token-neutral-0:      hsl(var(--op-pos-card));
+  --op-token-neutral-1:      hsl(var(--op-pos-paper));
+  --op-token-neutral-3:      hsl(var(--op-pos-line));
+  --op-token-neutral-5:      hsl(var(--op-pos-muted) / 0.5);
+  --op-token-neutral-7:      hsl(var(--op-pos-muted));
+  --op-token-neutral-9:      hsl(var(--op-pos-ink));
+  --op-token-font-sans:      var(--op-pos-font-sans);
+  --op-token-font-mono:      var(--op-pos-font-mono);
+  --op-token-font-display:   var(--op-pos-font-display);
+  --op-token-space-xs:        var(--op-pos-space-xs);
+  --op-token-space-sm:        var(--op-pos-space-sm);
+  --op-token-space-md:        var(--op-pos-space-md);
+  --op-token-space-lg:        var(--op-pos-space-lg);
+  --op-token-space-xl:        var(--op-pos-space-xl);
+  --op-token-space-2xl:      var(--op-pos-space-2xl);
+  --op-token-space-3xl:      var(--op-pos-space-3xl);
+  --op-token-section-lg:     var(--op-pos-section-lg);
+  --op-token-section-xl:     var(--op-pos-section-xl);
+  --op-token-radius-sm:      var(--op-pos-radius-sm);
+  --op-token-radius-md:      var(--op-pos-radius-md);
+  --op-token-radius-lg:      var(--op-pos-radius-lg);
+  --op-token-radius-xl:      var(--op-pos-radius-xl);
+  --op-token-radius-full:    var(--op-pos-radius-full);
+  --op-token-shadow-card:        var(--op-pos-shadow-card);
+  --op-token-shadow-card-hover:  var(--op-pos-shadow-card-hover);
+  --op-token-shadow-modal:      var(--op-pos-shadow-modal);
+  --op-token-shadow-toast:      var(--op-pos-shadow-toast);
+  --op-token-transition-fast:     var(--op-pos-transition-fast);
+  --op-token-transition-standard: var(--op-pos-transition-standard);
+  --op-token-transition-slow:     var(--op-pos-transition-slow);
+  --op-token-transition-reveal:   var(--op-pos-transition-reveal);
+}
+
+/* ── Theme variations (generated via op-theme-remap mixin) ──
+   Each variation is a token file + one activation block. Components
+   are shared and consume --op-token-* only — zero component changes
+   are needed to add a new variation. */
+
+/* ── Modern SaaS theme activation ── */
+[data-theme="saas"] { @include op-theme-remap(saas); }
+
+/* ── Enterprise theme activation ── */
+[data-theme="enterprise"] { @include op-theme-remap(enterprise); }
+
+/* ── Corporate theme activation ── */
+[data-theme="corporate"] { @include op-theme-remap(corporate); }
+
+/* ── Educational theme activation ── */
+[data-theme="educational"] { @include op-theme-remap(educational); }
+
+/* ── Retail theme activation ── */
+[data-theme="retail"] { @include op-theme-remap(retail); }
+
+/* ── Minimal theme activation ── */
+[data-theme="minimal"] { @include op-theme-remap(minimal); }
+
+/* ── Dark theme activation ── */
+[data-theme="dark"] { @include op-theme-remap(dark); }
+
+/* ── High Contrast theme activation ── */
+[data-theme="contrast"] { @include op-theme-remap(contrast); }
+
+/* ── Theme activation (invoice/billing admin DNA, Operit) ── */
+[data-theme="theme"] { @include op-theme-remap(theme); }
+
+/* ───────────────────────────────────────────────────────────────────
+   2. DARK MODE — remaps semantic tokens for dark surfaces
+   ───────────────────────────────────────────────────────────────────
+   Each theme already defines its own .dark overrides for op-<theme>-*
+   custom properties. Here we also remap the neutral ramp and ensure
+   the semantic tokens resolve correctly in dark mode regardless of
+   which theme is active.
+   ─────────────────────────────────────────────────────────────────── */
+
+.dark {
+  /* The op-<theme>-* dark overrides (defined in each theme's token file)
+     already cascade here. We only need to remap the neutral ramp and
+     any cross-theme semantic adjustments. */
+  --op-token-neutral-0: hsl(var(--op-default-card));
+  --op-token-neutral-1: hsl(var(--op-default-paper));
+  --op-token-neutral-3: hsl(var(--op-default-line));
+  --op-token-neutral-5: hsl(var(--op-default-muted) / 0.5);
+  --op-token-neutral-7: hsl(var(--op-default-muted));
+  --op-token-neutral-9: hsl(var(--op-default-ink));
+}
+
+/* ───────────────────────────────────────────────────────────────────
+   3. MULTI-BRAND SUPPORT — [data-brand] overrides
+   ───────────────────────────────────────────────────────────────────
+   Brand overrides are applied AFTER theme activation, so a brand can
+   recolour the primary/secondary/accent of any theme without touching
+   spacing, radius, or motion. This enables white-label deployments.
+   ─────────────────────────────────────────────────────────────────── */
+
+[data-brand="structa"] {
+  --op-token-primary:       hsl(217 91% 43%);
+  --op-token-primary-dark:  hsl(218 91% 34%);
+  --op-token-secondary:     hsl(265 75% 65%);
+  --op-token-accent:        hsl(48 100% 50%);
+}
+
+[data-brand="structa"] {
+  --op-token-primary:       hsl(233 76% 56%);
+  --op-token-primary-dark:  hsl(233 68% 40%);
+  --op-token-secondary:     hsl(265 75% 65%);
+  --op-token-accent:        hsl(48 96% 56%);
+}
+
+[data-brand="formint"] {
+  --op-token-primary:       hsl(165 50% 32%);
+  --op-token-primary-dark:  hsl(165 45% 25%);
+  --op-token-secondary:     hsl(35 80% 50%);
+  --op-token-accent:        hsl(48 96% 53%);
+}
+
+[data-brand="operit"] {
+  --op-token-primary:       hsl(200 89% 44%);
+  --op-token-primary-dark:  hsl(200 80% 35%);
+  --op-token-secondary:     hsl(175 70% 38%);
+  --op-token-accent:        hsl(48 96% 56%);
+}
+
+/* ───────────────────────────────────────────────────────────────────
+   4. RUNTIME THEME SWITCHING — smooth color transition
+   ───────────────────────────────────────────────────────────────────
+   When [data-theme] changes, all --op-token-* values re-resolve.
+   Adding a transition on color-scheme properties makes the switch
+   smooth instead of instant. This is opt-in via .op-theme-transition
+   on <html> so it doesn't affect initial paint.
+   ─────────────────────────────────────────────────────────────────── */
+
+.op-theme-transition,
+.op-theme-transition * {
+  transition:
+    background-color var(--op-token-transition-standard),
+    border-color var(--op-token-transition-standard),
+    color var(--op-token-transition-standard),
+    fill var(--op-token-transition-standard),
+    stroke var(--op-token-transition-standard);
+}
+
+/* ───────────────────────────────────────────────────────────────────
+   5. DESIGN-TOKEN OVERRIDES — [style] inline escape hatch
+   ───────────────────────────────────────────────────────────────────
+   For one-off customisation, consumers can override any --op-token-*
+   via inline style or a local CSS class. The cascade ensures these
+   win because they're more specific than [data-theme] attribute
+   selectors.
+
+   Example (inline):
+     <div style="--op-token-primary: hsl(280 80% 50%)">…</div>
+
+   Example (scoped class):
+     .my-section { --op-token-primary: hsl(280 80% 50%); }
+   ─────────────────────────────────────────────────────────────────── */
+
+/* ───────────────────────────────────────────────────────────────────
+   6. REDUCED MOTION — respects prefers-reduced-motion
+   ─────────────────────────────────────────────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --op-token-transition-fast:     0.01ms;
+    --op-token-transition-standard: 0.01ms;
+    --op-token-transition-slow:     0.01ms;
+    --op-token-transition-reveal:   0.01ms;
+  }
+
+  .op-theme-transition,
+  .op-theme-transition * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

@@ -1,0 +1,84 @@
+/* ═══════════════════════════════════════════════════════════════════
+   Variation: theme — responsive contract
+     The single source of truth for theme variation breakpoints.
+     Consumers use the mixins; they never hard-code a pixel width.
+
+     Ladder (min-width, mobile-first):
+       320 / 360 / 414 / 480 / 576 / 640 / 768 / 820 / 992 / 1024 /
+       1200 / 1280 / 1440 / 1536 / 1920 / 2560
+
+     Screen classes we design for (see the plan §5):
+       phone-sm 320–359 · phone 360–479 · phone-lg 480–639
+       tablet 640–991 · tablet-lg 992–1199
+       laptop 1200–1439 · desktop 1440–1919
+       wide 1920+ · ultra 2560 (kiosk / wallboard)
+   ═══════════════════════════════════════════════════════════════════ */
+
+$op-theme-breakpoints: (
+  'xxs': 320px,
+  'xs': 360px,
+  'xs-lg': 414px,
+  'sm': 480px,
+  'sm-lg': 576px,
+  'md': 640px,
+  'lg': 768px,
+  'lg-lg': 820px,
+  'tab': 992px,
+  'tab-lg': 1024px,
+  'laptop': 1200px,
+  'xl': 1280px,
+  'xxl': 1440px,
+  'desk': 1536px,
+  'wide': 1920px,
+  'ultra': 2560px,
+) !default;
+
+@function op-theme-bp($key) {
+  @if not map-has-key($op-theme-breakpoints, $key) {
+    @error 'Unknown theme breakpoint: #{$key}';
+  }
+  @return map-get($op-theme-breakpoints, $key);
+}
+
+/* Min-width — mobile-first default. */
+@mixin op-theme-up($key) {
+  @media (min-width: op-theme-bp($key)) {
+    @content;
+  }
+}
+
+/* Max-width — use only for genuine "down to here" collapses. */
+@mixin op-theme-down($key) {
+  @media (max-width: (op-theme-bp($key) - 0.02px)) {
+    @content;
+  }
+}
+
+@mixin op-theme-between($from, $to) {
+  @media (min-width: op-theme-bp($from)) and (max-width: (op-theme-bp($to) - 0.02px)) {
+    @content;
+  }
+}
+
+/* ── Container queries — shell regions size themselves, not the viewport ──
+   Usage:
+     .op-theme-table-wrap { container-type: inline-size; container-name: table; }
+     @include op-theme-container('table', 720px) { …column hiding… }        */
+@mixin op-theme-container($name, $min) {
+  @container #{$name} (min-width: #{$min}) {
+    @content;
+  }
+}
+
+/* ── Orientation + input-modality guards ── */
+@mixin op-theme-touch {
+  @media (hover: none) and (pointer: coarse) {
+    @content;
+  }
+}
+
+@mixin op-theme-motion-safe {
+  @media (prefers-reduced-motion: no-preference) {
+    @content;
+  }
+}

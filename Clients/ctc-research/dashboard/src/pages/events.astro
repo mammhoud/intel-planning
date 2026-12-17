@@ -1,0 +1,550 @@
+---
+import AdminLayout from '../layouts/AdminLayout.astro';
+import Skeleton from '../components/Skeleton.astro';
+---
+
+<AdminLayout title="Events" eyebrow="Programme">
+  <div class="toolbar">
+    <button class="button button--primary" type="button" data-create-open>New event</button>
+    <span class="spacer"></span>
+    <span class="muted" data-count>Loading…</span>
+  </div>
+
+  <div data-status class="alert" hidden></div>
+
+  <div data-events>
+    <Skeleton variant="table" rows={7} />
+  </div>
+
+  <dialog data-create-dialog>
+    <h4>Create a draft event</h4>
+    <form data-create-form class="form-grid">
+      <div class="field" style="grid-column:1/-1">
+        <label for="title">Title</label>
+        <input id="title" name="title" required maxlength="200" />
+      </div>
+      <div class="field">
+        <label for="event_type">Type</label>
+        <select id="event_type" name="event_type">
+          <option value="workshop">Workshop</option>
+          <option value="seminar">Seminar</option>
+          <option value="conference">Conference</option>
+          <option value="webinar">Webinar</option>
+          <option value="meetup">Meetup</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="capacity">Capacity</label>
+        <input id="capacity" name="capacity" type="number" min="1" placeholder="Unlimited" />
+      </div>
+      <div class="field">
+        <label for="start_date">Starts</label>
+        <input id="start_date" name="start_date" type="datetime-local" required />
+      </div>
+      <div class="field">
+        <label for="end_date">Ends</label>
+        <input id="end_date" name="end_date" type="datetime-local" />
+      </div>
+      <div class="field">
+        <label for="location">Location</label>
+        <input id="location" name="location" maxlength="250" placeholder="Room / venue / Online" />
+      </div>
+      <div class="field">
+        <label for="is_free">Pricing</label>
+        <select id="is_free" name="is_free">
+          <option value="true">Free</option>
+          <option value="false">Paid</option>
+        </select>
+      </div>
+      <div class="field" style="grid-column:1/-1">
+        <label for="description">Description</label>
+        <textarea id="description" name="description" rows="3" maxlength="5000"></textarea>
+      </div>
+      <div class="dialog__actions" style="grid-column:1/-1">
+        <button class="button" type="button" data-create-cancel>Cancel</button>
+        <button class="button button--primary" type="submit">Create draft</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog data-edit-dialog>
+    <h4>Edit event</h4>
+    <div data-edit-status class="alert" hidden></div>
+    <form data-edit-form class="form-grid">
+      <div class="field" style="grid-column:1/-1">
+        <label for="edit-title">Title</label>
+        <input id="edit-title" name="title" required maxlength="200" />
+      </div>
+      <div class="field">
+        <label for="edit-event_type">Type</label>
+        <select id="edit-event_type" name="event_type">
+          <option value="workshop">Workshop</option>
+          <option value="seminar">Seminar</option>
+          <option value="conference">Conference</option>
+          <option value="webinar">Webinar</option>
+          <option value="meetup">Meetup</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="edit-capacity">Capacity</label>
+        <input id="edit-capacity" name="capacity" type="number" min="1" placeholder="Unlimited" />
+      </div>
+      <div class="field">
+        <label for="edit-start_date">Starts</label>
+        <input id="edit-start_date" name="start_date" type="datetime-local" required />
+      </div>
+      <div class="field">
+        <label for="edit-end_date">Ends</label>
+        <input id="edit-end_date" name="end_date" type="datetime-local" />
+      </div>
+      <div class="field">
+        <label for="edit-location">Location</label>
+        <input id="edit-location" name="location" maxlength="250" />
+      </div>
+      <div class="field">
+        <label for="edit-is_free">Pricing</label>
+        <select id="edit-is_free" name="is_free">
+          <option value="true">Free</option>
+          <option value="false">Paid</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="edit-timezone">Timezone</label>
+        <input id="edit-timezone" name="timezone" maxlength="64" placeholder="UTC" />
+      </div>
+      <div class="field" style="grid-column:1/-1">
+        <label for="edit-online_join_url">Online join URL</label>
+        <input id="edit-online_join_url" name="online_join_url" maxlength="200" placeholder="https://…" />
+      </div>
+      <div class="field" style="grid-column:1/-1">
+        <label for="edit-description">Description</label>
+        <textarea id="edit-description" name="description" rows="4" maxlength="5000"></textarea>
+      </div>
+      <div class="dialog__actions" style="grid-column:1/-1">
+        <button class="button" type="button" data-edit-cancel>Cancel</button>
+        <button class="button button--primary" type="submit">Save changes</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog data-tickets-dialog>
+    <h4 data-tickets-title>Ticket tiers</h4>
+    <div data-tickets-status class="alert" hidden></div>
+    <p class="muted" data-tickets-note hidden></p>
+    <div data-tickets-body>
+      <Skeleton variant="table" rows={3} />
+    </div>
+
+    <form data-ticket-form class="form-grid" style="margin-top:1.25rem">
+      <div class="field" style="grid-column:1/-1">
+        <label for="ticket-name">Tier name</label>
+        <input id="ticket-name" name="name" required maxlength="100" placeholder="General admission" />
+      </div>
+      <div class="field">
+        <label for="ticket-price">Price</label>
+        <input id="ticket-price" name="price" type="number" min="0" step="0.01" value="0" />
+      </div>
+      <div class="field">
+        <label for="ticket-currency">Currency</label>
+        <input id="ticket-currency" name="currency" maxlength="3" value="USD" />
+      </div>
+      <div class="field">
+        <label for="ticket-capacity">Capacity</label>
+        <input id="ticket-capacity" name="capacity" type="number" min="1" placeholder="Unlimited" />
+      </div>
+      <div class="field">
+        <label for="ticket-is_active">Status</label>
+        <select id="ticket-is_active" name="is_active">
+          <option value="true">On sale</option>
+          <option value="false">Hidden</option>
+        </select>
+      </div>
+      <div class="dialog__actions" style="grid-column:1/-1">
+        <button class="button" type="button" data-ticket-reset hidden>New tier</button>
+        <button class="button" type="button" data-tickets-close>Close</button>
+        <button class="button button--primary" type="submit" data-ticket-submit>Add tier</button>
+      </div>
+    </form>
+  </dialog>
+</AdminLayout>
+
+<script>
+  import {
+    createEvent,
+    createTicket,
+    deleteEvent,
+    deleteTicket,
+    eventAction,
+    fetchOrganizerEvent,
+    fetchOrganizerEvents,
+    fetchTickets,
+    formatDate,
+    updateEvent,
+    updateTicket,
+    type OrganizerEvent,
+    type OrganizerEventDetail,
+    type TicketRow,
+  } from '../lib/api';
+
+  const host = document.querySelector<HTMLElement>('[data-events]');
+  const status = document.querySelector<HTMLElement>('[data-status]');
+  const count = document.querySelector<HTMLElement>('[data-count]');
+  const dialog = document.querySelector<HTMLDialogElement>('[data-create-dialog]');
+  const form = document.querySelector<HTMLFormElement>('[data-create-form]');
+
+  const editDialog = document.querySelector<HTMLDialogElement>('[data-edit-dialog]');
+  const editForm = document.querySelector<HTMLFormElement>('[data-edit-form]');
+  const editStatus = document.querySelector<HTMLElement>('[data-edit-status]');
+
+  const ticketsDialog = document.querySelector<HTMLDialogElement>('[data-tickets-dialog]');
+  const ticketsTitle = document.querySelector<HTMLElement>('[data-tickets-title]');
+  const ticketsBody = document.querySelector<HTMLElement>('[data-tickets-body]');
+  const ticketsNote = document.querySelector<HTMLElement>('[data-tickets-note]');
+  const ticketsStatus = document.querySelector<HTMLElement>('[data-tickets-status]');
+  const ticketForm = document.querySelector<HTMLFormElement>('[data-ticket-form]');
+  const ticketSubmit = document.querySelector<HTMLButtonElement>('[data-ticket-submit]');
+  const ticketReset = document.querySelector<HTMLButtonElement>('[data-ticket-reset]');
+
+  const EDITABLE = ['draft', 'pending_review'];
+  let editingSlug: string | null = null;
+  let ticketsSlug: string | null = null;
+  let ticketsCanEdit = false;
+  let editingTicketId: number | null = null;
+
+  function esc(value: unknown): string {
+    return String(value ?? '').replace(/[&<>"']/g, (char) => (
+      { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char] ?? char
+    ));
+  }
+
+  function showError(message: string) {
+    if (!status) return;
+    status.textContent = message;
+    status.hidden = false;
+    window.setTimeout(() => { status.hidden = true; }, 6000);
+  }
+
+  function showInline(target: HTMLElement | null, message: string) {
+    if (!target) return;
+    target.textContent = message;
+    target.hidden = !message;
+  }
+
+  /** `2026-05-01T18:00:00+00:00` → the value a datetime-local input expects. */
+  function toLocalInput(value: string | null | undefined): string {
+    if (!value) return '';
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return String(value).slice(0, 16);
+    const pad = (part: number) => String(part).padStart(2, '0');
+    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+  }
+
+  function actions(event: OrganizerEvent): string {
+    const buttons: string[] = [];
+    if (EDITABLE.includes(event.status)) {
+      buttons.push(`<button class="button button--sm" data-action="edit" data-slug="${esc(event.slug)}">Edit</button>`);
+    }
+    buttons.push(`<button class="button button--sm" data-action="tickets" data-slug="${esc(event.slug)}">Tickets</button>`);
+    if (event.status === 'draft') {
+      buttons.push(`<button class="button button--sm" data-action="submit" data-slug="${esc(event.slug)}">Submit for review</button>`);
+      buttons.push(`<button class="button button--sm button--danger" data-action="delete" data-slug="${esc(event.slug)}">Delete</button>`);
+    }
+    if (event.status === 'pending_review') {
+      buttons.push(`<button class="button button--sm" data-action="approve" data-slug="${esc(event.slug)}">Approve</button>`);
+      buttons.push(`<button class="button button--sm" data-action="reject" data-slug="${esc(event.slug)}">Reject</button>`);
+    }
+    if (event.status === 'published') {
+      buttons.push(`<button class="button button--sm" data-action="unpublish" data-slug="${esc(event.slug)}">Unpublish</button>`);
+    }
+    if (['published', 'pending_review', 'cancelled'].includes(event.status)) {
+      buttons.push(`<button class="button button--sm button--danger" data-action="cancel" data-slug="${esc(event.slug)}">Cancel</button>`);
+    }
+    buttons.push(`<button class="button button--sm" data-action="duplicate" data-slug="${esc(event.slug)}">Duplicate</button>`);
+    buttons.push(`<a class="button button--sm" href="/registrations?event=${encodeURIComponent(event.slug)}">Attendees</a>`);
+    return buttons.join('');
+  }
+
+  function render(events: OrganizerEvent[]) {
+    if (!host) return;
+    if (count) count.textContent = `${events.length} event${events.length === 1 ? '' : 's'}`;
+    if (!events.length) {
+      host.innerHTML = '<div class="empty">No events yet. Create a draft to get started.</div>';
+      return;
+    }
+    host.innerHTML = `<div class="panel"><table class="table">
+      <thead><tr><th>Event</th><th>Date</th><th>Status</th><th class="num">Seats left</th><th></th></tr></thead>
+      <tbody>${events.map((event) => `
+        <tr>
+          <td><strong>${esc(event.title)}</strong><br /><span class="muted">${esc(event.location || 'Online')} · ${esc(event.event_type ?? '')}</span></td>
+          <td>${formatDate(event.start_date)}</td>
+          <td><span class="chip chip--${esc(event.status)}">${esc(event.status.replace('_', ' '))}</span></td>
+          <td class="num">${event.seats_left ?? '—'}</td>
+          <td><div class="table__actions">${actions(event)}</div></td>
+        </tr>`).join('')}
+      </tbody></table></div>`;
+  }
+
+  async function load() {
+    try {
+      render(await fetchOrganizerEvents());
+    } catch (error) {
+      if (host) host.innerHTML = `<div class="alert">${esc((error as Error).message)}</div>`;
+    }
+  }
+
+  document.querySelector('[data-create-open]')?.addEventListener('click', () => dialog?.showModal());
+  document.querySelector('[data-create-cancel]')?.addEventListener('click', () => dialog?.close());
+  document.querySelector('[data-edit-cancel]')?.addEventListener('click', () => editDialog?.close());
+  document.querySelector('[data-tickets-close]')?.addEventListener('click', () => ticketsDialog?.close());
+
+  for (const modal of [dialog, editDialog, ticketsDialog]) {
+    modal?.addEventListener('click', (event) => {
+      if (event.target === modal) modal.close();
+    });
+  }
+
+  form?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const data = new FormData(form);
+    const payload: Record<string, unknown> = {
+      title: String(data.get('title') || '').trim(),
+      event_type: data.get('event_type'),
+      description: data.get('description'),
+      location: data.get('location'),
+      start_date: data.get('start_date'),
+      end_date: data.get('end_date') || null,
+      capacity: data.get('capacity') || null,
+      is_free: data.get('is_free') === 'true',
+    };
+    try {
+      await createEvent(payload);
+      dialog?.close();
+      form.reset();
+      await load();
+    } catch (error) {
+      showError((error as Error).message);
+    }
+  });
+
+  async function openEditor(slug: string) {
+    if (!editDialog || !editForm) return;
+    try {
+      const detail: OrganizerEventDetail = await fetchOrganizerEvent(slug);
+      editingSlug = slug;
+      const field = <T extends HTMLElement>(name: string) => editForm.elements.namedItem(name) as T | null;
+      (field<HTMLInputElement>('title')!).value = detail.title ?? '';
+      (field<HTMLSelectElement>('event_type')!).value = String(detail.event_type ?? 'other');
+      (field<HTMLInputElement>('capacity')!).value = detail.capacity ? String(detail.capacity) : '';
+      (field<HTMLInputElement>('start_date')!).value = toLocalInput(detail.start_date);
+      (field<HTMLInputElement>('end_date')!).value = toLocalInput(detail.end_date);
+      (field<HTMLInputElement>('location')!).value = String(detail.location ?? '');
+      (field<HTMLSelectElement>('is_free')!).value = String(Boolean(detail.is_free));
+      (field<HTMLInputElement>('timezone')!).value = String(detail.timezone ?? '');
+      (field<HTMLInputElement>('online_join_url')!).value = String(detail.online_join_url ?? '');
+      (field<HTMLTextAreaElement>('description')!).value = String(detail.description ?? '');
+      showInline(editStatus, '');
+      editDialog.showModal();
+    } catch (error) {
+      showError((error as Error).message);
+    }
+  }
+
+  editForm?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (!editingSlug) return;
+    const data = new FormData(editForm);
+    const payload: Record<string, unknown> = {
+      title: String(data.get('title') || '').trim(),
+      event_type: data.get('event_type'),
+      capacity: data.get('capacity') || null,
+      start_date: data.get('start_date'),
+      end_date: data.get('end_date') || null,
+      location: data.get('location'),
+      is_free: data.get('is_free') === 'true',
+      timezone: data.get('timezone'),
+      online_join_url: data.get('online_join_url'),
+      description: data.get('description'),
+    };
+    const submit = editForm.querySelector<HTMLButtonElement>('button[type="submit"]');
+    submit?.setAttribute('disabled', 'true');
+    try {
+      await updateEvent(editingSlug, payload);
+      editDialog?.close();
+      await load();
+    } catch (error) {
+      showInline(editStatus, (error as Error).message);
+    } finally {
+      submit?.removeAttribute('disabled');
+    }
+  });
+
+  function renderTickets(tickets: TicketRow[]) {
+    if (!ticketsBody) return;
+    if (!tickets.length) {
+      ticketsBody.innerHTML = '<div class="empty">No ticket tiers yet.</div>';
+      return;
+    }
+    ticketsBody.innerHTML = `<div class="panel"><table class="table">
+      <thead><tr><th>Tier</th><th class="num">Price</th><th class="num">Capacity</th><th class="num">Sold</th><th>Status</th><th></th></tr></thead>
+      <tbody>${tickets.map((ticket) => `
+        <tr>
+          <td><strong>${esc(ticket.name)}</strong></td>
+          <td class="num">${esc(ticket.price)} ${esc(ticket.currency)}</td>
+          <td class="num">${ticket.capacity ?? 'Unlimited'}</td>
+          <td class="num">${ticket.seats_taken}</td>
+          <td><span class="chip ${ticket.is_active ? 'chip--published' : ''}">${ticket.is_active ? 'On sale' : 'Hidden'}</span></td>
+          <td><div class="table__actions">
+            ${ticketsCanEdit ? `<button class="button button--sm" data-ticket-edit="${ticket.id}">Edit</button>
+            <button class="button button--sm button--danger" data-ticket-delete="${ticket.id}">Delete</button>` : ''}
+          </div></td>
+        </tr>`).join('')}
+      </tbody></table></div>`;
+  }
+
+  async function loadTickets() {
+    if (!ticketsSlug) return;
+    try {
+      const collection = await fetchTickets(ticketsSlug);
+      ticketsCanEdit = collection.can_edit;
+      if (ticketsTitle) ticketsTitle.textContent = `Ticket tiers · ${collection.event.title}`;
+      if (ticketsNote) {
+        ticketsNote.textContent = collection.can_edit
+          ? ''
+          : 'This event is no longer editable by organizers; only staff can change its tickets.';
+        ticketsNote.hidden = collection.can_edit;
+      }
+      ticketForm?.toggleAttribute('hidden', !collection.can_edit);
+      renderTickets(collection.tickets);
+    } catch (error) {
+      showInline(ticketsStatus, (error as Error).message);
+    }
+  }
+
+  async function openTickets(slug: string) {
+    if (!ticketsDialog) return;
+    ticketsSlug = slug;
+    resetTicketForm();
+    showInline(ticketsStatus, '');
+    if (ticketsBody) ticketsBody.innerHTML = '<div class="panel" style="padding:1rem"><div class="muted">Loading tickets…</div></div>';
+    ticketsDialog.showModal();
+    await loadTickets();
+  }
+
+  function resetTicketForm() {
+    editingTicketId = null;
+    ticketForm?.reset();
+    if (ticketSubmit) ticketSubmit.textContent = 'Add tier';
+    ticketReset?.setAttribute('hidden', 'true');
+  }
+
+  ticketReset?.addEventListener('click', resetTicketForm);
+
+  ticketForm?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (!ticketsSlug) return;
+    const data = new FormData(ticketForm);
+    const payload: Record<string, unknown> = {
+      name: String(data.get('name') || '').trim(),
+      price: data.get('price') || '0',
+      currency: String(data.get('currency') || 'USD').trim().toUpperCase(),
+      capacity: data.get('capacity') || null,
+      is_active: data.get('is_active') === 'true',
+    };
+    ticketSubmit?.setAttribute('disabled', 'true');
+    try {
+      if (editingTicketId === null) await createTicket(ticketsSlug, payload);
+      else await updateTicket(ticketsSlug, editingTicketId, payload);
+      resetTicketForm();
+      await loadTickets();
+      await load();
+    } catch (error) {
+      showInline(ticketsStatus, (error as Error).message);
+    } finally {
+      ticketSubmit?.removeAttribute('disabled');
+    }
+  });
+
+  ticketsBody?.addEventListener('click', async (event) => {
+    const target = event.target as HTMLElement;
+    const edit = target.closest<HTMLElement>('[data-ticket-edit]');
+    const remove = target.closest<HTMLElement>('[data-ticket-delete]');
+
+    if (edit && ticketsSlug) {
+      const id = Number(edit.dataset.ticketEdit);
+      try {
+        const collection = await fetchTickets(ticketsSlug);
+        const ticket = collection.tickets.find((row) => row.id === id);
+        if (!ticket || !ticketForm) return;
+        editingTicketId = id;
+        const field = <T extends HTMLElement>(name: string) => ticketForm.elements.namedItem(name) as T | null;
+        (field<HTMLInputElement>('name')!).value = ticket.name;
+        (field<HTMLInputElement>('price')!).value = String(ticket.price);
+        (field<HTMLInputElement>('currency')!).value = ticket.currency;
+        (field<HTMLInputElement>('capacity')!).value = ticket.capacity ? String(ticket.capacity) : '';
+        (field<HTMLSelectElement>('is_active')!).value = String(ticket.is_active);
+        if (ticketSubmit) ticketSubmit.textContent = 'Save tier';
+        ticketReset?.removeAttribute('hidden');
+      } catch (error) {
+        showInline(ticketsStatus, (error as Error).message);
+      }
+      return;
+    }
+
+    if (remove && ticketsSlug) {
+      const id = Number(remove.dataset.ticketDelete);
+      if (!window.confirm('Delete this ticket tier? Registrations already sold are kept.')) return;
+      remove.setAttribute('disabled', 'true');
+      try {
+        await deleteTicket(ticketsSlug, id);
+        if (editingTicketId === id) resetTicketForm();
+        await loadTickets();
+      } catch (error) {
+        showInline(ticketsStatus, (error as Error).message);
+        remove.removeAttribute('disabled');
+      }
+    }
+  });
+
+  host?.addEventListener('click', async (event) => {
+    const button = (event.target as HTMLElement).closest<HTMLElement>('[data-action]');
+    if (!button) return;
+    const slug = button.dataset.slug;
+    const action = button.dataset.action;
+    if (!slug || !action) return;
+
+    if (action === 'edit') {
+      await openEditor(slug);
+      return;
+    }
+    if (action === 'tickets') {
+      await openTickets(slug);
+      return;
+    }
+    if (action === 'delete') {
+      if (!window.confirm('Delete this draft event?')) return;
+      button.setAttribute('disabled', 'true');
+      try {
+        await deleteEvent(slug);
+        await load();
+      } catch (error) {
+        showError((error as Error).message);
+        button.removeAttribute('disabled');
+      }
+      return;
+    }
+
+    button.setAttribute('disabled', 'true');
+    try {
+      await eventAction(slug, action);
+      await load();
+    } catch (error) {
+      showError((error as Error).message);
+    } finally {
+      button.removeAttribute('disabled');
+    }
+  });
+
+  document.addEventListener('dashboard:session', () => void load(), { once: true });
+</script>

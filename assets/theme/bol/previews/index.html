@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="shadcn" data-bs-theme="light" data-layout-position="fixed" data-topbar-color="light" data-sidenav-color="light" data-sidenav-size="default" data-sidenav-user="true">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>UBold — Admin Dashboard Preview</title>
+    <link rel="shortcut icon" href="assets/images/favicon.ico">
+    <link href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css" rel="stylesheet">
+    <style>
+        /* ── Preview-only chrome — not part of UBold build ── */
+        body { margin: 0; font-family: 'Nunito', sans-serif; background: #f5f6f8; }
+        .preview-note {
+            position: fixed; bottom: 0; left: 0; right: 0;
+            background: #1a1a2e; color: #fff; padding: 0.5rem 1rem;
+            font-size: 0.75rem; text-align: center; z-index: 9999;
+            border-top: 2px solid #6658dd;
+        }
+    </style>
+    <!-- In production these would be built via webpack/bol.config.js -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.css">
+    <style>
+        /* Minimal UBold visual preview — demonstrates the bol architecture */
+        .wrapper { height: 100%; width: 100%; display: flex; flex-direction: column; }
+        .sidenav-menu {
+            width: 230px; background: #1a1a2e; position: fixed; top: 0; bottom: 0;
+            z-index: 1005; transition: width .25s ease; border-right: 1px solid rgba(255,255,255,.08);
+        }
+        .side-nav { padding: 0; list-style: none; display: flex; flex-direction: column; gap: 5px; padding-bottom: 50px; }
+        .side-nav-item { }
+        .side-nav-link {
+            display: flex; align-items: center; gap: 12px; padding: 10px;
+            color: rgba(255,255,255,.65); text-decoration: none; border-radius: 5px;
+            font-size: .875rem; font-weight: 400; transition: color .25s ease;
+        }
+        .side-nav-link:hover, .side-nav-link.active { color: #fff; background: rgba(102,88,221,.15); }
+        .menu-icon { font-size: 1.125rem; width: 1.125rem; text-align: center; }
+        .menu-text { white-space: nowrap; }
+        .app-topbar {
+            position: sticky; top: 0; z-index: 1001; background: #fff;
+            box-shadow: 0 1px 4px rgba(130,143,163,.15); height: 56px;
+            margin-left: 230px; transition: margin-left .25s ease;
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 1.5rem;
+        }
+        .content-page {
+            display: flex; flex-direction: column; position: relative;
+            margin-left: 230px; min-height: calc(100vh - 56px);
+            transition: margin-left .25s ease; padding: 0 1.5rem;
+            background: #f5f6f8;
+        }
+        .logo-topbar { display: flex; align-items: center; }
+        .logo-lg { height: 28px; }
+        .logo-sm { height: 20px; display: none; }
+        .sidenav-toggle-button {
+            display: none; width: 36px; height: 36px; border-radius: 8px;
+            border: 1px solid #e7e9eb; background: #fff; color: #6658dd;
+        }
+        .card {
+            background: #fff; border-radius: .5rem; box-shadow: 0 1px 4px rgba(130,143,163,.15);
+            border: 1px solid #e7e9eb; margin-bottom: 1.5rem;
+        }
+        .card-header {
+            padding: 1rem 1.25rem; border-bottom: 1px solid #e7e9eb;
+            background: #f8f9fc; border-radius: .5rem .5rem 0 0;
+        }
+        .card-title { font-size: 1rem; font-weight: 600; margin: 0; color: #1a1a2e; }
+        .card-body { padding: 1.25rem; }
+        .avatar { display: flex; align-items: center; justify-content: center;
+                  border-radius: 50%; font-weight: 700; color: #fff; flex-shrink: 0; }
+        .avatar-lg { width: 4rem; height: 4rem; font-size: 1.5rem; }
+        .avatar-md { width: 3rem; height: 3rem; font-size: 1rem; }
+        .avatar-sm { width: 2.5rem; height: 2.5rem; font-size: .875rem; }
+        .avatar-img-size { background: #1a1a2e !important; }
+        .avatar-title { display: flex; align-items: center; justify-content: center;
+                        width: 100%; height: 100%; border-radius: 50%; }
+        .bg-primary-subtle { background: rgba(102,88,221,.12) !important; color: #6658dd !important; }
+        .bg-success-subtle { background: rgba(12,184,138,.12) !important; color: #0acf97 !important; }
+        .bg-info-subtle { background: rgba(67,191,229,.12) !important; color: #43bfe5 !important; }
+        .bg-warning-subtle { background: rgba(247,184,75,.14) !important; color: #f7b84b !important; }
+        .text-primary { color: #6658dd !important; }
+        .text-success { color: #0acf97 !important; }
+        .text-muted { color: #8a969c !important; }
+        .fs-60 { font-size: 2.25rem !important; }
+        .fs-24 { font-size: 1.5rem !important; }
+        .fs-xs { font-size: .75rem !important; }
+        .fs-base { font-size: 1rem !important; }
+        .fs-14 { font-size: .875rem !important; }
+        .fw-normal { font-weight: 400 !important; }
+        .fw-semibold { font-weight: 600 !important; }
+        .text-end { text-align: right !important; }
+        .border-end { border-right: 1px solid #e7e9eb !important; }
+        .border-light { border-color: #e7e9eb !important; }
+        .border-dashed { border-style: dashed !important; }
+        .g-0 { gap: 0 !important; }
+        .mt-3 { margin-top: .75rem !important; }
+        .mt-4 { margin-top: 1rem !important; }
+        .mb-0 { margin-bottom: 0 !important; }
+        .mb-2 { margin-bottom: .5rem !important; }
+        .mb-3 { margin-bottom: .75rem !important; }
+        .px-4 { padding-left: 1.5rem !important; padding-right: 1.5rem !important; }
+        .py-3 { padding-top: .75rem !important; padding-bottom: .75rem !important; }
+        .p-0 { padding: 0 !important; }
+        .p-3 { padding: .75rem !important; }
+        .d-flex { display: flex !important; }
+        .justify-content-between { justify-content: space-between !important; }
+        .align-items-center { align-items: center !important; }
+        .align-items-end { align-items: flex-end !important; }
+        .flex-shrink-0 { flex-shrink: 0 !important; }
+        .text-center { text-align: center !important; }
+        .text-decoration-underline { text-decoration: underline !important; }
+        .link-reset { color: inherit !important; text-decoration: none !important; }
+        .link-offset-3 { text-underline-offset: .3em !important; }
+        .fw-semibold { font-weight: 600 !important; }
+        .gap-2 { gap: .5rem !important; }
+        .table-responsive { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; }
+        .table { background: #fff; }
+        .table thead th {
+            padding: .75rem 1rem; background: #f8f9fc; color: #1a1a2e;
+            font-weight: 600; font-size: .75rem; text-transform: uppercase;
+            letter-spacing: .05em; border-bottom: 1px solid #e7e9eb; text-align: left;
+        }
+        .table tbody td { padding: .75rem 1rem; color: #6c757d; border-bottom: 1px solid #e7e9eb; }
+        .table tbody tr:hover { background: rgba(102,88,221,.03); }
+        .table-centered td { text-align: center; }
+        .table-sm td, .table-sm th { padding: .5rem 1rem; }
+        .table-nowrap td, .table-nowrap th { white-space: nowrap; }
+        .table-hover tbody tr:hover { background: rgba(102,88,221,.03); }
+        .table-custom { }
+        .avatar-sm { width: 2.125rem; height: 2.125rem; font-size: .75rem; }
+        .rounded-circle { border-radius: 50% !important; }
+        .me-2 { margin-right: .5rem !important; }
+        .sidebar-onHover-active { }
+        .charts-apex { }
+        .chartjs-line canvas, .chartjs-bar canvas { max-height: 280px; }
+    </style>
+</head>
+<body>
+    <div class="wrapper">
+        <!-- Sidenav -->
+        <div class="sidenav-menu">
+            <ul class="side-nav">
+                <li class="side-nav-title">Menu</li>
+                <li class="side-nav-item">
+                    <a href="index.html" class="side-nav-link active">
+                        <span class="menu-icon"><i class="ti ti-shield-check"></i></span>
+                        <span class="menu-text">Dashboard</span>
+                    </a>
+                </li>
+                <li class="side-nav-item">
+                    <a href="#" class="side-nav-link">
+                        <span class="menu-icon"><i class="ti ti-shopping-cart"></i></span>
+                        <span class="menu-text">Orders</span>
+                    </a>
+                </li>
+                <li class="side-nav-item">
+                    <a href="#" class="side-nav-link">
+                        <span class="menu-icon"><i class="ti ti-users"></i></span>
+                        <span class="menu-text">Customers</span>
+                    </a>
+                </li>
+                <li class="side-nav-item">
+                    <a href="#" class="side-nav-link">
+                        <span class="menu-icon"><i class="ti ti-package"></i></span>
+                        <span class="menu-text">Products</span>
+                    </a>
+                </li>
+                <li class="side-nav-item">
+                    <a href="#" class="side-nav-link">
+                        <span class="menu-icon"><i class="ti ti-chart-bar"></i></span>
+                        <span class="menu-text">Reports</span>
+                    </a>
+                </li>
+                <li class="side-nav-item">
+                    <a href="#" class="side-nav-link">
+                        <span class="menu-icon"><i class="ti ti-settings"></i></span>
+                        <span class="menu-text">Settings</span>
+                    </a>
+                </li>
+                <li class="side-nav-title mt-2">Account</li>
+                <li class="side-nav-item">
+                    <a href="#" class="side-nav-link">
+                        <span class="menu-icon"><i class="ti ti-logout"></i></span>
+                        <span class="menu-text">Logout</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Topbar -->
+        <header class="app-topbar">
+            <div class="logo-topbar">
+                <a href="index.html" class="logo-light">
+                    <span class="logo-lg"><i class="ti ti-shield-check text-primary me-2"></i>UBold</span>
+                    <span class="logo-sm"><i class="ti ti-shield-check text-primary me-1"></i>U</span>
+                </a>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <button class="sidenav-toggle-button btn btn-default btn-icon d-lg-none">
+                    <i class="ti ti-menu-2 fs-22"></i>
+                </button>
+                <div class="avatar avatar-lg bg-primary-subtle rounded-circle ms-2">
+                    <span class="avatar-title fs-24">JD</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Content -->
+        <div class="content-page">
+            <div class="row row-cols-xxl-4 row-cols-md-2 row-cols-1 mb-4">
+                <div class="col">
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div class="avatar avatar-lg bg-primary-subtle avatar-img-size flex-shrink-0">
+                                    <span class="avatar-title fs-24"><i class="ti ti-credit-card"></i></span>
+                                </div>
+                                <div class="text-end">
+                                    <h3 class="mb-2 fw-normal">$<span class="data-target" data-target="124.7">0</span>K</h3>
+                                    <p class="mb-0 text-muted fs-14">Total Sales</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div class="avatar avatar-lg bg-success-subtle avatar-img-size flex-shrink-0">
+                                    <span class="avatar-title fs-24"><i class="ti ti-shopping-cart"></i></span>
+                                </div>
+                                <div class="text-end">
+                                    <h3 class="mb-2 fw-normal"><span class="data-target" data-target="2358">0</span></h3>
+                                    <p class="mb-0 text-muted fs-14">Orders Placed</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div class="avatar avatar-lg bg-info-subtle avatar-img-size flex-shrink-0">
+                                    <span class="avatar-title fs-24"><i class="ti ti-users"></i></span>
+                                </div>
+                                <div class="text-end">
+                                    <h3 class="mb-2 fw-normal"><span class="data-target" data-target="839">0</span></h3>
+                                    <p class="mb-0 text-muted fs-14">Active Customers</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div class="avatar avatar-lg bg-warning-subtle avatar-img-size flex-shrink-0">
+                                    <span class="avatar-title fs-24"><i class="ti ti-rotate-clockwise-2"></i></span>
+                                </div>
+                                <div class="text-end">
+                                    <h3 class="mb-2 fw-normal"><span class="data-target" data-target="41">0</span></h3>
+                                    <p class="mb-0 text-muted fs-14">Refund Requests</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header justify-content-between align-items-center border-dashed">
+                            <h4 class="card-title mb-0">Sales Analytics</h4>
+                            <a href="#" class="link-reset text-decoration-underline fw-semibold link-offset-3">View Reports <i class="ti ti-arrow-right ms-1"></i></a>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="row g-0">
+                                <div class="col-xxl-3 col-xl-6 order-xl-1 order-xxl-0 p-3 border-end border-dashed">
+                                    <h4 class="card-title mb-0">Total Sales</h4>
+                                    <p class="text-muted fs-xs mb-3">You have 21 pending orders awaiting fulfillment.</p>
+                                    <div class="chartjs-line">
+                                        <canvas id="multi-pie-chart" height="250"></canvas>
+                                    </div>
+                                </div>
+                                <div class="col-xxl-9 order-xl-3 order-xxl-1 px-4 py-3">
+                                    <div class="d-flex justify-content-between mb-3">
+                                        <h4 class="card-title">Sales Analytics</h4>
+                                        <a href="#" class="link-reset text-decoration-underline fw-semibold link-offset-3">Detailed Report <i class="ti ti-arrow-right ms-1"></i></a>
+                                    </div>
+                                    <div class="chartjs-line">
+                                        <canvas id="sales-analytics-chart" height="250"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-xxl-6">
+                    <div class="card">
+                        <div class="card-header justify-content-between align-items-center border-dashed">
+                            <h4 class="card-title mb-0">Product Inventory</h4>
+                            <div class="d-flex gap-2">
+                                <a href="#" class="btn btn-sm btn-secondary"><i class="ti ti-plus me-1"></i> Add Product</a>
+                                <a href="#" class="btn btn-sm btn-primary"><i class="ti ti-file-export me-1"></i> Export</a>
+                            </div>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table table-centered table-custom table-sm table-nowrap table-hover mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th>Product</th><th>Category</th><th>Stock</th><th>Price</th><th>Status</th><th></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    <div class="avatar avatar-sm rounded-circle me-2 bg-primary-subtle" style="background:#f8f9fc">
+                                                        <i class="ti ti-headphones fs-14 text-primary"></i>
+                                                    </div>
+                                                    <div class="fw-semibold text-body mb-0">Wireless Earbuds</div>
+                                                </div>
+                                            </td>
+                                            <td class="text-muted fs-xs">Audio</td>
+                                            <td><span class="fw-semibold mb-0">180 units</span></td>
+                                            <td><span class="fw-semibold mb-0">$59.90</span></td>
+                                            <td><i class="ti ti-circle-filled fs-xs text-success me-1"></i> Active</td>
+                                            <td style="width:30px"><a href="#" class="text-primary text-decoration-underline"><i class="ti ti-more-vertical"></i></a></td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    <div class="avatar avatar-sm rounded-circle me-2" style="background:#f8f9fc">
+                                                        <i class="ti ti-laptop fs-14 text-primary"></i>
+                                                    </div>
+                                                    <div class="fw-semibold text-body mb-0">UltraBook Pro 15</div>
+                                                </div>
+                                            </td>
+                                            <td class="text-muted fs-xs">Electronics</td>
+                                            <td><span class="fw-semibold mb-0">42 units</span></td>
+                                            <td><span class="fw-semibold mb-0">$1,299.00</span></td>
+                                            <td><i class="ti ti-circle-filled fs-xs text-success me-1"></i> Active</td>
+                                            <td style="width:30px"><a href="#" class="text-primary text-decoration-underline"><i class="ti ti-more-vertical"></i></a></td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    <div class="avatar avatar-sm rounded-circle me-2" style="background:#f8f9fc">
+                                                        <i class="ti ti-tshirt fs-14 text-primary"></i>
+                                                    </div>
+                                                    <div class="fw-semibold text-body mb-0">Premium Cotton Tee</div>
+                                                </div>
+                                            </td>
+                                            <td class="text-muted fs-xs">Apparel</td>
+                                            <td><span class="fw-semibold mb-0">320 units</span></td>
+                                            <td><span class="fw-semibold mb-0">$29.99</span></td>
+                                            <td><i class="ti ti-circle-filled fs-xs text-warning me-1"></i> Low Stock</td>
+                                            <td style="width:30px"><a href="#" class="text-primary text-decoration-underline"><i class="ti ti-more-vertical"></i></a></td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    <div class="avatar avatar-sm rounded-circle me-2" style="background:#f8f9fc">
+                                                        <i class="ti ti-cup fs-14 text-primary"></i>
+                                                    </div>
+                                                    <div class="fw-semibold text-body mb-0">Ceramic Coffee Mug</div>
+                                                </div>
+                                            </td>
+                                            <td class="text-muted fs-xs">Home</td>
+                                            <td><span class="fw-semibold mb-0">500+ units</span></td>
+                                            <td><span class="fw-semibold mb-0">$12.50</span></td>
+                                            <td><i class="ti ti-circle-filled fs-xs text-success me-1"></i> Active</td>
+                                            <td style="width:30px"><a href="#" class="text-primary text-decoration-underline"><i class="ti ti-more-vertical"></i></a></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xxl-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h4 class="card-title mb-0">Recent Orders</h4>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table table-centered table-custom table-sm table-hover mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th>Order</th><th>Customer</th><th>Amount</th><th>Status</th><th>Date</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td><span class="fw-semibold text-body">#ORD-0241</span></td>
+                                            <td><div class="d-flex align-items-center"><div class="avatar avatar-sm rounded-circle me-2" style="background:#f8f9fc">JD</div><div><span class="fw-semibold text-body mb-0">James Doe</span><br><span class="text-muted fs-xs">james@example.com</span></div></div></td>
+                                            <td><span class="fw-semibold mb-0">$1,299.00</span></td>
+                                            <td><span class="badge bg-success-subtle text-success rounded-pill px-3 py-2 fs-xs fw-semibold">Completed</span></td>
+                                            <td class="text-muted fs-xs">Today, 09:42 AM</td>
+                                        </tr>
+                                        <tr>
+                                            <td><span class="fw-semibold text-body">#ORD-0240</span></td>
+                                            <td><div class="d-flex align-items-center"><div class="avatar avatar-sm rounded-circle me-2" style="background:#f8f9fc">SM</div><div><span class="fw-semibold text-body mb-0">Sarah Miller</span><br><span class="text-muted fs-xs">sarah@example.com</span></div></div></td>
+                                            <td><span class="fw-semibold mb-0">$549.00</span></td>
+                                            <td><span class="badge bg-info-subtle text-info rounded-pill px-3 py-2 fs-xs fw-semibold">Processing</span></td>
+                                            <td class="text-muted fs-xs">Today, 08:15 AM</td>
+                                        </tr>
+                                        <tr>
+                                            <td><span class="fw-semibold text-body">#ORD-0239</span></td>
+                                            <td><div class="d-flex align-items-center"><div class="avatar avatar-sm rounded-circle me-2" style="background:#f8f9fc">RK</div><div><span class="fw-semibold text-body mb-0">Robert Kim</span><br><span class="text-muted fs-xs">robert@example.com</span></div></div></td>
+                                            <td><span class="fw-semibold mb-0">$89.00</span></td>
+                                            <td><span class="badge bg-warning-subtle text-warning rounded-pill px-3 py-2 fs-xs fw-semibold">Pending</span></td>
+                                            <td class="text-muted fs-xs">Yesterday, 04:30 PM</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <footer class="footer mt-auto" style="margin-top:auto;display:flex;align-items:center;padding:.75rem;background:#fff;border-top:1px solid #e7e9eb">
+                <div class="text-center">
+                    <span class="fw-semibold">UBold</span> By <span class="fw-semibold">Coderthemes</span>
+                    <span class="text-muted fs-xs ms-1">© 2026</span>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <script>
+        // Animated counter for dashboard widgets
+        document.querySelectorAll('[data-target]').forEach(el => {
+            const target = parseFloat(el.getAttribute('data-target'));
+            const isCurrency = el.closest('.text-end')?.querySelector('h3')?.textContent.includes('$');
+            let current = 0;
+            const step = target > 1000 ? target / 40 : target / 50;
+            const timer = setInterval(() => {
+                current += step;
+                if (current >= target) { current = target; clearInterval(timer); }
+                if (isCurrency) el.textContent = '$' + current.toFixed(1) + 'K';
+                else el.textContent = Math.round(current);
+            }, 30);
+        });
+
+        // Minimal chart placeholders (no chart library dependency for preview)
+        document.addEventListener('DOMContentLoaded', () => {
+            const colors = ['#6658dd','#0acf97','#43bfe5','#f7b84b','#f1556c'];
+            ['multi-pie-chart','sales-analytics-chart'].forEach((id, idx) => {
+                const canvas = document.getElementById(id);
+                if (!canvas) return;
+                const ctx = canvas.getContext('2d');
+                const w = canvas.width = (canvas.parentElement?.clientWidth || 300) * 2;
+                const h = canvas.height = 250 * 2;
+                const bars = 7;
+                const gap = 8;
+                const barW = (w - gap * (bars + 1)) / bars;
+                const max = 80;
+                ctx.clearRect(0, 0, w, h);
+                for (let i = 0; i < bars; i++) {
+                    const val = Math.random() * max + 20;
+                    const x = gap + i * (barW + gap);
+                    const barH = (val / max) * (h - 30);
+                    ctx.fillStyle = colors[i % colors.length];
+                    ctx.beginPath();
+                    ctx.roundRect(x, h - 20 - barH, barW, barH, [4,4,0,0]);
+                    ctx.fill();
+                }
+            });
+        });
+    </script>
+    <div class="preview-note">
+        UBold Preview · Built with Custom Platforms bol architecture · webpack/bol.config.js
+    </div>
+</body>
+</html>

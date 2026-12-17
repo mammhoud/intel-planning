@@ -1,0 +1,32 @@
+{
+  "name": "Operit POS",
+  "slug": "operit-pos",
+  "platform": "Operit POS Cloud",
+  "source": "src",
+  "output": "dist",
+  "pageSets": {
+    "operations": [
+      "index.html",
+      "dashboard-2.html",
+      "ecommerce-products.html",
+      "ecommerce-orders.html",
+      "calendar.html"
+    ],
+    "account": [
+      "auth-sign-in.html",
+      "auth-sign-up.html",
+      "auth-reset-pass.html"
+    ],
+    "system": [
+      "error-403.html",
+      "error-404.html",
+      "error-500.html"
+    ]
+  },
+  "branding": {
+    "wordmark": "Operit",
+    "product": "POS",
+    "documentTitleSuffix": "Operit POS",
+    "primaryColor": "#e65f2b"
+  }
+}

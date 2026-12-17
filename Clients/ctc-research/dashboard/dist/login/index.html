@@ -1,0 +1,58 @@
+<!DOCTYPE html><html lang="en" data-theme="dashboard" data-public-page="1"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>Sign in · Evidara CTC Admin</title><link rel="stylesheet" href="/_astro/analytics.D8auM-ru.css">
+<style>.login{display:grid;place-items:center;min-height:62vh}.login__card{width:min(440px,100%);padding:1.75rem;border:1px solid var(--line);border-radius:var(--radius);background:radial-gradient(120% 140% at 0% 0%,rgba(214,69,69,.14),transparent 60%),var(--panel)}.login__form{display:flex;flex-direction:column;gap:.9rem;margin-top:1.25rem}.login__hint{margin-top:1rem;font-size:.78rem}
+</style></head> <body> <div class="shell"> <aside class="sidebar" data-sidebar> <a class="brand" href="/"> <span class="brand__mark" aria-hidden="true"></span> <span class="brand__text"> <strong>Evidara CTC</strong> <small>Control room</small> </span> </a> <nav class="nav" aria-label="Admin sections"> <a href="/" class="nav__link" data-nav-link> <span class="nav__icon" data-icon="grid" aria-hidden="true"></span> <span>Overview</span> </a><a href="/events" class="nav__link" data-nav-link> <span class="nav__icon" data-icon="calendar" aria-hidden="true"></span> <span>Events</span> </a><a href="/registrations" class="nav__link" data-nav-link> <span class="nav__icon" data-icon="users" aria-hidden="true"></span> <span>Registrations</span> </a><a href="/analytics" class="nav__link" data-nav-link> <span class="nav__icon" data-icon="chart" aria-hidden="true"></span> <span>Analytics</span> </a><a href="/courses" class="nav__link" data-nav-link> <span class="nav__icon" data-icon="book" aria-hidden="true"></span> <span>Courses</span> </a> </nav> <div class="sidebar__footer"> <a class="nav__link" href="/admin/" target="_blank" rel="noopener"> <span class="nav__icon" data-icon="cog" aria-hidden="true"></span> <span>Wagtail admin</span> </a> <a class="nav__link" href="/profile/" target="_blank" rel="noopener"> <span class="nav__icon" data-icon="user" aria-hidden="true"></span> <span>Public profile</span> </a> </div> </aside> <div class="main"> <header class="topbar"> <button class="icon-button" type="button" data-sidebar-toggle aria-label="Toggle navigation"> <span aria-hidden="true">☰</span> </button> <div class="topbar__titles"> <p class="eyebrow">Access</p> <h1>Sign in</h1> </div> <div class="topbar__account" data-account> <span class="avatar" data-avatar aria-hidden="true">•</span> <span class="account__meta"> <strong data-account-name>Loading…</strong> <small data-account-role></small> </span> <a class="text-button" href="/login" data-signout>Sign out</a> </div> </header> <main class="content" data-page>  <div class="login"> <div class="login__card"> <p class="hero__eyebrow">Admin access</p> <h2 class="hero__title">Sign in to the control room</h2> <p class="hero__copy">Use the same account as the public site. Staff accounts see every event; organizers see their own.</p> <form data-login class="login__form"> <div class="field"> <label for="email">Email</label> <input id="email" name="email" type="email" autocomplete="username" required> </div> <div class="field"> <label for="password">Password</label> <input id="password" name="password" type="password" autocomplete="current-password" required> </div> <button class="button button--primary" type="submit">Sign in</button> <p class="alert" data-error hidden></p> </form> <p class="muted login__hint">
+No account? <a class="section__link" href="/accounts/signup/" target="_blank" rel="noopener">Create one on the site</a>,
+        or open the <a class="section__link" href="/admin/" target="_blank" rel="noopener">Wagtail admin</a>.
+</p> </div> </div> <script>(function(){const next = "/";
+
+    const form = document.querySelector('[data-login]');
+    const errorBox = document.querySelector('[data-error]');
+
+    function cookie(name) {
+      const match = document.cookie.match(new RegExp('(?:^|; )' + name + '=([^;]+)'));
+      return match ? decodeURIComponent(match[1]) : '';
+    }
+
+    // A GET primes the CSRF cookie before the POST.
+    fetch('/api/auth/browser/v1/auth/session', { credentials: 'include', headers: { Accept: 'application/json' } }).catch(() => {});
+
+    form?.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const data = new FormData(form);
+      const submit = form.querySelector('button[type="submit"]');
+      submit?.setAttribute('disabled', 'true');
+      if (errorBox) errorBox.hidden = true;
+
+      try {
+        const response = await fetch('/api/auth/browser/v1/auth/login', {
+          method: 'POST',
+          credentials: 'include',
+          headers: {
+            Accept: 'application/json',
+            'Content-Type': 'application/json',
+            'X-CSRFToken': cookie('csrftoken'),
+          },
+          body: JSON.stringify({ email: data.get('email'), password: data.get('password') }),
+        });
+
+        if (!response.ok) {
+          const payload = await response.json().catch(() => ({}));
+          const detail = payload?.errors?.[0]?.message || payload?.detail || 'Sign-in failed.';
+          throw new Error(detail);
+        }
+
+        window.location.replace(next.startsWith('/') ? next : '/');
+      } catch (error) {
+        if (errorBox) {
+          errorBox.textContent = error.message;
+          errorBox.hidden = false;
+        }
+      } finally {
+        submit?.removeAttribute('disabled');
+      }
+    });
+  })();</script>   </main> <footer class="footer"> <span>Merged product · events + courses</span> <span data-build-note>Dashboard v1</span> </footer> </div> </div> <script type="module" src="/_astro/AdminLayout.astro_astro_type_script_index_0_lang.pFV463kO.js"></script>  <script>
+      if (new URLSearchParams(window.location.search).has('public')) {
+        document.documentElement.dataset.publicPage = '1';
+      }
+    </script> </body> </html>

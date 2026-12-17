@@ -1,0 +1,10 @@
+{% load components %}
+{% comment %} HTMX fragment for /brand/ — the brand-content partial only, so
+   plain loads and HTMX swaps share one road (mirror of fragments/page.html). {% endcomment %}
+<div id="page-content" data-fragment="brand"
+     data-fusion-title="{{ localized_content.title|default:page.title }}"
+     data-fusion-path="{{ page.url }}"
+     data-fusion-slug="{{ page.slug }}"
+     data-fusion-fragment="{{ fusion_fragment.name }}">
+  {% comp "pages/partials/brand_content.html" /%}
+</div>

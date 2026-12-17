@@ -1,0 +1,18 @@
+{
+  "feature": "team-invitations",
+  "name": "Team invitations",
+  "profile": "standard",
+  "state": "approved",
+  "mode": "PLAN",
+  "created": "2026-12-16",
+  "updated": "2026-12-16",
+  "analysis_engine": "graphify",
+  "spec_root": "docs/plans/specs/team-invitations/",
+  "tags": { "plan_level": "PL-000", "first": "PL-032", "last": "PL-043", "followups": ["PL-044", "PL-045"] },
+  "gates": { "G1": true, "G2": true, "G3": true, "G4": true, "G5": false, "G6": false, "G7": false, "G8": false },
+  "history": [
+    { "state": "draft", "date": "2026-12-16" },
+    { "state": "designed", "date": "2026-12-16" },
+    { "state": "approved", "date": "2026-12-16" }
+  ]
+}

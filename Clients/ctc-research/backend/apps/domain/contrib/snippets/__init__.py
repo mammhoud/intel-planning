@@ -1,0 +1,1 @@
+"""Domain contrib snippets package."""

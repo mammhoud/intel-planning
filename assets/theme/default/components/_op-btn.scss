@@ -1,0 +1,197 @@
+/* ═══════════════════════════════════════════════════════════════════
+   Component: op-btn — BEM button primitives for the default theme.
+   Extracted and converted from .archives/theme/elements/_button.scss.
+   Uses op-default-* tokens (the engine renamed op-* → op-*; this file kept the old names, which is why wiring it in alone produced unresolved variables).
+   ═══════════════════════════════════════════════════════════════════ */
+
+.op-btn {
+  padding: 0 1.625rem;
+  background: hsl(var(--op-default-primary));
+  height: 3.75rem;
+  line-height: 3.75rem;
+  color: hsl(var(--op-default-card));
+  font-size: 1rem;
+  letter-spacing: 0.03em;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  position: relative;
+  z-index: 1;
+  transition: all var(--op-default-transition-standard);
+  border-radius: var(--op-default-radius-md);
+  border: 0;
+  outline: none;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid hsl(var(--op-default-link));
+    outline-offset: 2px;
+  }
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+
+  &--primary {
+    /* The base look IS primary; the alias names it for callers such as the
+       messaging islands (`op-btn op-btn--primary`). */
+    background: hsl(var(--op-default-primary));
+    color: hsl(var(--op-default-card));
+  }
+
+  /* ── Color variants ── */
+  &--secondary {
+    background: hsl(var(--op-default-secondary));
+    &:hover { background: hsl(var(--op-default-primary)); }
+  }
+
+  &--outline {
+    background: transparent;
+    border: 2px solid hsl(var(--op-default-line));
+    color: hsl(var(--op-default-ink));
+    line-height: calc(3.75rem - 4px);
+    &:hover {
+      background: hsl(var(--op-default-primary));
+      border-color: hsl(var(--op-default-primary));
+      color: hsl(var(--op-default-card));
+    }
+  }
+
+  &--ghost {
+    background: transparent;
+    color: hsl(var(--op-default-muted));
+    &:hover {
+      color: hsl(var(--op-default-ink));
+      background: hsl(var(--op-default-line) / 0.3);
+    }
+  }
+
+  &--white {
+    box-shadow: var(--op-default-shadow-card);
+    background: hsl(var(--op-default-card));
+    color: hsl(var(--op-default-ink));
+    &:hover {
+      background: hsl(var(--op-default-primary));
+      color: hsl(var(--op-default-card));
+    }
+  }
+
+  /* ── Gradient variants ── */
+  &--gradient {
+    color: hsl(var(--op-default-card));
+    background-size: 300% 100%;
+    background-image: linear-gradient(
+      to right,
+      hsl(var(--op-default-primary)),
+      hsl(var(--op-default-secondary)),
+      hsl(var(--op-default-secondary)),
+      hsl(var(--op-default-primary))
+    );
+    &:hover {
+      background-position: 102% 0;
+    }
+  }
+
+  /* ── Link variant ── */
+  &--link {
+    color: hsl(var(--op-default-ink));
+    position: relative;
+    font-size: 0.875rem;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    transition: var(--op-default-transition-standard);
+
+    &::after {
+      position: absolute;
+      content: "";
+      bottom: 0;
+      inset-inline-start: auto;
+      inset-inline-end: 0;
+      background: currentColor;
+      width: 0;
+      height: 2px;
+      transition: var(--op-default-transition-standard);
+    }
+
+    &:hover {
+      color: hsl(var(--op-default-primary));
+      &::after {
+        width: 100%;
+        inset-inline-start: 0;
+        inset-inline-end: auto;
+      }
+    }
+  }
+
+  /* ── Round / icon button ── */
+  &--round {
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0;
+    border-radius: var(--op-default-radius-full);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: hsl(var(--op-default-line) / 0.4);
+    color: hsl(var(--op-default-ink));
+    border: 0;
+    cursor: pointer;
+    transition: var(--op-default-transition-standard);
+    &:hover {
+      background: hsl(var(--op-default-primary));
+      color: hsl(var(--op-default-card));
+      transform: scale(1.05);
+    }
+  }
+
+  /* ── Size variants ── */
+  &--xs {
+    padding: 0 0.875rem;
+    font-size: 0.75rem;
+    height: 1.875rem;
+    line-height: 1.875rem;
+  }
+
+  &--sm {
+    padding: 0 1.375rem;
+    font-size: 0.8125rem;
+    height: 2.8125rem;
+    line-height: 2.75rem;
+  }
+
+  &--md {
+    padding: 0 1.5625rem;
+    font-size: 0.875rem;
+    height: 3.125rem;
+    line-height: 3rem;
+  }
+
+  &--lg {
+    height: 4.375rem;
+    line-height: 4.375rem;
+    padding: 0 2.1875rem;
+    font-size: 1.125rem;
+  }
+
+  &--xl {
+    padding: 0 2.8125rem;
+    font-size: 1.25rem;
+    height: 4.6875rem;
+    line-height: 4.6875rem;
+  }
+
+  &--block {
+    width: 100%;
+  }
+
+  &:hover {
+    background-color: hsl(var(--op-default-secondary));
+    color: hsl(var(--op-default-card));
+    transform: translate3d(0, -2px, 0);
+    box-shadow: var(--op-default-shadow-card-hover);
+  }
+}

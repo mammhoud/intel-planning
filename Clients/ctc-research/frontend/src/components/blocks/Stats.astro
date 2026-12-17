@@ -1,0 +1,74 @@
+---
+import Skeleton from '@/components/ui/Skeleton.astro';
+import { asArray, asString, isRecord } from '@/lib/guards';
+
+interface Stat {
+  label: string;
+  value: number | string;
+  suffix?: string;
+}
+
+interface Props {
+  stats?: Stat[];
+}
+
+// Center metrics — the numbers that matter to a research partner.
+const defaultStats: Stat[] = [
+  { label: 'Studies supported', value: 140, suffix: '+' },
+  { label: 'Active research programs', value: 12, suffix: '' },
+  { label: 'Researchers trained', value: 2400, suffix: '+' },
+  { label: 'Median manuscript turnaround', value: 6, suffix: ' wks' },
+];
+
+const props = Astro.props as Record<string, unknown>;
+const inputStats = asArray(props.stats);
+const stats: Stat[] = (inputStats.length || props.stats !== undefined ? inputStats : defaultStats)
+  .filter(isRecord)
+  .map((stat) => ({
+    label: asString(stat.label),
+    value: typeof stat.value === 'number' ? stat.value : asString(stat.value),
+    suffix: asString(stat.suffix),
+  }))
+  .filter((stat) => Boolean(stat.label || stat.value !== ''));
+---
+
+{stats.length ? (
+<section class="stats">
+  <div class="container-fusion">
+    <div class="relative">
+      <div data-hydrate-skeleton>
+        <Skeleton variant="stats-row" count={stats.length} />
+      </div>
+
+      <div data-hydrate-content class="stats__grid">
+        {stats.map((stat) => (
+          <div
+            class="stats__item"
+            x-data="{ shown: false, count: 0 }"
+            x-intersect.once="shown = true"
+          >
+            <p class="stats__label">
+              {stat.label}
+            </p>
+            <div
+              class="stats__value"
+              x-text={
+                typeof stat.value === 'number'
+                  ? `shown ? count.toLocaleString() + '${stat.suffix ?? ''}' : '0${stat.suffix ?? ''}'`
+                  : `'${stat.value}' + '${stat.suffix ?? ''}'`
+              }
+              x-effect={
+                typeof stat.value === 'number'
+                  ? `if (shown && count === 0) { const target = ${stat.value}; const step = Math.max(1, Math.ceil(target / 30)); const t = setInterval(() => { count += step; if (count >= target) { count = target; clearInterval(t); } }, 30); }`
+                  : undefined
+              }
+            >
+              {typeof stat.value === 'number' ? `0${stat.suffix ?? ''}` : `${stat.value}${stat.suffix ?? ''}`}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+) : null}

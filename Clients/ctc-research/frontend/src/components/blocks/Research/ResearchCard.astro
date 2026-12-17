@@ -1,0 +1,97 @@
+---
+import { Image } from 'astro:assets';
+const { research } = Astro.props;
+const { title, excerpt, slug, category, authors, published_at, total_votes, total_comments, featured, cover_image } = research;
+---
+<article class="research-card" data-research-id={research.id}>
+  <a href={`/research/${slug}`} class="research-card__link">
+    <div class="research-card__media">
+      ${cover_image ? `<img src=${cover_image} alt=${title} loading="lazy" class="research-card__img" />` : '<div class="research-card__placeholder">📄</div>'}
+    </div>
+    <div class="research-card__body">
+      ${category ? `<span class="research-card__tag">${category.name}</span>` : ''}
+      <h3 class="research-card__title">{title}</h3>
+      <p class="research-card__excerpt">{excerpt}</p>
+      <div class="research-card__meta">
+        <span class="research-card__authors">{authors}</span>
+        <span class="research-card__date">{new Date(published_at).toLocaleDateString()}</span>
+      </div>
+      <div class="research-card__actions">
+        <span class="research-card__votes" title="Votes">⬆ {total_votes}</span>
+        <span class="research-card__comments" title="Comments">💬 {total_comments}</span>
+      </div>
+    </div>
+  </a>
+</article>
+
+<style>
+  .research-card {
+    background: hsl(var(--fu-card));
+    border: 2px solid hsl(var(--fu-ink));
+    transition: box-shadow 0.15s ease, transform 0.15s ease;
+    overflow: hidden;
+  }
+  .research-card:hover { box-shadow: 4px 4px 0 0 var(--fu-link); transform: translateY(-2px); }
+  .research-card__media {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: hsl(var(--fu-line));
+  }
+  .research-card__img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.4s cubic-bezier(0.32, 0.72, 0, 1);
+  }
+  .research-card:hover .research-card__img { transform: scale(1.04); }
+  .research-card__body { padding: 1.25rem; }
+  .research-card__tag {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    color: hsl(var(--fu-link));
+    border: 1px solid hsl(var(--fu-line));
+    padding: 0.25rem 0.5rem;
+    margin-bottom: 0.75rem;
+  }
+  .research-card__title {
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+    color: hsl(var(--fu-ink));
+    line-height: 1.3;
+  }
+  .research-card__excerpt {
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: hsl(var(--fu-muted));
+    margin-bottom: 0.75rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .research-card__meta {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: hsl(var(--fu-muted));
+    margin-bottom: 0.5rem;
+  }
+  .research-card__actions { display: flex; gap: 1rem; font-size: 0.75rem; }
+  .research-card__votes { color: hsl(var(--fu-link)); }
+  .research-card__comments { color: hsl(var(--fu-muted)); }
+
+  @media (min-width: 640px) {
+    .research-card__body { padding: 1.5rem; }
+    .research-card__title { font-size: 1.25rem; }
+  }
+  @media (min-width: 1024px) {
+    .research-card__body { padding: 1.75rem; }
+  }
+</style>

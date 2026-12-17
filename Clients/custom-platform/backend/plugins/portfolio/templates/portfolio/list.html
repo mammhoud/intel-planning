@@ -1,0 +1,31 @@
+{% extends "pages/base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Portfolio" %}{% endblock %}
+
+{% block content %}
+<section class="container-fusion" style="padding-block:4rem;display:grid;gap:2rem;">
+  <header style="display:grid;gap:.5rem;">
+    <h1 style="font-size:2rem;font-weight:700;">{% trans "Portfolio" %}</h1>
+    <p style="color:hsl(var(--op-muted));max-width:42rem;">{% trans "Selected projects and case studies." %}</p>
+  </header>
+
+  <div style="display:grid;gap:1.5rem;grid-template-columns:repeat(auto-fill,minmax(19rem,1fr));">
+    {% for item in items %}
+    <article class="card" style="padding:1.5rem;display:grid;gap:.75rem;">
+      {% if item.image %}
+      <img src="{{ item.image.url }}" alt="{{ item.title }}" style="width:100%;height:10rem;object-fit:cover;border-radius:.5rem;" loading="lazy" />
+      {% endif %}
+      <h2 style="font-size:1.05rem;font-weight:600;margin:0;">{{ item.title }}</h2>
+      {% if item.summary %}<p style="font-size:.875rem;color:hsl(var(--op-muted));margin:0;">{{ item.summary }}</p>{% endif %}
+      {% if item.href %}
+      <a href="{{ item.href }}" style="font-size:.85rem;color:hsl(var(--op-link));{% if item.url %}target="_blank" rel="noopener"{% endif %}">
+        {% trans "View project" %} →
+      </a>
+      {% endif %}
+    </article>
+    {% empty %}
+    <p style="color:hsl(var(--op-muted));">{% trans "No portfolio items published yet." %}</p>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

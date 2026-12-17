@@ -1,0 +1,2130 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: operit\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-09-26 02:25+0300\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: apps/attribution/apps.py:8 apps/core/forms.py:43 apps/core/fusion.py:69
+#: apps/core/navigation.py:66 apps/core/page_copy.py:170
+msgid "Attribution"
+msgstr ""
+
+#: apps/attribution/models.py:19
+msgid "First Touch"
+msgstr ""
+
+#: apps/attribution/models.py:20
+msgid "Last Touch"
+msgstr ""
+
+#: apps/attribution/models.py:21
+msgid "Linear"
+msgstr ""
+
+#: apps/attribution/models.py:22
+msgid "Time Decay"
+msgstr ""
+
+#: apps/attribution/models.py:23
+msgid "Position Based"
+msgstr ""
+
+#: apps/attribution/models.py:27 apps/billing/models.py:27
+msgid "name"
+msgstr ""
+
+#: apps/attribution/models.py:28
+msgid "model type"
+msgstr ""
+
+#: apps/attribution/models.py:29 apps/billing/models.py:34
+msgid "is active"
+msgstr ""
+
+#: apps/attribution/models.py:30
+msgid "config"
+msgstr ""
+
+#: apps/attribution/models.py:31 apps/attribution/models.py:59
+#: apps/billing/models.py:35 apps/pos/models.py:52 apps/pos/models.py:78
+#: apps/pos/models.py:98
+msgid "created at"
+msgstr ""
+
+#: apps/attribution/models.py:32 apps/billing/models.py:36
+#: apps/pos/models.py:53
+msgid "updated at"
+msgstr ""
+
+#: apps/attribution/models.py:36
+msgid "attribution model"
+msgstr ""
+
+#: apps/attribution/models.py:37
+msgid "attribution models"
+msgstr ""
+
+#: apps/attribution/models.py:46 apps/core/models.py:32 apps/pos/models.py:37
+msgid "workspace"
+msgstr ""
+
+#: apps/attribution/models.py:47 apps/crm/models.py:150
+msgid "deal"
+msgstr ""
+
+#: apps/attribution/models.py:48 apps/marketing/models.py:123
+msgid "post"
+msgstr ""
+
+#: apps/attribution/models.py:49 apps/marketing/models.py:71
+msgid "campaign"
+msgstr ""
+
+#: apps/attribution/models.py:50 apps/pos/models.py:50
+msgid "source"
+msgstr ""
+
+#: apps/attribution/models.py:51
+msgid "occurred at"
+msgstr ""
+
+#: apps/attribution/models.py:57
+msgid "weight"
+msgstr ""
+
+#: apps/attribution/models.py:63
+msgid "attribution touchpoint"
+msgstr ""
+
+#: apps/attribution/models.py:64
+msgid "attribution touchpoints"
+msgstr ""
+
+#: apps/billing/apps.py:9
+msgid "Billing"
+msgstr ""
+
+#: apps/billing/models.py:22
+msgid "Monthly"
+msgstr ""
+
+#: apps/billing/models.py:23
+msgid "Annual"
+msgstr ""
+
+#: apps/billing/models.py:28
+msgid "price (cents)"
+msgstr ""
+
+#: apps/billing/models.py:29
+msgid "period"
+msgstr ""
+
+#: apps/billing/models.py:30
+msgid "seat limit"
+msgstr ""
+
+#: apps/billing/models.py:32
+msgid "feature flags"
+msgstr ""
+
+#: apps/billing/models.py:33
+msgid "Stripe price id"
+msgstr ""
+
+#: apps/billing/models.py:40
+msgid "plan"
+msgstr ""
+
+#: apps/billing/models.py:41
+msgid "plans"
+msgstr ""
+
+#: apps/billing/models.py:55
+msgid "Trial"
+msgstr ""
+
+#: apps/billing/models.py:56 apps/core/models.py:127
+msgid "Active"
+msgstr ""
+
+#: apps/billing/models.py:57
+msgid "Past due"
+msgstr ""
+
+#: apps/billing/models.py:58
+msgid "Canceled"
+msgstr ""
+
+#: apps/billing/models.py:74
+msgid "billing account"
+msgstr ""
+
+#: apps/billing/models.py:75
+msgid "billing accounts"
+msgstr ""
+
+#: apps/billing/models.py:102
+msgid "seat"
+msgstr ""
+
+#: apps/billing/models.py:103
+msgid "seats"
+msgstr ""
+
+#: apps/billing/views.py:53 apps/billing/views.py:70 apps/billing/views.py:81
+#: apps/billing/views.py:88
+msgid "Billing is not configured."
+msgstr ""
+
+#: apps/billing/views.py:56
+msgid "A workspace is required to start checkout."
+msgstr ""
+
+#: apps/billing/views.py:60 apps/core/api.py:149 apps/core/api.py:167
+#: apps/core/api.py:228 apps/core/api.py:373 apps/core/api.py:504
+#: apps/core/api.py:588 apps/core/api.py:845 apps/core/api.py:905
+#: apps/core/api.py:947 apps/core/api.py:998 apps/core/api.py:1046
+#: apps/core/views.py:327 apps/core/views.py:362
+msgid "Request body must be valid JSON."
+msgstr ""
+
+#: apps/billing/views.py:65
+msgid "A plan slug is required."
+msgstr ""
+
+#: apps/billing/views.py:84 apps/core/api.py:370 apps/core/api.py:493
+#: apps/core/api.py:842 apps/core/api.py:995
+msgid "A workspace is required."
+msgstr ""
+
+#: apps/billing/views.py:99
+msgid "Webhook rejected."
+msgstr ""
+
+#: apps/content/blocks.py:33 apps/content/blocks.py:57
+#: apps/content/blocks.py:115 apps/content/blocks.py:138
+msgid "Label"
+msgstr ""
+
+#: apps/content/blocks.py:37 apps/content/blocks.py:63
+#: apps/content/blocks.py:170 apps/crm/models.py:242 apps/crm/models.py:301
+msgid "URL"
+msgstr ""
+
+#: apps/content/blocks.py:38 apps/content/blocks.py:64
+msgid "External URL (e.g. https://…). Ignored when a page is chosen."
+msgstr ""
+
+#: apps/content/blocks.py:42 apps/content/blocks.py:68
+#: apps/content/blocks.py:175
+msgid "Link to a page"
+msgstr ""
+
+#: apps/content/blocks.py:43 apps/content/blocks.py:69
+msgid "Pick an internal page — its URL wins over the manual URL field."
+msgstr ""
+
+#: apps/content/blocks.py:48
+msgid "Link"
+msgstr ""
+
+#: apps/content/blocks.py:58
+msgid "Leave empty to use the linked page's title."
+msgstr ""
+
+#: apps/content/blocks.py:73
+msgid "Primary"
+msgstr ""
+
+#: apps/content/blocks.py:74
+msgid "Secondary"
+msgstr ""
+
+#: apps/content/blocks.py:75
+msgid "Outline"
+msgstr ""
+
+#: apps/content/blocks.py:78
+msgid "Style"
+msgstr ""
+
+#: apps/content/blocks.py:83
+msgid "Button"
+msgstr ""
+
+#: apps/content/blocks.py:89 apps/content/blocks.py:187
+#: apps/content/blocks.py:212 apps/content/blocks.py:246
+#: apps/content/blocks.py:270
+msgid "Eyebrow"
+msgstr ""
+
+#: apps/content/blocks.py:90 apps/content/blocks.py:165
+#: apps/content/blocks.py:188 apps/content/blocks.py:201
+#: apps/content/blocks.py:213 apps/content/blocks.py:247
+#: apps/content/blocks.py:271 apps/content/blocks.py:283
+msgid "Title"
+msgstr ""
+
+#: apps/content/blocks.py:94
+msgid "Accent word"
+msgstr ""
+
+#: apps/content/blocks.py:95
+msgid "The emphasized word rendered with the accent mark (e.g. 'operit')."
+msgstr ""
+
+#: apps/content/blocks.py:97
+msgid "Subtitle / lede"
+msgstr ""
+
+#: apps/content/blocks.py:98 apps/content/blocks.py:285
+msgid "Primary CTA"
+msgstr ""
+
+#: apps/content/blocks.py:99 apps/content/blocks.py:286
+msgid "Secondary CTA"
+msgstr ""
+
+#: apps/content/blocks.py:103
+msgid "Footnote"
+msgstr ""
+
+#: apps/content/blocks.py:104
+msgid "Small mono line under the CTAs (e.g. heritage note)."
+msgstr ""
+
+#: apps/content/blocks.py:109 apps/pages/models.py:38
+msgid "Hero"
+msgstr ""
+
+#: apps/content/blocks.py:116 apps/content/blocks.py:136
+msgid "Value"
+msgstr ""
+
+#: apps/content/blocks.py:120
+msgid "DNA item"
+msgstr ""
+
+#: apps/content/blocks.py:126
+msgid "Items"
+msgstr ""
+
+#: apps/content/blocks.py:130 apps/pages/models.py:67
+msgid "DNA band"
+msgstr ""
+
+#: apps/content/blocks.py:137
+msgid "Suffix"
+msgstr ""
+
+#: apps/content/blocks.py:142
+msgid "Stat"
+msgstr ""
+
+#: apps/content/blocks.py:148
+msgid "Section title"
+msgstr ""
+
+#: apps/content/blocks.py:149 apps/pages/models.py:85
+msgid "Stats"
+msgstr ""
+
+#: apps/content/blocks.py:153
+msgid "Stats section"
+msgstr ""
+
+#: apps/content/blocks.py:161
+msgid "Icon"
+msgstr ""
+
+#: apps/content/blocks.py:162
+msgid "Astro icon key (crm, marketing, attribution, …)."
+msgstr ""
+
+#: apps/content/blocks.py:164
+msgid "Kicker"
+msgstr ""
+
+#: apps/content/blocks.py:166 apps/content/blocks.py:189
+#: apps/content/blocks.py:225 apps/content/blocks.py:248
+#: apps/content/blocks.py:272
+msgid "Description"
+msgstr ""
+
+#: apps/content/blocks.py:171
+msgid "Module URL (e.g. /crm/). Ignored when a page is chosen."
+msgstr ""
+
+#: apps/content/blocks.py:176
+msgid "Pick an internal page instead of typing a URL."
+msgstr ""
+
+#: apps/content/blocks.py:181
+msgid "Feature card"
+msgstr ""
+
+#: apps/content/blocks.py:190 apps/content/blocks.py:228
+msgid "Features"
+msgstr ""
+
+#: apps/content/blocks.py:194
+msgid "Features section"
+msgstr ""
+
+#: apps/content/blocks.py:200 apps/crm/models.py:239 apps/crm/models.py:298
+msgid "Number"
+msgstr ""
+
+#: apps/content/blocks.py:202
+msgid "Copy"
+msgstr ""
+
+#: apps/content/blocks.py:206
+msgid "Step"
+msgstr ""
+
+#: apps/content/blocks.py:214
+msgid "Steps"
+msgstr ""
+
+#: apps/content/blocks.py:218
+msgid "Steps section"
+msgstr ""
+
+#: apps/content/blocks.py:224
+msgid "Name"
+msgstr ""
+
+#: apps/content/blocks.py:226
+msgid "Price"
+msgstr ""
+
+#: apps/content/blocks.py:227
+msgid "Period"
+msgstr ""
+
+#: apps/content/blocks.py:229
+msgid "CTA label"
+msgstr ""
+
+#: apps/content/blocks.py:230
+msgid "CTA URL"
+msgstr ""
+
+#: apps/content/blocks.py:233
+msgid "CTA page"
+msgstr ""
+
+#: apps/content/blocks.py:234
+msgid "Pick an internal page instead of typing a CTA URL."
+msgstr ""
+
+#: apps/content/blocks.py:236
+msgid "Featured"
+msgstr ""
+
+#: apps/content/blocks.py:240
+msgid "Pricing tier"
+msgstr ""
+
+#: apps/content/blocks.py:249
+msgid "Tiers"
+msgstr ""
+
+#: apps/content/blocks.py:253
+msgid "Pricing section"
+msgstr ""
+
+#: apps/content/blocks.py:259
+msgid "Question"
+msgstr ""
+
+#: apps/content/blocks.py:260
+msgid "Answer"
+msgstr ""
+
+#: apps/content/blocks.py:264
+msgid "FAQ item"
+msgstr ""
+
+#: apps/content/blocks.py:273
+msgid "FAQ items"
+msgstr ""
+
+#: apps/content/blocks.py:277
+msgid "FAQ section"
+msgstr ""
+
+#: apps/content/blocks.py:284
+msgid "Subtitle"
+msgstr ""
+
+#: apps/content/blocks.py:290
+msgid "CTA"
+msgstr ""
+
+#: apps/core/api.py:102 apps/core/api.py:119 apps/core/api.py:325
+#: apps/core/api.py:1004
+msgid "Unknown resource."
+msgstr ""
+
+#: apps/core/api.py:162 apps/core/api.py:170 apps/core/api.py:179
+#: apps/core/api.py:429 apps/core/api.py:941 apps/core/api.py:1040
+msgid "Not found."
+msgstr ""
+
+#: apps/core/api.py:197 apps/core/api.py:449
+msgid "This read endpoint accepts GET only."
+msgstr ""
+
+#: apps/core/api.py:422
+msgid "This endpoint accepts POST only."
+msgstr ""
+
+#: apps/core/api.py:501
+msgid "This settings endpoint accepts POST only."
+msgstr ""
+
+#: apps/core/api.py:508
+msgid "Use a three-letter currency code."
+msgstr ""
+
+#: apps/core/api.py:510
+msgid "Enter a valid timezone."
+msgstr ""
+
+#: apps/core/api.py:548
+msgid "A user profile is required."
+msgstr ""
+
+#: apps/core/api.py:585
+msgid "Unknown AI operation."
+msgstr ""
+
+#: apps/core/api.py:668
+msgid "Employee not found."
+msgstr ""
+
+#: apps/core/api.py:849
+msgid "name and key are required."
+msgstr ""
+
+#: apps/core/apps.py:8
+msgid "Core"
+msgstr ""
+
+#: apps/core/forms.py:15
+msgid "Use a JSON array, for example [\"assign_owner\", \"notify_sales\"]."
+msgstr ""
+
+#: apps/core/forms.py:41 apps/core/fusion.py:53 apps/core/navigation.py:26
+#: apps/core/page_copy.py:44
+msgid "CRM"
+msgstr ""
+
+#: apps/core/forms.py:42 apps/core/fusion.py:59 apps/core/navigation.py:40
+#: apps/core/page_copy.py:92 apps/marketing/apps.py:8
+msgid "Marketing"
+msgstr ""
+
+#: apps/core/forms.py:44 apps/core/fusion.py:75 apps/core/navigation.py:109
+#: apps/core/page_copy.py:191 apps/core/page_copy.py:192
+#: apps/core/shell_strings.py:33 apps/core/tables.py:17 apps/core/views.py:126
+msgid "Workspace"
+msgstr ""
+
+#: apps/core/forms.py:53
+msgid "Actions must be a JSON array of non-empty strings."
+msgstr ""
+
+#: apps/core/forms.py:58
+#, python-format
+msgid "Unknown workflow action(s): %(actions)s."
+msgstr ""
+
+#: apps/core/fusion.py:46 apps/core/fusion.py:91 apps/core/fusion.py:107
+#: apps/core/page_copy.py:38
+msgid "Operit"
+msgstr ""
+
+#: apps/core/fusion.py:51 apps/core/navigation.py:18 apps/core/views.py:125
+msgid "Overview"
+msgstr ""
+
+#: apps/core/fusion.py:56
+msgid "No pipelines yet."
+msgstr ""
+
+#: apps/core/fusion.py:58
+msgid "No activities yet."
+msgstr ""
+
+#: apps/core/fusion.py:61
+msgid "No campaigns yet."
+msgstr ""
+
+#: apps/core/fusion.py:65 apps/core/navigation.py:54 apps/core/page_copy.py:136
+#: apps/finance/apps.py:9
+msgid "Finance"
+msgstr ""
+
+#: apps/core/fusion.py:70
+msgid "No touchpoints yet."
+msgstr ""
+
+#: apps/core/fusion.py:74 apps/core/navigation.py:101
+#: apps/core/page_copy.py:244
+msgid "Tasks"
+msgstr ""
+
+#: apps/core/locale_api.py:81 apps/core/shell_strings.py:46
+msgid "Interface language"
+msgstr ""
+
+#: apps/core/models.py:33
+msgid "workspaces"
+msgstr ""
+
+#: apps/core/models.py:48
+msgid "Super Admin"
+msgstr ""
+
+#: apps/core/models.py:49
+msgid "Sales Manager"
+msgstr ""
+
+#: apps/core/models.py:50
+msgid "Sales Rep"
+msgstr ""
+
+#: apps/core/models.py:51
+msgid "Marketing Manager"
+msgstr ""
+
+#: apps/core/models.py:52
+msgid "Marketing Specialist"
+msgstr ""
+
+#: apps/core/models.py:53
+msgid "RevOps Manager"
+msgstr ""
+
+#: apps/core/models.py:54
+msgid "Viewer"
+msgstr ""
+
+#: apps/core/models.py:74
+msgid "user profile"
+msgstr ""
+
+#: apps/core/models.py:75
+msgid "user profiles"
+msgstr ""
+
+#: apps/core/models.py:85
+msgid "Create"
+msgstr ""
+
+#: apps/core/models.py:86
+msgid "Update"
+msgstr ""
+
+#: apps/core/models.py:87
+msgid "Delete"
+msgstr ""
+
+#: apps/core/models.py:88
+msgid "View"
+msgstr ""
+
+#: apps/core/models.py:89
+msgid "Login"
+msgstr ""
+
+#: apps/core/models.py:90
+msgid "Logout"
+msgstr ""
+
+#: apps/core/models.py:109
+msgid "audit log entry"
+msgstr ""
+
+#: apps/core/models.py:110
+msgid "audit log entries"
+msgstr ""
+
+#: apps/core/models.py:126 apps/finance/models.py:22
+#: apps/marketing/models.py:94
+msgid "Draft"
+msgstr ""
+
+#: apps/core/models.py:128
+msgid "Paused"
+msgstr ""
+
+#: apps/core/models.py:129
+msgid "Archived"
+msgstr ""
+
+#: apps/core/models.py:163
+msgid "workflow definition"
+msgstr ""
+
+#: apps/core/models.py:164
+msgid "workflow definitions"
+msgstr ""
+
+#: apps/core/models.py:189 apps/core/models.py:241 apps/core/models.py:449
+msgid "Queued"
+msgstr ""
+
+#: apps/core/models.py:190
+msgid "Running"
+msgstr ""
+
+#: apps/core/models.py:191 apps/core/models.py:450
+msgid "Succeeded"
+msgstr ""
+
+#: apps/core/models.py:192 apps/core/models.py:244 apps/core/models.py:451
+#: apps/marketing/models.py:100
+msgid "Failed"
+msgstr ""
+
+#: apps/core/models.py:193 apps/core/models.py:245 apps/pos/models.py:34
+msgid "Cancelled"
+msgstr ""
+
+#: apps/core/models.py:218
+msgid "workflow run"
+msgstr ""
+
+#: apps/core/models.py:219
+msgid "workflow runs"
+msgstr ""
+
+#: apps/core/models.py:242
+msgid "Started"
+msgstr ""
+
+#: apps/core/models.py:243
+msgid "Finished"
+msgstr ""
+
+#: apps/core/models.py:246
+msgid "Retrying"
+msgstr ""
+
+#: apps/core/models.py:262
+msgid "task execution"
+msgstr ""
+
+#: apps/core/models.py:263
+msgid "task executions"
+msgstr ""
+
+#: apps/core/models.py:283
+msgid "List"
+msgstr ""
+
+#: apps/core/models.py:284
+msgid "Kanban"
+msgstr ""
+
+#: apps/core/models.py:299
+msgid "saved view"
+msgstr ""
+
+#: apps/core/models.py:300
+msgid "saved views"
+msgstr ""
+
+#: apps/core/models.py:339
+msgid "webhook"
+msgstr ""
+
+#: apps/core/models.py:340
+msgid "webhooks"
+msgstr ""
+
+#: apps/core/models.py:356
+msgid "Gmail"
+msgstr ""
+
+#: apps/core/models.py:357
+msgid "Outlook"
+msgstr ""
+
+#: apps/core/models.py:381
+msgid "email account"
+msgstr ""
+
+#: apps/core/models.py:382
+msgid "email accounts"
+msgstr ""
+
+#: apps/core/models.py:404
+msgid "Inbound"
+msgstr ""
+
+#: apps/core/models.py:405
+msgid "Outbound"
+msgstr ""
+
+#: apps/core/models.py:428
+msgid "email message"
+msgstr ""
+
+#: apps/core/models.py:429
+msgid "email messages"
+msgstr ""
+
+#: apps/core/models.py:452
+msgid "Dead letter"
+msgstr ""
+
+#: apps/core/models.py:467
+msgid "webhook delivery"
+msgstr ""
+
+#: apps/core/models.py:468
+msgid "webhook deliveries"
+msgstr ""
+
+#: apps/core/navigation.py:21
+msgid "Revenue, publishing, and attribution at a glance."
+msgstr ""
+
+#: apps/core/navigation.py:29
+msgid "Companies, contacts, pipeline, and relationship history."
+msgstr ""
+
+#: apps/core/navigation.py:31 apps/core/page_copy.py:51
+msgid "Companies"
+msgstr ""
+
+#: apps/core/navigation.py:32 apps/core/page_copy.py:60
+msgid "Contacts"
+msgstr ""
+
+#: apps/core/navigation.py:33 apps/core/page_copy.py:69
+msgid "Pipelines"
+msgstr ""
+
+#: apps/core/navigation.py:34 apps/core/page_copy.py:76
+msgid "Deals"
+msgstr ""
+
+#: apps/core/navigation.py:35 apps/core/page_copy.py:85
+msgid "Activities"
+msgstr ""
+
+#: apps/core/navigation.py:43
+msgid "Campaigns, content calendar, channels, and media."
+msgstr ""
+
+#: apps/core/navigation.py:45 apps/core/page_copy.py:99
+msgid "Content calendar"
+msgstr ""
+
+#: apps/core/navigation.py:46 apps/core/page_copy.py:106
+msgid "Campaigns"
+msgstr ""
+
+#: apps/core/navigation.py:47 apps/core/page_copy.py:113
+msgid "Channels"
+msgstr ""
+
+#: apps/core/navigation.py:48 apps/core/page_copy.py:120
+msgid "Media library"
+msgstr ""
+
+#: apps/core/navigation.py:49 apps/core/page_copy.py:127
+msgid "Approvals"
+msgstr ""
+
+#: apps/core/navigation.py:57
+msgid "Invoices, payments, recognized revenue, and cash visibility."
+msgstr ""
+
+#: apps/core/navigation.py:59 apps/core/page_copy.py:145
+msgid "Invoices"
+msgstr ""
+
+#: apps/core/navigation.py:60 apps/core/page_copy.py:154
+msgid "Payments"
+msgstr ""
+
+#: apps/core/navigation.py:61
+msgid "Recognized revenue"
+msgstr ""
+
+#: apps/core/navigation.py:69
+msgid "Connect social touchpoints to pipeline revenue."
+msgstr ""
+
+#: apps/core/navigation.py:71 apps/core/page_copy.py:177
+msgid "Touchpoints"
+msgstr ""
+
+#: apps/core/navigation.py:72 apps/core/page_copy.py:184
+msgid "Revenue reports"
+msgstr ""
+
+#: apps/core/navigation.py:77 apps/core/page_copy.py:305
+msgid "People"
+msgstr ""
+
+#: apps/core/navigation.py:80
+msgid "Workspace members, activity, and performance dossiers."
+msgstr ""
+
+#: apps/core/navigation.py:85 apps/core/page_copy.py:296
+msgid "AI Hub"
+msgstr ""
+
+#: apps/core/navigation.py:88
+msgid "Consent-gated lead scoring, sales-email drafts, and social-post drafts."
+msgstr ""
+
+#: apps/core/navigation.py:93 apps/core/page_copy.py:312
+msgid "Reports"
+msgstr ""
+
+#: apps/core/navigation.py:96 apps/core/page_copy.py:315
+msgid "The catalog of revenue, pipeline, publishing, employee, and billing reports."
+msgstr ""
+
+#: apps/core/navigation.py:104
+msgid "Background job history — workflows, attribution, publishing, and finance."
+msgstr ""
+
+#: apps/core/navigation.py:112
+msgid "Members, workflows, integrations, and audit history."
+msgstr ""
+
+#: apps/core/navigation.py:114 apps/core/page_copy.py:205
+msgid "Members & roles"
+msgstr ""
+
+#: apps/core/navigation.py:115 apps/core/page_copy.py:212
+msgid "Workflows"
+msgstr ""
+
+#: apps/core/navigation.py:116 apps/core/page_copy.py:219
+msgid "Integrations"
+msgstr ""
+
+#: apps/core/navigation.py:117 apps/core/page_copy.py:253
+msgid "Email inbox"
+msgstr ""
+
+#: apps/core/navigation.py:118 apps/core/page_copy.py:228
+msgid "Custom fields"
+msgstr ""
+
+#: apps/core/navigation.py:119 apps/core/page_copy.py:262
+msgid "Custom objects"
+msgstr ""
+
+#: apps/core/navigation.py:120 apps/core/page_copy.py:271
+msgid "Saved views"
+msgstr ""
+
+#: apps/core/navigation.py:121 apps/core/page_copy.py:278
+msgid "Import"
+msgstr ""
+
+#: apps/core/navigation.py:122 apps/core/page_copy.py:237
+msgid "Audit log"
+msgstr ""
+
+#: apps/core/navigation.py:123 apps/core/page_copy.py:198
+msgid "Ledger settings"
+msgstr ""
+
+#: apps/core/navigation.py:124 apps/core/page_copy.py:287
+msgid "Plan & billing"
+msgstr ""
+
+#: apps/core/navigation.py:155 apps/core/navigation.py:160
+msgid "Home"
+msgstr ""
+
+#: apps/core/page_copy.py:37 apps/core/shell_strings.py:31
+msgid "Revenue workspace"
+msgstr ""
+
+#: apps/core/page_copy.py:39
+msgid "From social impression to closed deal — one source of truth."
+msgstr ""
+
+#: apps/core/page_copy.py:45
+msgid "Sales"
+msgstr ""
+
+#: apps/core/page_copy.py:46
+msgid "The relationship graph and pipeline operating system."
+msgstr ""
+
+#: apps/core/page_copy.py:52
+msgid "CRM · companies"
+msgstr ""
+
+#: apps/core/page_copy.py:54
+msgid "Build the account graph with firmographics, ownership, and the context behind each relationship."
+msgstr ""
+
+#: apps/core/page_copy.py:61
+msgid "CRM · contacts"
+msgstr ""
+
+#: apps/core/page_copy.py:63
+msgid "Keep people connected to the companies, roles, and conversations that move a deal forward."
+msgstr ""
+
+#: apps/core/page_copy.py:70
+msgid "CRM · pipelines"
+msgstr ""
+
+#: apps/core/page_copy.py:71
+msgid "Configurable stages, probabilities, and forecasting views."
+msgstr ""
+
+#: apps/core/page_copy.py:77
+msgid "CRM · deals"
+msgstr ""
+
+#: apps/core/page_copy.py:79
+msgid "Track qualified revenue from first conversation to a close, with pipeline stages and campaign context intact."
+msgstr ""
+
+#: apps/core/page_copy.py:86
+msgid "CRM · activities"
+msgstr ""
+
+#: apps/core/page_copy.py:87
+msgid "Calls, emails, meetings, notes, tasks, and social touches across every deal."
+msgstr ""
+
+#: apps/core/page_copy.py:93
+msgid "Growth"
+msgstr ""
+
+#: apps/core/page_copy.py:94
+msgid "Plan, approve, publish, and measure every channel from one calendar."
+msgstr ""
+
+#: apps/core/page_copy.py:100
+msgid "Marketing · calendar"
+msgstr ""
+
+#: apps/core/page_copy.py:101
+msgid "Compose, review, schedule, and publish content without hiding its lifecycle."
+msgstr ""
+
+#: apps/core/page_copy.py:107
+msgid "Marketing · campaigns"
+msgstr ""
+
+#: apps/core/page_copy.py:108
+msgid "Group content, spend, performance, and influenced deals."
+msgstr ""
+
+#: apps/core/page_copy.py:114
+msgid "Marketing · channels"
+msgstr ""
+
+#: apps/core/page_copy.py:115
+msgid "Connect provider accounts and see their publish and analytics capabilities."
+msgstr ""
+
+#: apps/core/page_copy.py:121
+msgid "Marketing · media"
+msgstr ""
+
+#: apps/core/page_copy.py:122
+msgid "Uploaded images and videos attachable to posts."
+msgstr ""
+
+#: apps/core/page_copy.py:128
+msgid "Marketing · review"
+msgstr ""
+
+#: apps/core/page_copy.py:130
+msgid "Posts waiting for approval. Approve to move them to the schedule, or send them back to draft."
+msgstr ""
+
+#: apps/core/page_copy.py:137
+msgid "Finance · revenue control"
+msgstr ""
+
+#: apps/core/page_copy.py:139
+msgid "Turn closed pipeline into invoices, payments, and recognized revenue without losing campaign context."
+msgstr ""
+
+#: apps/core/page_copy.py:146
+msgid "Finance · invoices"
+msgstr ""
+
+#: apps/core/page_copy.py:148
+msgid "Issue customer invoices from real companies and deals, then keep payment state current."
+msgstr ""
+
+#: apps/core/page_copy.py:155
+msgid "Finance · payments"
+msgstr ""
+
+#: apps/core/page_copy.py:156
+msgid "Record receipts against issued invoices and keep outstanding balances honest."
+msgstr ""
+
+#: apps/core/page_copy.py:161
+msgid "Revenue"
+msgstr ""
+
+#: apps/core/page_copy.py:162
+msgid "Finance · recognized revenue"
+msgstr ""
+
+#: apps/core/page_copy.py:164
+msgid "Review revenue events created from won pipeline and trace them back to campaigns and invoices."
+msgstr ""
+
+#: apps/core/page_copy.py:171
+msgid "RevOps"
+msgstr ""
+
+#: apps/core/page_copy.py:172
+msgid "See which content and conversations create pipeline revenue."
+msgstr ""
+
+#: apps/core/page_copy.py:178
+msgid "Attribution · touchpoints"
+msgstr ""
+
+#: apps/core/page_copy.py:179
+msgid "Every social interaction credited toward a deal."
+msgstr ""
+
+#: apps/core/page_copy.py:185
+msgid "Attribution · reports"
+msgstr ""
+
+#: apps/core/page_copy.py:186
+msgid "Campaign revenue, pipeline value, and attribution touchpoints — workspace-scoped."
+msgstr ""
+
+#: apps/core/page_copy.py:193
+msgid "Configure people, automations, integrations, and audit history."
+msgstr ""
+
+#: apps/core/page_copy.py:199
+msgid "Workspace · ledger"
+msgstr ""
+
+#: apps/core/page_copy.py:200
+msgid "Set currency and timezone defaults for finance records and reports."
+msgstr ""
+
+#: apps/core/page_copy.py:206
+msgid "Workspace · access"
+msgstr ""
+
+#: apps/core/page_copy.py:207
+msgid "See the live role and capability boundary for every workspace member."
+msgstr ""
+
+#: apps/core/page_copy.py:213
+msgid "Workspace · automation"
+msgstr ""
+
+#: apps/core/page_copy.py:214
+msgid "Define triggers, review the action plan, and queue an auditable run."
+msgstr ""
+
+#: apps/core/page_copy.py:220
+msgid "Workspace · integrations"
+msgstr ""
+
+#: apps/core/page_copy.py:222
+msgid "The social platform surface Operit can publish to, with the capabilities each connector advertises."
+msgstr ""
+
+#: apps/core/page_copy.py:229
+msgid "Workspace · custom fields"
+msgstr ""
+
+#: apps/core/page_copy.py:231
+msgid "Built-in and workspace-defined field metadata for companies, contacts, deals, campaigns, and posts."
+msgstr ""
+
+#: apps/core/page_copy.py:238
+msgid "Workspace · audit"
+msgstr ""
+
+#: apps/core/page_copy.py:239
+msgid "The write-once record of workspace mutations, newest first."
+msgstr ""
+
+#: apps/core/page_copy.py:245
+msgid "Operations · background jobs"
+msgstr ""
+
+#: apps/core/page_copy.py:247
+msgid "Workflow, attribution, publishing, and finance jobs — the shared audit trail merged with the website-local record."
+msgstr ""
+
+#: apps/core/page_copy.py:254
+msgid "Workspace · email"
+msgstr ""
+
+#: apps/core/page_copy.py:256
+msgid "Connect Gmail or Outlook to sync inbound messages into the CRM timeline, matched to contacts and deals."
+msgstr ""
+
+#: apps/core/page_copy.py:263 apps/core/views.py:670
+msgid "Workspace · data model"
+msgstr ""
+
+#: apps/core/page_copy.py:265
+msgid "Add a new record type without a migration — declarative fields with validated JSON rows."
+msgstr ""
+
+#: apps/core/page_copy.py:272
+msgid "Workspace · views"
+msgstr ""
+
+#: apps/core/page_copy.py:273
+msgid "Your persisted list and kanban view configurations for every resource."
+msgstr ""
+
+#: apps/core/page_copy.py:279
+msgid "Workspace · data"
+msgstr ""
+
+#: apps/core/page_copy.py:281
+msgid "Import companies, contacts, and deals from a CSV upload — validated and workspace-scoped."
+msgstr ""
+
+#: apps/core/page_copy.py:288
+msgid "Workspace · billing"
+msgstr ""
+
+#: apps/core/page_copy.py:290
+msgid "Subscription state, plan limits, seat usage, and the Stripe customer portal."
+msgstr ""
+
+#: apps/core/page_copy.py:297
+msgid "Workspace · assisted operations"
+msgstr ""
+
+#: apps/core/page_copy.py:299
+msgid "Draft and score from CRM context without auto-publishing, auto-emailing, or hidden provider calls."
+msgstr ""
+
+#: apps/core/page_copy.py:306
+msgid "Workspace · people"
+msgstr ""
+
+#: apps/core/page_copy.py:307
+msgid "Review member activity, ownership, publishing, and performance dossiers."
+msgstr ""
+
+#: apps/core/page_copy.py:313
+msgid "RevOps · reports"
+msgstr ""
+
+#: apps/core/shell_strings.py:28
+msgid "Skip to content"
+msgstr ""
+
+#: apps/core/shell_strings.py:29
+msgid "Operit navigation"
+msgstr ""
+
+#: apps/core/shell_strings.py:30
+msgid "Operit overview"
+msgstr ""
+
+#: apps/core/shell_strings.py:32
+msgid "Workspace modules"
+msgstr ""
+
+#: apps/core/shell_strings.py:34
+msgid "Administration"
+msgstr ""
+
+#: apps/core/shell_strings.py:35
+msgid "Toggle navigation"
+msgstr ""
+
+#: apps/core/shell_strings.py:36
+msgid "Revenue operations"
+msgstr ""
+
+#: apps/core/shell_strings.py:37
+msgid "Unified workspace"
+msgstr ""
+
+#: apps/core/shell_strings.py:38
+msgid "Local workspace"
+msgstr ""
+
+#: apps/core/shell_strings.py:39
+msgid "Command"
+msgstr ""
+
+#: apps/core/shell_strings.py:40
+msgid "Open command palette"
+msgstr ""
+
+#: apps/core/shell_strings.py:41
+msgid "Open account profile"
+msgstr ""
+
+#: apps/core/shell_strings.py:42
+msgid "Breadcrumb"
+msgstr ""
+
+#: apps/core/shell_strings.py:43
+msgid "Workspace navigation unavailable."
+msgstr ""
+
+#: apps/core/shell_strings.py:44
+msgid "Reconnect to Django and reload."
+msgstr ""
+
+#: apps/core/shell_strings.py:45
+msgid "Language"
+msgstr ""
+
+#: apps/core/tables.py:14
+msgid "Member"
+msgstr ""
+
+#: apps/core/tables.py:15 apps/crm/models.py:192 apps/crm/models.py:243
+#: apps/crm/models.py:302
+msgid "Email"
+msgstr ""
+
+#: apps/core/tables.py:16
+msgid "Role"
+msgstr ""
+
+#: apps/core/tables.py:18
+msgid "Access"
+msgstr ""
+
+#: apps/core/tables.py:19
+msgid "Status"
+msgstr ""
+
+#: apps/core/tables.py:29
+msgid "No workspace members yet."
+msgstr ""
+
+#: apps/core/views.py:403
+msgid "Only active workflows can be queued."
+msgstr ""
+
+#: apps/core/views.py:486
+msgid "No records yet."
+msgstr ""
+
+#: apps/core/views.py:523
+msgid "No custom fields are defined."
+msgstr ""
+
+#: apps/core/views.py:554
+msgid "No integrations are available."
+msgstr ""
+
+#: apps/core/views.py:639
+msgid "No custom objects are defined yet."
+msgstr ""
+
+#: apps/core/views.py:669
+msgid "Custom object records"
+msgstr ""
+
+#: apps/core/views.py:671
+msgid "Workspace-scoped rows for a custom object type."
+msgstr ""
+
+#: apps/core/views.py:672
+msgid "No records for this object yet."
+msgstr ""
+
+#: apps/core/views.py:713
+msgid "Choose a valid object type."
+msgstr ""
+
+#: apps/core/views.py:716
+msgid "Choose a CSV file to upload."
+msgstr ""
+
+#: apps/core/views.py:721
+msgid "CSV must be UTF-8 encoded."
+msgstr ""
+
+#: apps/core/views.py:729
+msgid "The CSV has no data rows."
+msgstr ""
+
+#: apps/core/views.py:743
+msgid "You have not saved any views yet."
+msgstr ""
+
+#: apps/core/views.py:773
+msgid "No audit events have been recorded."
+msgstr ""
+
+#: apps/crm/forms.py:38
+msgid "Choose a record from your current workspace."
+msgstr ""
+
+#: apps/crm/forms.py:116
+msgid "The company must belong to the selected workspace."
+msgstr ""
+
+#: apps/crm/forms.py:178 apps/finance/forms.py:72
+msgid "This record must belong to the selected workspace."
+msgstr ""
+
+#: apps/crm/forms.py:180
+msgid "The stage must belong to the selected workspace."
+msgstr ""
+
+#: apps/crm/forms.py:182 apps/finance/forms.py:77
+msgid "The contact must belong to the selected company."
+msgstr ""
+
+#: apps/crm/forms.py:184
+msgid "The stage must belong to the selected pipeline."
+msgstr ""
+
+#: apps/crm/models.py:35
+msgid "company"
+msgstr ""
+
+#: apps/crm/models.py:36
+msgid "companies"
+msgstr ""
+
+#: apps/crm/models.py:59 apps/pos/models.py:39
+msgid "contact"
+msgstr ""
+
+#: apps/crm/models.py:60
+msgid "contacts"
+msgstr ""
+
+#: apps/crm/models.py:81
+msgid "pipeline"
+msgstr ""
+
+#: apps/crm/models.py:82
+msgid "pipelines"
+msgstr ""
+
+#: apps/crm/models.py:90
+msgid "Lead"
+msgstr ""
+
+#: apps/crm/models.py:91
+msgid "Qualified"
+msgstr ""
+
+#: apps/crm/models.py:92
+msgid "Proposal"
+msgstr ""
+
+#: apps/crm/models.py:93
+msgid "Negotiation"
+msgstr ""
+
+#: apps/crm/models.py:94
+msgid "Closed Won"
+msgstr ""
+
+#: apps/crm/models.py:95
+msgid "Closed Lost"
+msgstr ""
+
+#: apps/crm/models.py:109
+msgid "pipeline stage"
+msgstr ""
+
+#: apps/crm/models.py:110
+msgid "pipeline stages"
+msgstr ""
+
+#: apps/crm/models.py:151
+msgid "deals"
+msgstr ""
+
+#: apps/crm/models.py:160
+msgid "The stage must belong to the deal pipeline."
+msgstr ""
+
+#: apps/crm/models.py:191
+msgid "Call"
+msgstr ""
+
+#: apps/crm/models.py:193
+msgid "Meeting"
+msgstr ""
+
+#: apps/crm/models.py:194
+msgid "Note"
+msgstr ""
+
+#: apps/crm/models.py:195
+msgid "Task"
+msgstr ""
+
+#: apps/crm/models.py:196
+msgid "Social Interaction"
+msgstr ""
+
+#: apps/crm/models.py:217
+msgid "activity"
+msgstr ""
+
+#: apps/crm/models.py:218
+msgid "activities"
+msgstr ""
+
+#: apps/crm/models.py:230
+msgid "Company"
+msgstr ""
+
+#: apps/crm/models.py:231
+msgid "Contact"
+msgstr ""
+
+#: apps/crm/models.py:232
+msgid "Deal"
+msgstr ""
+
+#: apps/crm/models.py:233
+msgid "Campaign"
+msgstr ""
+
+#: apps/crm/models.py:234
+msgid "Post"
+msgstr ""
+
+#: apps/crm/models.py:237 apps/crm/models.py:296
+msgid "Text"
+msgstr ""
+
+#: apps/crm/models.py:238 apps/crm/models.py:297
+msgid "Long text"
+msgstr ""
+
+#: apps/crm/models.py:240 apps/crm/models.py:299
+msgid "Boolean"
+msgstr ""
+
+#: apps/crm/models.py:241 apps/crm/models.py:300
+msgid "Date"
+msgstr ""
+
+#: apps/crm/models.py:244 apps/crm/models.py:303
+msgid "Select"
+msgstr ""
+
+#: apps/crm/models.py:245 apps/crm/models.py:304
+msgid "Multi-select"
+msgstr ""
+
+#: apps/crm/models.py:271
+msgid "custom field"
+msgstr ""
+
+#: apps/crm/models.py:272
+msgid "custom fields"
+msgstr ""
+
+#: apps/crm/models.py:278
+msgid "Select options must be a JSON list."
+msgstr ""
+
+#: apps/crm/models.py:280
+msgid "Only select fields may define options."
+msgstr ""
+
+#: apps/crm/models.py:323
+msgid "custom object"
+msgstr ""
+
+#: apps/crm/models.py:324
+msgid "custom objects"
+msgstr ""
+
+#: apps/crm/models.py:343
+msgid "custom object record"
+msgstr ""
+
+#: apps/crm/models.py:344
+msgid "custom object records"
+msgstr ""
+
+#: apps/finance/forms.py:79
+msgid "The deal must belong to the selected company."
+msgstr ""
+
+#: apps/finance/forms.py:118
+msgid "The invoice must belong to the selected workspace."
+msgstr ""
+
+#: apps/finance/forms.py:122
+#, python-format
+msgid "Payment cannot exceed the outstanding balance of %(outstanding)s."
+msgstr ""
+
+#: apps/finance/models.py:23
+msgid "Issued"
+msgstr ""
+
+#: apps/finance/models.py:24
+msgid "Partially paid"
+msgstr ""
+
+#: apps/finance/models.py:25
+msgid "Paid"
+msgstr ""
+
+#: apps/finance/models.py:26
+msgid "Overdue"
+msgstr ""
+
+#: apps/finance/models.py:27
+msgid "Void"
+msgstr ""
+
+#: apps/finance/models.py:52
+msgid "invoice"
+msgstr ""
+
+#: apps/finance/models.py:53
+msgid "invoices"
+msgstr ""
+
+#: apps/finance/models.py:83
+msgid "Bank transfer"
+msgstr ""
+
+#: apps/finance/models.py:84 apps/pos/models.py:25
+msgid "Card"
+msgstr ""
+
+#: apps/finance/models.py:85 apps/pos/models.py:24
+msgid "Cash"
+msgstr ""
+
+#: apps/finance/models.py:86
+msgid "Other"
+msgstr ""
+
+#: apps/finance/models.py:101
+msgid "payment"
+msgstr ""
+
+#: apps/finance/models.py:102
+msgid "payments"
+msgstr ""
+
+#: apps/finance/models.py:110
+msgid "Deal won"
+msgstr ""
+
+#: apps/finance/models.py:111
+msgid "Expansion"
+msgstr ""
+
+#: apps/finance/models.py:112
+msgid "Renewal"
+msgstr ""
+
+#: apps/finance/models.py:113
+msgid "Refund"
+msgstr ""
+
+#: apps/finance/models.py:114 apps/pos/models.py:57 apps/pos/models.py:72
+#: apps/pos/models.py:93
+msgid "POS sale"
+msgstr ""
+
+#: apps/finance/models.py:115
+msgid "POS refund"
+msgstr ""
+
+#: apps/finance/models.py:116
+msgid "Subscription"
+msgstr ""
+
+#: apps/finance/models.py:147
+msgid "revenue event"
+msgstr ""
+
+#: apps/finance/models.py:148
+msgid "revenue events"
+msgstr ""
+
+#: apps/marketing/forms.py:48
+msgid "The campaign must belong to the selected workspace."
+msgstr ""
+
+#: apps/marketing/forms.py:50
+msgid "The channel must belong to the selected workspace."
+msgstr ""
+
+#: apps/marketing/forms.py:68
+msgid "Submit for approval"
+msgstr ""
+
+#: apps/marketing/forms.py:69
+msgid "Approve"
+msgstr ""
+
+#: apps/marketing/forms.py:70
+msgid "Schedule"
+msgstr ""
+
+#: apps/marketing/forms.py:71
+msgid "Publish now"
+msgstr ""
+
+#: apps/marketing/forms.py:72
+msgid "Return to draft"
+msgstr ""
+
+#: apps/marketing/models.py:19
+msgid "LinkedIn"
+msgstr ""
+
+#: apps/marketing/models.py:20
+msgid "Twitter / X"
+msgstr ""
+
+#: apps/marketing/models.py:21
+msgid "Instagram"
+msgstr ""
+
+#: apps/marketing/models.py:22
+msgid "Facebook"
+msgstr ""
+
+#: apps/marketing/models.py:23
+msgid "TikTok"
+msgstr ""
+
+#: apps/marketing/models.py:24
+msgid "YouTube"
+msgstr ""
+
+#: apps/marketing/models.py:25
+msgid "Reddit"
+msgstr ""
+
+#: apps/marketing/models.py:26
+msgid "Discord"
+msgstr ""
+
+#: apps/marketing/models.py:27
+msgid "Slack"
+msgstr ""
+
+#: apps/marketing/models.py:28
+msgid "Bluesky"
+msgstr ""
+
+#: apps/marketing/models.py:29
+msgid "Mastodon"
+msgstr ""
+
+#: apps/marketing/models.py:30
+msgid "WhatsApp"
+msgstr ""
+
+#: apps/marketing/models.py:48
+msgid "social channel"
+msgstr ""
+
+#: apps/marketing/models.py:49
+msgid "social channels"
+msgstr ""
+
+#: apps/marketing/models.py:72
+msgid "campaigns"
+msgstr ""
+
+#: apps/marketing/models.py:95
+msgid "Pending approval"
+msgstr ""
+
+#: apps/marketing/models.py:96
+msgid "Approved"
+msgstr ""
+
+#: apps/marketing/models.py:97
+msgid "Scheduled"
+msgstr ""
+
+#: apps/marketing/models.py:98
+msgid "Publishing"
+msgstr ""
+
+#: apps/marketing/models.py:99
+msgid "Published"
+msgstr ""
+
+#: apps/marketing/models.py:124
+msgid "posts"
+msgstr ""
+
+#: apps/marketing/models.py:139
+msgid "Unknown publishing state."
+msgstr ""
+
+#: apps/marketing/models.py:141
+#, python-format
+msgid "Cannot move a %(status)s post to %(new_status)s."
+msgstr ""
+
+#: apps/marketing/models.py:171
+#, python-format
+msgid "analytics for %(post)s"
+msgstr ""
+
+#: apps/marketing/views.py:88
+msgid "No media assets have been uploaded yet."
+msgstr ""
+
+#: apps/pages/models.py:44
+msgid "Call to action"
+msgstr ""
+
+#: apps/pages/models.py:73
+msgid "Modules"
+msgstr ""
+
+#: apps/pages/models.py:79
+msgid "How it works"
+msgstr ""
+
+#: apps/pages/models.py:91 apps/pages/models.py:126
+msgid "Pricing"
+msgstr ""
+
+#: apps/pages/models.py:97 apps/pages/models.py:132 apps/pages/models.py:156
+msgid "FAQ"
+msgstr ""
+
+#: apps/pages/models.py:115
+msgid "Home page"
+msgstr ""
+
+#: apps/pages/models.py:116
+msgid "Home pages"
+msgstr ""
+
+#: apps/pages/models.py:145
+msgid "Pricing page"
+msgstr ""
+
+#: apps/pages/models.py:146
+msgid "Pricing pages"
+msgstr ""
+
+#: apps/pages/models.py:168
+msgid "FAQ page"
+msgstr ""
+
+#: apps/pages/models.py:169
+msgid "FAQ pages"
+msgstr ""
+
+#: apps/pages/models.py:177
+msgid "Body"
+msgstr ""
+
+#: apps/pages/models.py:178
+msgid "Policy content — paragraphs, headings, lists."
+msgstr ""
+
+#: apps/pages/models.py:184
+msgid "Content"
+msgstr ""
+
+#: apps/pages/models.py:201
+msgid "Privacy page"
+msgstr ""
+
+#: apps/pages/models.py:202
+msgid "Privacy pages"
+msgstr ""
+
+#: apps/pages/models.py:213
+msgid "Terms page"
+msgstr ""
+
+#: apps/pages/models.py:214
+msgid "Terms pages"
+msgstr ""
+
+#: apps/pages/models.py:232
+msgid "Builder page"
+msgstr ""
+
+#: apps/pages/models.py:233
+msgid "Builder pages"
+msgstr ""
+
+#: apps/pos/apps.py:9
+msgid "POS ingestion"
+msgstr ""
+
+#: apps/pos/models.py:26
+msgid "Mobile"
+msgstr ""
+
+#: apps/pos/models.py:27
+msgid "Mixed"
+msgstr ""
+
+#: apps/pos/models.py:28
+msgid "Store Credit"
+msgstr ""
+
+#: apps/pos/models.py:31
+msgid "Pending"
+msgstr ""
+
+#: apps/pos/models.py:32
+msgid "Completed"
+msgstr ""
+
+#: apps/pos/models.py:33
+msgid "Refunded"
+msgstr ""
+
+#: apps/pos/models.py:41 apps/pos/models.py:73
+msgid "external id"
+msgstr ""
+
+#: apps/pos/models.py:42
+msgid "sale date"
+msgstr ""
+
+#: apps/pos/models.py:43
+msgid "subtotal"
+msgstr ""
+
+#: apps/pos/models.py:44
+msgid "tax amount"
+msgstr ""
+
+#: apps/pos/models.py:45
+msgid "discount amount"
+msgstr ""
+
+#: apps/pos/models.py:46
+msgid "cashback amount"
+msgstr ""
+
+#: apps/pos/models.py:47
+msgid "total"
+msgstr ""
+
+#: apps/pos/models.py:48
+msgid "payment method"
+msgstr ""
+
+#: apps/pos/models.py:49
+msgid "status"
+msgstr ""
+
+#: apps/pos/models.py:51
+msgid "metadata"
+msgstr ""
+
+#: apps/pos/models.py:58
+msgid "POS sales"
+msgstr ""
+
+#: apps/pos/models.py:74
+msgid "product name"
+msgstr ""
+
+#: apps/pos/models.py:75
+msgid "quantity"
+msgstr ""
+
+#: apps/pos/models.py:76
+msgid "unit price"
+msgstr ""
+
+#: apps/pos/models.py:77
+msgid "line total"
+msgstr ""
+
+#: apps/pos/models.py:82
+msgid "POS sale item"
+msgstr ""
+
+#: apps/pos/models.py:83
+msgid "POS sale items"
+msgstr ""
+
+#: apps/pos/models.py:94
+msgid "amount"
+msgstr ""
+
+#: apps/pos/models.py:95
+msgid "method"
+msgstr ""
+
+#: apps/pos/models.py:96
+msgid "reference"
+msgstr ""
+
+#: apps/pos/models.py:97
+msgid "paid on"
+msgstr ""
+
+#: apps/pos/models.py:102
+msgid "POS payment"
+msgstr ""
+
+#: apps/pos/models.py:103
+msgid "POS payments"
+msgstr ""
+
+#: templates/account/email.html:4 templates/account/email.html:5
+msgid "Email addresses"
+msgstr ""
+
+#: templates/account/email.html:18
+msgid "Make primary"
+msgstr ""
+
+#: templates/account/email.html:18
+msgid "Re-send verification"
+msgstr ""
+
+#: templates/account/email.html:18 templates/socialaccount/connections.html:18
+msgid "Remove"
+msgstr ""
+
+#: templates/account/email.html:26 templates/account/email.html:27
+msgid "Add email"
+msgstr ""
+
+#: templates/account/email.html:27 templates/account/password_change.html:4
+#: templates/account/password_change.html:5
+#: templates/account/password_change.html:12
+msgid "Change password"
+msgstr ""
+
+#: templates/account/email_confirm.html:4
+msgid "Confirm email"
+msgstr ""
+
+#: templates/account/email_confirm.html:5
+msgid "Confirm your address"
+msgstr ""
+
+#: templates/account/email_confirm.html:12
+msgid "Confirm"
+msgstr ""
+
+#: templates/account/email_confirm.html:16 templates/account/login.html:4
+#: templates/account/password_reset_from_key_done.html:8
+msgid "Sign in"
+msgstr ""
+
+#: templates/account/email_confirm.html:20
+#: templates/account/password_change.html:12
+msgid "Manage email"
+msgstr ""
+
+#: templates/account/logout.html:3
+msgid "Sign out"
+msgstr ""
+
+#: templates/account/password_reset.html:4
+#: templates/account/password_reset.html:5
+#: templates/account/password_reset_from_key.html:16
+msgid "Reset password"
+msgstr ""
+
+#: templates/account/password_reset.html:12
+msgid "Send reset link"
+msgstr ""
+
+#: templates/account/password_reset.html:12
+msgid "Back to sign in"
+msgstr ""
+
+#: templates/account/password_reset_done.html:4
+msgid "Reset link sent"
+msgstr ""
+
+#: templates/account/password_reset_done.html:5
+msgid "Check your inbox"
+msgstr ""
+
+#: templates/account/password_reset_done.html:8
+#: templates/account/verification_sent.html:8
+msgid "Return to sign in"
+msgstr ""
+
+#: templates/account/password_reset_from_key.html:4
+#: templates/account/password_reset_from_key.html:5
+msgid "Choose a new password"
+msgstr ""
+
+#: templates/account/password_reset_from_key.html:9
+msgid "Request a new link"
+msgstr ""
+
+#: templates/account/password_reset_from_key_done.html:4
+#: templates/account/password_reset_from_key_done.html:5
+msgid "Password changed"
+msgstr ""
+
+#: templates/account/password_set.html:4 templates/account/password_set.html:5
+msgid "Set a password"
+msgstr ""
+
+#: templates/account/password_set.html:12
+msgid "Set password"
+msgstr ""
+
+#: templates/account/signup.html:4
+msgid "Create account"
+msgstr ""
+
+#: templates/account/verification_sent.html:4
+#: templates/account/verification_sent.html:5
+msgid "Verify your email"
+msgstr ""
+
+#: templates/fusion/components/table.html:77
+#: templates/fusion/components/table.html:85
+msgid "No records found"
+msgstr ""
+
+#: templates/socialaccount/connections.html:4
+#: templates/socialaccount/connections.html:5
+msgid "Connected accounts"
+msgstr ""

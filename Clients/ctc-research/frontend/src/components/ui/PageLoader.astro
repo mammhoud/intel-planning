@@ -1,0 +1,133 @@
+---
+/**
+ * PageLoader — branded first-paint curtain + progress bar.
+ *
+ * Rendered once from Layout. `initPageLoaderMotion()` in
+ * `src/fusion/nav-motion.ts` owns the timeline and removes the node; with JS
+ * disabled or reduced motion requested the overlay is hidden by CSS/inline
+ * script so it can never block the page.
+ */
+interface Props {
+  label?: string;
+}
+const { label = 'Preparing your experience' } = Astro.props;
+---
+
+<div id="page-loader" class="page-loader" role="status" aria-live="polite" aria-label={label}>
+  <div class="page-loader__curtain" data-page-loader-curtain></div>
+  <div class="page-loader__mark" aria-hidden="true">
+    <span class="page-loader__dot"></span>
+    <span class="page-loader__dot"></span>
+    <span class="page-loader__dot"></span>
+  </div>
+  <div class="page-loader__track" aria-hidden="true">
+    <span class="page-loader__bar" data-page-loader-bar></span>
+  </div>
+  <p class="page-loader__label">{label}</p>
+</div>
+
+<script is:inline>
+  // Fail-safe: if the motion module never runs (JS error, blocked bundle),
+  // remove the overlay so content is never hidden behind it.
+  setTimeout(function () {
+    var loader = document.getElementById('page-loader');
+    if (loader) loader.remove();
+    document.documentElement.classList.remove('is-page-loading');
+  }, 6000);
+</script>
+
+<style>
+  .page-loader {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: grid;
+    place-content: center;
+    gap: 1.25rem;
+    background: var(--fusion-bg, #0b0f12);
+    color: var(--fusion-fg, #f4f7f8);
+    text-align: center;
+  }
+
+  .page-loader__curtain {
+    position: absolute;
+    inset: 0;
+    background: inherit;
+  }
+
+  .page-loader__mark {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    gap: 0.4rem;
+  }
+
+  .page-loader__dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 999px;
+    background: currentColor;
+    opacity: 0.35;
+    animation: page-loader-pulse 1.1s ease-in-out infinite;
+  }
+
+  .page-loader__dot:nth-child(2) {
+    animation-delay: 0.15s;
+  }
+
+  .page-loader__dot:nth-child(3) {
+    animation-delay: 0.3s;
+  }
+
+  .page-loader__track {
+    position: relative;
+    width: min(16rem, 60vw);
+    height: 2px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: color-mix(in oklab, currentColor 18%, transparent);
+  }
+
+  .page-loader__bar {
+    display: block;
+    width: 100%;
+    height: 100%;
+    transform: scaleX(0);
+    transform-origin: left center;
+    background: currentColor;
+  }
+
+  .page-loader__label {
+    position: relative;
+    margin: 0;
+    font-size: 0.7rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    opacity: 0.6;
+  }
+
+  #page-loader[hidden] {
+    display: none;
+  }
+
+  @keyframes page-loader-pulse {
+    0%,
+    100% {
+      opacity: 0.25;
+      transform: translateY(0);
+    }
+    50% {
+      opacity: 0.9;
+      transform: translateY(-3px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .page-loader {
+      display: none;
+    }
+    .page-loader__dot {
+      animation: none;
+    }
+  }
+</style>

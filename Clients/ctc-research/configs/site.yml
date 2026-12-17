@@ -1,0 +1,43 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# operit-custom-platform — site.yml (project-level cascade layer)
+# ─────────────────────────────────────────────────────────────────────────────
+# Site identity + public domains for Evidara. Consumed by the shared
+# configs stack (configs.default → cfg()) and django-fusion's config.project
+# loader; environment variables override (Compose sets SITE_DOMAIN,
+# ALLOWED_HOSTS, WAGTAILADMIN_BASE_URL explicitly in production).
+#
+# Public hosts: custom-platform-research.com / www.custom-platform-research.com, with the
+# structa.cloud family kept as aliases. The wildcard ``.structa.cloud`` in
+# allowed_hosts covers tenant hosts (core., lms., …). Traefik routes them in
+# application/proxy/configs/traefik/dynamic/ → operit-custom-platform backend + frontend.
+# ─────────────────────────────────────────────────────────────────────────────
+
+default:
+  SITE:
+    name: operit-custom-platform
+    aliases:
+      - custom-platform-website
+      - custom-platform-research
+      - custom-platform-research.com
+    primary_domain: custom-platform-research.com
+    domains:
+      - custom-platform-research.com
+      - www.custom-platform-research.com
+      - structa.cloud
+      - www.structa.cloud
+      - lms.structa.cloud
+    allowed_hosts:
+      - .custom-platform-research.com
+      - custom-platform-research.com
+      - www.custom-platform-research.com
+      - .structa.cloud
+      - structa.cloud
+      - www.structa.cloud
+      - core.structa.cloud
+      - lms.structa.cloud
+      - localhost
+      - 127.0.0.1
+      - custom-platform-website
+    default_email: "Operit Custom Platform Research <structa.cloud@gmail.com>"
+    module: LMS
+    wagtail_site_name: "Operit Custom Platform Research"

@@ -1,0 +1,76 @@
+{% comment %} newsletter/email/campaign.html — default campaign shell.
+
+   Custom Platforms Industrial UI in email form: matte paper substrate, carbon ink,
+   ONE aviation-red accent, zero border-radius, hard rules. Inline styles only
+   (email clients strip stylesheets).
+
+   Context: campaign, campaign_title, subject, preview_text, body, header_image,
+   email, unsubscribe_url, site_name, products_url, privacy_url, contact_email.
+{% endcomment %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{{ campaign_title }}</title>
+</head>
+<body style="margin:0;padding:0;background-color:#F4F4F0;">
+  {% if preview_text %}<div style="display:none;max-height:0;overflow:hidden;">{{ preview_text }}</div>{% endif %}
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#F4F4F0;">
+    <tr>
+      <td align="center" style="padding:40px 16px;">
+        <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background-color:#EAE8E3;border:2px solid #0A0A0A;">
+          <tr>
+            <td style="padding:20px 28px;border-bottom:2px solid #0A0A0A;background-color:#F4F4F0;">
+              <div style="font-family:'IBM Plex Mono',Consolas,monospace;font-size:11px;text-transform:uppercase;letter-spacing:0.18em;color:#0A0A0A;">{{ site_name }}</div>
+              <div style="font-family:'IBM Plex Mono',Consolas,monospace;font-size:10px;text-transform:uppercase;letter-spacing:0.22em;color:#E61919;margin-top:6px;">[ newsletter ]</div>
+            </td>
+          </tr>
+          {% if header_image %}
+          <tr>
+            <td style="padding:0;border-bottom:2px solid #0A0A0A;">
+              <img src="{{ header_image.url }}" alt="" width="600" style="display:block;width:100%;height:auto;" />
+            </td>
+          </tr>
+          {% endif %}
+          <tr>
+            <td style="padding:32px 28px 8px;">
+              <div style="font-family:'Archivo Black','Public Sans',Helvetica,Arial,sans-serif;font-size:30px;line-height:0.95;letter-spacing:-0.02em;text-transform:uppercase;color:#0A0A0A;">{{ campaign_title }}</div>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:8px 28px 28px;font-family:'Public Sans',Helvetica,Arial,sans-serif;font-size:15px;line-height:1.7;color:#0A0A0A;">
+              {% for block in body %}
+                {% if block.block_type == "heading" %}
+                  <div style="font-family:'Archivo Black','Public Sans',Helvetica,Arial,sans-serif;font-size:22px;line-height:1.1;text-transform:uppercase;color:#0A0A0A;margin:24px 0 12px;">{{ block.value }}</div>
+                {% elif block.block_type == "paragraph" %}
+                  <div style="margin:0 0 16px;">{{ block.value }}</div>
+                {% elif block.block_type == "button" %}
+                  {% with target=block.value.page.url|default:block.value.href %}
+                  {% if target %}
+                  <table role="presentation" cellpadding="0" cellspacing="0" style="margin:20px 0 8px;">
+                    <tr>
+                      <td style="background-color:#E61919;border:2px solid #0A0A0A;box-shadow:4px 4px 0 0 #0A0A0A;">
+                        <a href="{{ target }}" style="display:inline-block;padding:12px 24px;font-family:'IBM Plex Mono',Consolas,monospace;font-size:12px;text-transform:uppercase;letter-spacing:0.14em;color:#F4F4F0;text-decoration:none;">{{ block.value.label|default:"Open" }}</a>
+                      </td>
+                    </tr>
+                  </table>
+                  {% endif %}
+                  {% endwith %}
+                {% endif %}
+              {% endfor %}
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:20px 28px 28px;border-top:2px solid #0A0A0A;font-family:'IBM Plex Mono',Consolas,monospace;font-size:10px;line-height:1.9;letter-spacing:0.08em;text-transform:uppercase;color:#5C5A54;">
+              {{ site_name }} ·
+              <a href="{{ privacy_url }}" style="color:#E61919;text-decoration:none;">privacy</a> ·
+              <a href="mailto:{{ contact_email }}" style="color:#E61919;text-decoration:none;">{{ contact_email }}</a>
+              {% if unsubscribe_url %}<br /><a href="{{ unsubscribe_url }}" style="color:#5C5A54;text-decoration:underline;">unsubscribe</a>{% endif %}
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

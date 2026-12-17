@@ -1,0 +1,122 @@
+---
+import PricingCard from '@/components/ui/PricingCard.astro';
+import { asArray, asBoolean, asNumber, asRecord, asString, isRecord } from '@/lib/guards';
+
+export interface Plan {
+  name: string;
+  price: number;
+  period: string;
+  description: string;
+  features: string[];
+  highlighted?: boolean;
+  cta: { label: string; href: string };
+}
+
+interface Props {
+  heading?: string;
+  intro?: string;
+  plans?: Plan[];
+  /** Render the pricing grid without its own <section> wrapper (used when folded into Features). */
+  folded?: boolean;
+}
+
+const defaultPlans: Plan[] = [
+  {
+    name: 'Starter',
+    price: 0,
+    period: 'forever',
+    description: 'For evaluating the stack on your own.',
+    features: [
+      'Static landing pages',
+      'Community support',
+      'Basic analytics',
+      'Open-source license',
+    ],
+    cta: { label: 'Start free', href: '/#cta' },
+  },
+  {
+    name: 'Pro',
+    price: 29,
+    period: 'per month',
+    description: 'For teams shipping production sites.',
+    highlighted: true,
+    features: [
+      'Wagtail page builder',
+      'HTMX dynamic fragments',
+      'Priority support',
+      'Custom domains',
+      'Team roles',
+    ],
+    cta: { label: 'Go Pro', href: '/#cta' },
+  },
+  {
+    name: 'Enterprise',
+    price: 99,
+    period: 'per month',
+    description: 'For organizations with real traffic.',
+    features: [
+      'Everything in Pro',
+      'SSO & audit logs',
+      'Dedicated success manager',
+      'Custom branding',
+      'API access',
+    ],
+    cta: { label: 'Contact sales', href: '/contact/' },
+  },
+];
+
+const props = Astro.props as Record<string, unknown>;
+const heading = asString(props.heading, 'Pricing, printed clearly');
+const intro = asString(props.intro, 'No hidden fees, no per-seat math. Pick a sheet, ship a site.');
+const folded = asBoolean(props.folded, false);
+
+const inputPlans = Array.isArray(props.plans)
+  ? asArray(props.plans)
+      .filter(isRecord)
+      .map((plan): Plan => {
+        const cta = asRecord(plan.cta);
+        return {
+          name: asString(plan.name),
+          price: asNumber(plan.price),
+          period: asString(plan.period),
+          description: asString(plan.description),
+          features: asArray(plan.features).filter((feature): feature is string => typeof feature === 'string'),
+          highlighted: asBoolean(plan.highlighted, false),
+          cta: {
+            label: asString(cta.label, 'Get started'),
+            href: asString(cta.href, '/#cta'),
+          },
+        };
+      })
+      .filter((plan) => Boolean(plan.name))
+  : defaultPlans;
+const plans = inputPlans.length ? inputPlans : defaultPlans;
+---
+
+{folded ? (
+  <div id="pricing" class="mt-16 sm:mt-20 border-t border-fu-line pt-14 sm:pt-16">
+    <div class="pricing__header">
+      <p class="tag-marker mb-4">pricing</p>
+      {heading && <h2 class="page-section__title">{heading}</h2>}
+      {intro && <p class="text-fu-muted">{intro}</p>}
+    </div>
+
+    <div class="pricing__grid">
+      {plans.map((plan) => <PricingCard plan={plan} />)}
+    </div>
+  </div>
+) : (
+  <section id="pricing" class="pricing">
+    <div class="container-fusion">
+      <div class="pricing__header">
+        <p class="tag-marker mb-4">pricing</p>
+        {heading && <h2 class="page-section__title">{heading}</h2>}
+        {intro && <p class="text-fu-muted">{intro}</p>}
+      </div>
+
+      <div class="pricing__grid">
+        {plans.map((plan) => <PricingCard plan={plan} />)}
+      </div>
+    </div>
+  </section>
+)}

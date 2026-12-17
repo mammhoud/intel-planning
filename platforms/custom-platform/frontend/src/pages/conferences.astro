@@ -1,0 +1,12 @@
+---
+/**
+ * Conferences — a Wagtail/page-owned page.
+ *
+ * Same one-renderer rule as the rest of the Wagtail-owned surface: the
+ * hero, body, cards and CTA come from the page model through the
+ * django-fusion blocks, and the Astro road embeds the backend fragment.
+ * See components/BackendPage.astro.
+ */
+import BackendPage from '@/components/BackendPage.astro';
+---
+<BackendPage slug="conferences" />

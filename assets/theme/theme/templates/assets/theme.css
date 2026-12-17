@@ -1,0 +1,1321 @@
+@charset "UTF-8";
+/* Entry for the standalone reference pages: compiles the variation to one CSS
+   file next to them. Regenerate with:
+   npx sass --load-path=assets/theme \
+     assets/theme/theme/templates/assets/_preview-entry.scss \
+     assets/theme/theme/templates/assets/theme.css --no-source-map */
+/* ══════════════════════════════════════════════════════════════════
+   Variation: theme — "ledger admin, table-first"
+     Invoice/billing admin DNA (source: kanakku.dreamstechnologies.com/html,
+     read 2026-09-23). Sidebar shell, filter/table/report rhythm, RTL-ready.
+     Theme dir: assets/theme/theme/
+     Activation: <html data-theme="theme" data-brand="operit">
+   ═══════════════════════════════════════════════════════════════════ */
+/* Tokens */
+/* ═══════════════════════════════════════════════════════════════════════════
+   Variation: theme — tokens
+
+   Measured 2026-11-03 from the live reference
+   (https://kanakku.dreamstechnologies.com/html/, style.css v1.0 by Dreams
+   Technologies) — values only, no vendor CSS is copied. See the audit table in
+   POS/docs/plans/operit/theme-and-responsive-ui-plan.md §2.2.
+
+   Sources read: `assets/css/style.css` (`:root`, `[data-bs-theme=dark]`) and
+   `assets/css/bootstrap.min.css` (title block). The token names are ours; the
+   numbers below are the reference's, converted to HSL triplets.
+
+   Contrast (WCAG 2.1, computed): ink/paper 17.6:1 · muted/paper 5.4:1 ·
+   link/paper 9.8:1 · white/primary 5.6:1 · success/paper 4.7:1 ·
+   warning/paper 4.8:1 · error/paper 5.8:1 · info/paper 5.5:1 ·
+   dark ink/card 14.5:1 · dark muted/card 6.6:1 · dark link/card 8.4:1.
+   Every text-bearing token clears 4.5:1; the pure accents below are fill-only.
+   ═══════════════════════════════════════════════════════════════════════════ */
+:root {
+  /* ── Surfaces (measured: --light #F7F8F9, --white #fff, --border-color #E2E4E6) ── */
+  --op-theme-paper: 210 14% 97%;
+  --op-theme-ink: 210 74% 7%; /* --gray-900 / --heading-color #051321 */
+  --op-theme-muted: 211 10% 41%; /* --gray-500 / --body-color #5D6772 */
+  --op-theme-line: 210 7% 89%; /* --border-color #E2E4E6 */
+  --op-theme-card: 0 0% 100%;
+  --op-theme-sidebar: 210 74% 7%; /* measured sidebar3 --menu-bg #051321 */
+  --op-theme-sidebar-ink: 210 14% 97%;
+  --op-theme-link: 256 86% 40%; /* measured --primary-hover #3D0EBF (text-safe) */
+  --op-theme-link-dark: 258 100% 61%; /* dark mode: --primary #7539FF */
+  --op-theme-mark: 45 74% 56%; /* measured --warning #E2B93B (fill) */
+  --op-theme-live: 146 62% 31%; /* text-safe success */
+  /* ── Accents (measured: --primary #7539FF, --secondary #2E3B48, --primary-200/transparent) ── */
+  --op-theme-primary: 258 100% 61%;
+  --op-theme-primary-dark: 256 86% 40%;
+  --op-theme-primary-light: 258 100% 98%; /* --primary-transparent #F8F5FF */
+  --op-theme-secondary: 210 22% 23%;
+  --op-theme-secondary-light: 210 7% 89%; /* --secondary-transparent #E0E2E4 */
+  --op-theme-accent: 45 74% 56%;
+  /* ── Status: measured hues, darkened where they carry text (WCAG AA) ── */
+  --op-theme-success: 146 62% 31%; /* #27AE60 measured → AA text variant */
+  --op-theme-warning: 45 89% 29%; /* #E2B93B measured → AA text variant */
+  --op-theme-error: 0 78% 42%; /* #EF1E1E measured → AA text variant */
+  --op-theme-info: 193 92% 28%; /* #06AED4 measured → AA text variant */
+  --op-theme-status-paid: 146 62% 31%;
+  --op-theme-status-unpaid: 45 89% 29%;
+  --op-theme-status-overdue: 0 78% 42%;
+  --op-theme-status-cancelled: 211 10% 41%;
+  /* ── Spacing (measured rhythm: accordion 16/20px, alerts 12/16px) ── */
+  --op-theme-space-xs: 0.25rem;
+  --op-theme-space-sm: 0.5rem;
+  --op-theme-space-md: 0.75rem;
+  --op-theme-space-lg: 1rem;
+  --op-theme-space-xl: 1.25rem;
+  --op-theme-space-2xl: 1.75rem;
+  --op-theme-space-3xl: 2.5rem;
+  --op-theme-section-lg: 2.5rem; /* authored: 2 × space-3xl */
+  --op-theme-section-xl: 3.5rem; /* authored: page hero rhythm */
+  /* ── Shell metrics (measured: --sidenav-width 276px, -sm 70px, --topbar-height 55px) ── */
+  --op-theme-sidebar-w: 17.25rem;
+  --op-theme-sidebar-w-mini: 4.375rem;
+  --op-theme-topbar-h: 3.4375rem;
+  --op-theme-content-max: 96rem;
+  /* ── Radius (measured: avatar/accordion 0.3rem–5px; lg/xl authored for card hierarchy) ── */
+  --op-theme-radius-sm: 0.25rem;
+  --op-theme-radius-md: 0.315rem;
+  --op-theme-radius-lg: 0.625rem;
+  --op-theme-radius-xl: 0.875rem;
+  --op-theme-radius-full: 9999px;
+  /* ── Shadows (measured: --box-shadow, -sm, -lg from style.css) ── */
+  --op-theme-shadow-card: 0 4px 3px 0 hsl(0 0% 49% / 0.1);
+  --op-theme-shadow-card-hover: 0 0.125rem 0.25rem hsl(210 9% 41% / 0.15);
+  --op-theme-shadow-modal: 0 4px 20px 0 hsl(0 0% 36% / 0.07);
+  --op-theme-shadow-drawer: 0 0 48px 0 hsl(var(--op-theme-ink) / 0.18);
+  --op-theme-shadow-toast: 0 4px 20px 0 hsl(0 0% 36% / 0.12);
+  /* ── Motion ── */
+  --op-theme-transition-fast: 150ms ease;
+  --op-theme-transition-standard: 200ms ease;
+  --op-theme-transition-slow: 300ms ease;
+  --op-theme-transition-reveal: 400ms ease-out;
+  /* ── Typography (measured: Instrument Sans via Google Fonts; mono is ours) ── */
+  --op-theme-font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+  --op-theme-font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --op-theme-font-display: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+  /* ── Table sizing (authored against the measured 12–16px cell rhythm) ── */
+  --op-theme-table-row-height: 2.75rem;
+  --op-theme-table-header-height: 2.5rem;
+  --op-theme-table-cell-padding: 0.625rem;
+  /* ── Touch target floor (mobile/tablet shells) ── */
+  --op-theme-touch-target: 2.75rem;
+  /* ── Z-index scale ── */
+  --op-theme-z-dropdown: 100;
+  --op-theme-z-sticky: 200;
+  --op-theme-z-drawer: 300;
+  --op-theme-z-modal-backdrop: 400;
+  --op-theme-z-modal: 500;
+  --op-theme-z-toast: 600;
+  --op-theme-z-tooltip: 700;
+}
+
+/* ── Density modes — set with <html data-density="compact|cozy|comfortable"> ── */
+[data-density=compact] {
+  --op-theme-table-row-height: 2.25rem;
+  --op-theme-table-cell-padding: 0.4rem;
+  --op-theme-space-md: 0.625rem;
+  --op-theme-space-lg: 0.875rem;
+}
+
+[data-density=comfortable] {
+  --op-theme-table-row-height: 3.25rem;
+  --op-theme-table-cell-padding: 0.875rem;
+  --op-theme-space-md: 1rem;
+  --op-theme-space-lg: 1.5rem;
+}
+
+/* ── Dark mode (measured from :root[data-bs-theme=dark]) ── */
+.dark {
+  --op-theme-paper: 256 71% 4%; /* --white (page canvas) #070312 */
+  --op-theme-ink: 255 19% 92%; /* --gray-900 #E8E6EE */
+  --op-theme-muted: 256 12% 65%; /* --gray-600 #A09AB0 */
+  --op-theme-line: 235 17% 26%; /* --border-color #37394D */
+  --op-theme-card: 259 45% 13%; /* --light #1B122F */
+  --op-theme-sidebar: 256 71% 4%;
+  --op-theme-sidebar-ink: 255 19% 92%;
+  --op-theme-link: 248 100% 83%; /* --primary-500 #B2A7FF */
+  --op-theme-link-dark: 258 100% 61%;
+  --op-theme-mark: 45 74% 56%;
+  --op-theme-live: 146 62% 45%;
+  --op-theme-primary-light: 258 78% 12%; /* --primary-transparent #140635 */
+  --op-theme-secondary-light: 214 78% 12%;
+  --op-theme-shadow-card: 0 0 35px 0 rgba(26, 27, 34, 0.5);
+  --op-theme-shadow-modal: 0 4px 12px -1px rgba(0, 0, 0, 0.75);
+}
+
+/* ── RTL — mounted by <html dir="rtl">; logical properties do the rest ── */
+[dir=rtl] {
+  --op-theme-sidebar-w: 18rem; /* Arabic labels run longer */
+}
+
+/* ── Legacy aliases for product bridge (globals.css) ── */
+:root {
+  --op-theme-paper: var(--op-theme-paper);
+  --op-theme-ink: var(--op-theme-ink);
+  --op-theme-muted: var(--op-theme-muted);
+  --op-theme-line: var(--op-theme-line);
+  --op-theme-card: var(--op-theme-card);
+  --op-theme-sidebar: var(--op-theme-sidebar);
+  --op-theme-sidebar-ink: var(--op-theme-sidebar-ink);
+  --op-theme-link: var(--op-theme-link);
+  --op-theme-link-dark: var(--op-theme-link-dark);
+  --op-theme-mark: var(--op-theme-mark);
+  --op-theme-live: var(--op-theme-live);
+  --op-theme-primary: var(--op-theme-primary);
+  --op-theme-primary-dark: var(--op-theme-primary-dark);
+  --op-theme-primary-light: var(--op-theme-primary-light);
+  --op-theme-secondary: var(--op-theme-secondary);
+  --op-theme-secondary-light: var(--op-theme-secondary-light);
+  --op-theme-accent: var(--op-theme-accent);
+  --op-theme-success: var(--op-theme-success);
+  --op-theme-warning: var(--op-theme-warning);
+  --op-theme-error: var(--op-theme-error);
+  --op-theme-info: var(--op-theme-info);
+  --op-theme-status-paid: var(--op-theme-status-paid);
+  --op-theme-status-unpaid: var(--op-theme-status-unpaid);
+  --op-theme-status-overdue: var(--op-theme-status-overdue);
+  --op-theme-status-cancelled: var(--op-theme-status-cancelled);
+  --op-theme-space-xs: var(--op-theme-space-xs);
+  --op-theme-space-sm: var(--op-theme-space-sm);
+  --op-theme-space-md: var(--op-theme-space-md);
+  --op-theme-space-lg: var(--op-theme-space-lg);
+  --op-theme-space-xl: var(--op-theme-space-xl);
+  --op-theme-space-2xl: var(--op-theme-space-2xl);
+  --op-theme-space-3xl: var(--op-theme-space-3xl);
+  --op-theme-section-lg: var(--op-theme-section-lg);
+  --op-theme-section-xl: var(--op-theme-section-xl);
+  --op-theme-sidebar-w: var(--op-theme-sidebar-w);
+  --op-theme-sidebar-w-mini: var(--op-theme-sidebar-w-mini);
+  --op-theme-topbar-h: var(--op-theme-topbar-h);
+  --op-theme-content-max: var(--op-theme-content-max);
+  --op-theme-radius-sm: var(--op-theme-radius-sm);
+  --op-theme-radius-md: var(--op-theme-radius-md);
+  --op-theme-radius-lg: var(--op-theme-radius-lg);
+  --op-theme-radius-xl: var(--op-theme-radius-xl);
+  --op-theme-radius-full: var(--op-theme-radius-full);
+  --op-theme-shadow-card: var(--op-theme-shadow-card);
+  --op-theme-shadow-card-hover: var(--op-theme-shadow-card-hover);
+  --op-theme-shadow-modal: var(--op-theme-shadow-modal);
+  --op-theme-shadow-drawer: var(--op-theme-shadow-drawer);
+  --op-theme-shadow-toast: var(--op-theme-shadow-toast);
+  --op-theme-transition-fast: var(--op-theme-transition-fast);
+  --op-theme-transition-standard: var(--op-theme-transition-standard);
+  --op-theme-transition-slow: var(--op-theme-transition-slow);
+  --op-theme-transition-reveal: var(--op-theme-transition-reveal);
+  --op-theme-font-sans: var(--op-theme-font-sans);
+  --op-theme-font-mono: var(--op-theme-font-mono);
+  --op-theme-font-display: var(--op-theme-font-display);
+  --op-theme-table-row-height: var(--op-theme-table-row-height);
+  --op-theme-table-header-height: var(--op-theme-table-header-height);
+  --op-theme-table-cell-padding: var(--op-theme-table-cell-padding);
+  --op-theme-touch-target: var(--op-theme-touch-target);
+  --op-theme-z-dropdown: var(--op-theme-z-dropdown);
+  --op-theme-z-sticky: var(--op-theme-z-sticky);
+  --op-theme-z-drawer: var(--op-theme-z-drawer);
+  --op-theme-z-modal-backdrop: var(--op-theme-z-modal-backdrop);
+  --op-theme-z-modal: var(--op-theme-z-modal);
+  --op-theme-z-toast: var(--op-theme-z-toast);
+  --op-theme-z-tooltip: var(--op-theme-z-tooltip);
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   Variation: theme — responsive contract
+     The single source of truth for theme variation breakpoints.
+     Consumers use the mixins; they never hard-code a pixel width.
+
+     Ladder (min-width, mobile-first):
+       320 / 360 / 414 / 480 / 576 / 640 / 768 / 820 / 992 / 1024 /
+       1200 / 1280 / 1440 / 1536 / 1920 / 2560
+
+     Screen classes we design for (see the plan §5):
+       phone-sm 320–359 · phone 360–479 · phone-lg 480–639
+       tablet 640–991 · tablet-lg 992–1199
+       laptop 1200–1439 · desktop 1440–1919
+       wide 1920+ · ultra 2560 (kiosk / wallboard)
+   ═══════════════════════════════════════════════════════════════════ */
+/* Min-width — mobile-first default. */
+/* Max-width — use only for genuine "down to here" collapses. */
+/* ── Container queries — shell regions size themselves, not the viewport ──
+   Usage:
+     .op-theme-table-wrap { container-type: inline-size; container-name: table; }
+     @include op-theme-container('table', 720px) { …column hiding… }        */
+/* ── Orientation + input-modality guards ── */
+/* Box model
+   The variation sizes controls with `inline-size: 100%`, so it has to own the
+   border-box default: without it the 320px auth card rendered both inputs 26px
+   wider than the card (padding + border), clipped by the page. The responsive
+   matrix caught it at the narrowest width. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* BEM components
+   Shell + page/card + table + forms + status; the responsive ladder applies
+   the 16-width contract to all of them. */
+/* ═══════════════════════════════════════════════════════════════════
+   Variation: theme — ledger admin, table-first
+     BEM block: .op-theme-shell — sidebar + topbar + content regions.
+     Layout modifiers mirror the reference's layout families:
+       --default · --single · --mini · --horizontal · --transparent · --no-header
+     Responsive: drawer < 992px · mini 992–1199 · default ≥ 1200.
+     All spacing/color reads tokens; no hex, no hard-coded widths.
+   ═══════════════════════════════════════════════════════════════════ */
+.op-theme-shell {
+  display: grid;
+  grid-template-columns: var(--op-theme-sidebar-w) minmax(0, 1fr);
+  grid-template-rows: var(--op-theme-topbar-h) minmax(0, 1fr);
+  grid-template-areas: "sidebar topbar" "sidebar content";
+  min-block-size: 100dvh;
+  background: hsl(var(--op-theme-paper));
+  color: hsl(var(--op-theme-ink));
+  font-family: var(--op-theme-font-sans);
+  /* ── Regions ── */
+}
+.op-theme-shell__sidebar {
+  grid-area: sidebar;
+  display: flex;
+  flex-direction: column;
+  gap: var(--op-theme-space-sm);
+  padding-block: var(--op-theme-space-md);
+  background: hsl(var(--op-theme-sidebar));
+  color: hsl(var(--op-theme-sidebar-ink));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  z-index: var(--op-theme-z-drawer, 200);
+}
+.op-theme-shell__brand {
+  display: flex;
+  align-items: center;
+  gap: var(--op-theme-space-sm);
+  min-block-size: var(--op-theme-touch-target);
+  padding-inline: var(--op-theme-space-md);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.op-theme-shell__nav-group {
+  display: flex;
+  flex-direction: column;
+}
+.op-theme-shell__nav-label {
+  padding: var(--op-theme-space-sm) var(--op-theme-space-md);
+  font-size: 0.6875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  opacity: 0.6;
+}
+.op-theme-shell__nav-link {
+  display: flex;
+  align-items: center;
+  gap: var(--op-theme-space-sm);
+  min-block-size: var(--op-theme-touch-target);
+  padding-inline: var(--op-theme-space-md);
+  border-inline-start: 2px solid transparent;
+  color: inherit;
+  text-decoration: none;
+  transition: background var(--op-theme-transition-fast);
+}
+.op-theme-shell__nav-link:hover, .op-theme-shell__nav-link:focus-visible {
+  background: hsl(var(--op-theme-sidebar-ink)/0.08);
+}
+.op-theme-shell__nav-link--active {
+  border-inline-start-color: hsl(var(--op-theme-primary));
+  background: hsl(var(--op-theme-primary)/0.16);
+}
+.op-theme-shell__topbar {
+  grid-area: topbar;
+  position: sticky;
+  inset-block-start: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--op-theme-space-md);
+  padding-inline: var(--op-theme-space-lg);
+  background: hsl(var(--op-theme-card));
+  border-block-end: 1px solid hsl(var(--op-theme-line));
+  z-index: var(--op-theme-z-sticky, 100);
+}
+.op-theme-shell__content {
+  grid-area: content;
+  container-type: inline-size;
+  container-name: shell-content;
+  padding: var(--op-theme-space-lg);
+  max-inline-size: var(--op-theme-content-max);
+  overflow-x: clip;
+  min-inline-size: 0;
+}
+.op-theme-shell__drawer-toggle {
+  display: none; /* only rendered in the drawer layout */
+  min-block-size: var(--op-theme-touch-target);
+  min-inline-size: var(--op-theme-touch-target);
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: 0;
+  color: inherit;
+}
+.op-theme-shell__scrim {
+  position: fixed;
+  inset: 0;
+  background: hsl(var(--op-theme-ink)/0.45);
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--op-theme-transition-standard);
+}
+.op-theme-shell {
+  /* ── Content density inside the shell (container queries, not viewport) ── */
+}
+@container shell-content (min-width: 720px) {
+  .op-theme-shell__content {
+    padding: var(--op-theme-space-xl);
+  }
+}
+@container shell-content (min-width: 1200px) {
+  .op-theme-shell__content {
+    padding: var(--op-theme-space-2xl);
+  }
+}
+
+/* ── Layout: collapse to drawer below the tablet breakpoint ── */
+@media (max-width: 991.98px) {
+  .op-theme-shell {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "topbar" "content";
+  }
+  .op-theme-shell__sidebar {
+    position: fixed;
+    inset-block: 0;
+    inset-inline-start: 0;
+    inline-size: min(var(--op-theme-sidebar-w), 84dvw);
+    transform: translateX(-100%);
+    transition: transform var(--op-theme-transition-standard);
+  }
+  .op-theme-shell__drawer-toggle {
+    display: inline-flex;
+  }
+  .op-theme-shell--drawer-open .op-theme-shell__sidebar {
+    transform: translateX(0);
+    box-shadow: var(--op-theme-shadow-drawer);
+  }
+  .op-theme-shell--drawer-open .op-theme-shell__scrim {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  /* RTL needs only the off-canvas transform mirrored: `inset-inline-start: 0`
+     already resolves to the right edge, so re-anchoring with
+     `inset-inline-end: 0` parked the drawer on the LEFT and pushed it right
+     from there — a 72px slice stayed on screen at 360px, over the content.
+     The open state needs its own RTL rule because the mirrored transform is
+     declared after the drawer-open rule and would otherwise win. */
+  [dir=rtl] .op-theme-shell__sidebar {
+    transform: translateX(100%);
+  }
+  [dir=rtl] .op-theme-shell--drawer-open .op-theme-shell__sidebar {
+    transform: translateX(0);
+  }
+}
+/* ── Layout: mini rail — tablet landscape through small laptop ──
+   Opt-in (`--mini`), not automatic. The rail only works when the nav supplies
+   an icon per link: the rules below hide the label span and centre the icon,
+   so a text-only nav (the standalone reference pages) had its labels clipped
+   to a 70px column with nothing left to click. The responsive matrix caught
+   this at 1024 — every reference page showed a squashed, unreadable sidebar.
+   A consumer that wants the rail on this range adds the modifier; the product
+   shell keeps its own icon rail at 801px. */
+@media (min-width: 992px) and (max-width: 1279.98px) {
+  .op-theme-shell--mini:not(.op-theme-shell--expanded) {
+    grid-template-columns: var(--op-theme-sidebar-w-mini) minmax(0, 1fr);
+  }
+  .op-theme-shell--mini:not(.op-theme-shell--expanded) .op-theme-shell__nav-label,
+  .op-theme-shell--mini:not(.op-theme-shell--expanded) .op-theme-shell__nav-link span:not(.op-theme-shell__nav-icon) {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .op-theme-shell--mini:not(.op-theme-shell--expanded) .op-theme-shell__nav-link {
+    justify-content: center;
+    padding-inline: 0;
+  }
+}
+/* ── Layout: horizontal nav (wide screens / wallboard) ── */
+@media (min-width: 1920px) {
+  .op-theme-shell--horizontal {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "topbar" "content";
+  }
+  .op-theme-shell--horizontal .op-theme-shell__sidebar {
+    position: static;
+    flex-direction: row;
+    inline-size: auto;
+  }
+}
+/* ── Layout: transparent sidebar over the page background ── */
+.op-theme-shell--transparent .op-theme-shell__sidebar {
+  background: transparent;
+  color: hsl(var(--op-theme-ink));
+  border-inline-end: 1px solid hsl(var(--op-theme-line));
+}
+
+/* ── Layout: single column (auth, checkout, report detail) ── */
+.op-theme-shell--single {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "topbar" "content";
+}
+.op-theme-shell--single .op-theme-shell__content {
+  margin-inline: auto;
+  inline-size: min(100%, 42rem);
+}
+
+/* ── Layout: no topbar (kiosk / embedded panels) ── */
+.op-theme-shell--no-header {
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-areas: "sidebar content";
+}
+
+/* ── Touch shells get the larger targets and hover-free states ── */
+@media (hover: none) and (pointer: coarse) {
+  .op-theme-shell__nav-link,
+  .op-theme-shell__brand {
+    min-block-size: max(var(--op-theme-touch-target), 2.75rem);
+  }
+}
+/* ── Reduced motion: no drawer/sidebar animation ── */
+@media (prefers-reduced-motion: reduce) {
+  .op-theme-shell__sidebar,
+  .op-theme-shell__scrim,
+  .op-theme-shell__nav-link {
+    transition: none;
+  }
+}
+/* ═══════════════════════════════════════════════════════════════════
+   Variation: theme — page + card rhythm
+     BEM blocks: .op-theme-page · .op-theme-page__head · .op-theme-card
+     Measured from the reference's dashboard/invoice screens (2026-11-03):
+     cards sit on the canvas with a 16–20px body inset and the three-value
+     shadow scale; section spacing follows the 12/16/20px rhythm.
+     Tokens only — no hex, logical properties only.
+   ═══════════════════════════════════════════════════════════════════ */
+.op-theme-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--op-theme-space-xl);
+  padding: var(--op-theme-space-xl);
+  max-inline-size: var(--op-theme-content-max);
+}
+@media (min-width: 768px) {
+  .op-theme-page {
+    padding: var(--op-theme-space-2xl);
+  }
+}
+.op-theme-page__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--op-theme-space-md);
+}
+.op-theme-page__head-text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--op-theme-space-xs);
+  min-inline-size: 0;
+}
+.op-theme-page__title {
+  margin: 0;
+  font-family: var(--op-theme-font-display);
+  font-size: 1.375rem;
+  line-height: 1.25;
+  font-weight: 700;
+  color: hsl(var(--op-theme-ink));
+  overflow-wrap: anywhere;
+}
+@media (min-width: 768px) {
+  .op-theme-page__title {
+    font-size: 1.5rem;
+  }
+}
+.op-theme-page__lede {
+  margin: 0;
+  max-inline-size: 62ch;
+  color: hsl(var(--op-theme-muted));
+  font-size: 0.9375rem;
+  line-height: 1.55;
+}
+.op-theme-page__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--op-theme-space-sm);
+}
+.op-theme-page__grid {
+  display: grid;
+  gap: var(--op-theme-space-lg);
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 640px) {
+  .op-theme-page__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1200px) {
+  .op-theme-page__grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.op-theme-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--op-theme-space-md);
+  padding: var(--op-theme-space-lg);
+  background: hsl(var(--op-theme-card));
+  color: hsl(var(--op-theme-ink));
+  border: 1px solid hsl(var(--op-theme-line));
+  border-radius: var(--op-theme-radius-lg);
+  box-shadow: var(--op-theme-shadow-card);
+  min-inline-size: 0;
+}
+.op-theme-card--flush {
+  padding: 0;
+  overflow: hidden;
+}
+.op-theme-card--interactive {
+  transition: box-shadow var(--op-theme-transition-standard), transform var(--op-theme-transition-standard);
+}
+@media (hover: hover) {
+  .op-theme-card--interactive:hover {
+    box-shadow: var(--op-theme-shadow-modal);
+    transform: translateY(-1px);
+  }
+}
+.op-theme-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--op-theme-space-sm);
+  padding-block-end: var(--op-theme-space-md);
+  border-block-end: 1px solid hsl(var(--op-theme-line));
+}
+.op-theme-card__head--flush {
+  padding: var(--op-theme-space-lg) var(--op-theme-space-lg) var(--op-theme-space-md);
+  border-block-end: 0;
+}
+.op-theme-card__title {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: hsl(var(--op-theme-ink));
+}
+.op-theme-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--op-theme-space-sm);
+  min-inline-size: 0;
+}
+.op-theme-card {
+  /* KPI value + delta, the reference's stat-card shape */
+}
+.op-theme-card__metric {
+  display: flex;
+  align-items: baseline;
+  gap: var(--op-theme-space-sm);
+  font-family: var(--op-theme-font-sans);
+  font-size: 1.625rem;
+  font-weight: 700;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+  color: hsl(var(--op-theme-ink));
+}
+.op-theme-card__delta {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: hsl(var(--op-theme-success));
+}
+.op-theme-card__delta--down {
+  color: hsl(var(--op-theme-error));
+}
+.op-theme-card__delta--flat {
+  color: hsl(var(--op-theme-muted));
+}
+.op-theme-card__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--op-theme-space-sm);
+  padding-block-start: var(--op-theme-space-md);
+  border-block-start: 1px solid hsl(var(--op-theme-line));
+  color: hsl(var(--op-theme-muted));
+  font-size: 0.8125rem;
+}
+
+/* Section wrapper: the report/dashboard bands between cards */
+.op-theme-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--op-theme-space-md);
+  padding-block: var(--op-theme-section-lg);
+}
+.op-theme-section__title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: hsl(var(--op-theme-ink));
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   Variation: theme — table-first data surface
+     BEM blocks: .op-theme-table · .op-theme-table-toolbar
+     Measured rhythm (2026-11-03): 12–16px cell padding, header uppercase
+     12px/600, status chips inline in the row, totals row at the foot.
+     Below 992px the table switches to card mode (G5) — one card per row,
+     labelled by `data-label` on each cell.
+   ═══════════════════════════════════════════════════════════════════ */
+.op-theme-table-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--op-theme-space-sm);
+  padding: var(--op-theme-space-md) var(--op-theme-space-lg);
+  border-block-end: 1px solid hsl(var(--op-theme-line));
+  background: hsl(var(--op-theme-card));
+}
+.op-theme-table-toolbar__search {
+  flex: 1 1 14rem;
+  min-inline-size: 0;
+}
+.op-theme-table-toolbar__filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--op-theme-space-xs);
+}
+
+.op-theme-table-wrap {
+  inline-size: 100%;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  container-type: inline-size;
+  container-name: theme-table;
+}
+
+.op-theme-table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  color: hsl(var(--op-theme-ink));
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+.op-theme-table__caption {
+  caption-side: top;
+  padding: var(--op-theme-space-sm) var(--op-theme-space-lg);
+  text-align: start;
+  color: hsl(var(--op-theme-muted));
+  font-size: 0.8125rem;
+}
+.op-theme-table thead th {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+  padding: var(--op-theme-space-sm) var(--op-theme-table-cell-padding);
+  background: hsl(var(--op-theme-card));
+  color: hsl(var(--op-theme-muted));
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-align: start;
+  white-space: nowrap;
+  border-block-end: 1px solid hsl(var(--op-theme-line));
+}
+.op-theme-table thead th[data-align=end] {
+  text-align: end;
+}
+.op-theme-table tbody td {
+  padding: var(--op-theme-table-cell-padding);
+  block-size: var(--op-theme-table-row-height);
+  border-block-end: 1px solid hsl(var(--op-theme-line));
+  vertical-align: middle;
+  text-align: start;
+}
+.op-theme-table tbody td[data-align=end], .op-theme-table tbody td[data-type=money], .op-theme-table tbody td[data-type=number] {
+  text-align: end;
+  white-space: nowrap;
+}
+.op-theme-table tbody td[data-type=date] {
+  white-space: nowrap;
+}
+.op-theme-table tbody tr:last-child td {
+  border-block-end: 0;
+}
+@media (hover: hover) {
+  .op-theme-table tbody tr:hover td {
+    background: hsl(var(--op-theme-paper));
+  }
+}
+.op-theme-table tfoot td {
+  padding: var(--op-theme-space-md) var(--op-theme-table-cell-padding);
+  font-weight: 700;
+  border-block-start: 1px solid hsl(var(--op-theme-line));
+  text-align: start;
+}
+.op-theme-table tfoot td[data-align=end] {
+  text-align: end;
+}
+.op-theme-table--compact tbody td {
+  block-size: 2.25rem;
+  padding-block: 0.4rem;
+}
+.op-theme-table {
+  /* Selection + primary column emphasis */
+}
+.op-theme-table tbody tr[aria-selected=true] td {
+  background: hsl(var(--op-theme-primary-light));
+}
+.op-theme-table td[data-primary] {
+  font-weight: 600;
+  color: hsl(var(--op-theme-ink));
+}
+.op-theme-table {
+  /* ── Card mode: below the tablet breakpoint, one card per row (G5) ── */
+}
+@media (max-width: 991.98px) {
+  .op-theme-table thead {
+    /* Header stays available to assistive tech, not painted. */
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .op-theme-table tbody tr {
+    display: grid;
+    gap: var(--op-theme-space-xs);
+    padding: var(--op-theme-space-md);
+    margin-block-end: var(--op-theme-space-sm);
+    background: hsl(var(--op-theme-card));
+    border: 1px solid hsl(var(--op-theme-line));
+    border-radius: var(--op-theme-radius-lg);
+    box-shadow: var(--op-theme-shadow-card);
+  }
+  .op-theme-table tbody td {
+    display: grid;
+    grid-template-columns: minmax(6.5rem, 40%) minmax(0, 1fr);
+    gap: var(--op-theme-space-sm);
+    align-items: baseline;
+    block-size: auto;
+    padding: var(--op-theme-space-xs) 0;
+    border-block-end: 1px dashed hsl(var(--op-theme-line));
+    text-align: end;
+  }
+  .op-theme-table tbody td::before {
+    content: attr(data-label);
+    text-align: start;
+    color: hsl(var(--op-theme-muted));
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .op-theme-table tbody td:last-child {
+    border-block-end: 0;
+  }
+  .op-theme-table tfoot {
+    display: block;
+    padding: var(--op-theme-space-md);
+    border: 1px solid hsl(var(--op-theme-line));
+    border-radius: var(--op-theme-radius-lg);
+  }
+  .op-theme-table tfoot tr,
+  .op-theme-table tfoot td {
+    display: block;
+    border: 0;
+    text-align: start;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   Variation: theme — forms, filters, sticky save bar
+     BEM blocks: .op-theme-field · .op-theme-input · .op-theme-select
+     · .op-theme-check · .op-theme-form · .op-theme-savebar
+     Measured from the reference's settings/invoice forms (2026-11-03):
+     12–16px control padding, 5px control radius, 12px label-to-control gap.
+     Touch targets honour --op-theme-touch-target in coarse-pointer shells.
+   ═══════════════════════════════════════════════════════════════════ */
+.op-theme-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--op-theme-space-lg);
+}
+.op-theme-form__grid {
+  display: grid;
+  gap: var(--op-theme-space-md);
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 640px) {
+  .op-theme-form__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1200px) {
+  .op-theme-form__grid--three {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.op-theme-form__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--op-theme-space-sm);
+  padding-block-start: var(--op-theme-space-sm);
+}
+
+.op-theme-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--op-theme-space-xs);
+  min-inline-size: 0;
+}
+.op-theme-field__label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: hsl(var(--op-theme-ink));
+}
+.op-theme-field__hint {
+  font-size: 0.75rem;
+  color: hsl(var(--op-theme-muted));
+}
+.op-theme-field__error {
+  font-size: 0.75rem;
+  color: hsl(var(--op-theme-error));
+}
+.op-theme-field--full {
+  grid-column: 1/-1;
+}
+
+.op-theme-input,
+.op-theme-select,
+.op-theme-textarea {
+  inline-size: 100%;
+  min-block-size: 2.5rem;
+  padding: 0.5rem 0.75rem;
+  background: hsl(var(--op-theme-card));
+  color: hsl(var(--op-theme-ink));
+  border: 1px solid hsl(var(--op-theme-line));
+  border-radius: var(--op-theme-radius-md);
+  font: inherit;
+  font-size: 0.875rem;
+  transition: border-color var(--op-theme-transition-fast), box-shadow var(--op-theme-transition-fast);
+}
+.op-theme-input::placeholder,
+.op-theme-select::placeholder,
+.op-theme-textarea::placeholder {
+  color: hsl(var(--op-theme-muted)/0.75);
+}
+.op-theme-input:focus-visible,
+.op-theme-select:focus-visible,
+.op-theme-textarea:focus-visible {
+  outline: 2px solid hsl(var(--op-theme-link));
+  outline-offset: 1px;
+  border-color: hsl(var(--op-theme-link));
+}
+.op-theme-input[aria-invalid=true],
+.op-theme-select[aria-invalid=true],
+.op-theme-textarea[aria-invalid=true] {
+  border-color: hsl(var(--op-theme-error));
+}
+.op-theme-input:disabled, .op-theme-input[aria-disabled=true],
+.op-theme-select:disabled,
+.op-theme-select[aria-disabled=true],
+.op-theme-textarea:disabled,
+.op-theme-textarea[aria-disabled=true] {
+  background: hsl(var(--op-theme-paper));
+  color: hsl(var(--op-theme-muted));
+  cursor: not-allowed;
+}
+@media (hover: none) and (pointer: coarse) {
+  .op-theme-input,
+  .op-theme-select,
+  .op-theme-textarea {
+    min-block-size: var(--op-theme-touch-target);
+  }
+}
+
+.op-theme-textarea {
+  min-block-size: 6rem;
+  resize: vertical;
+}
+
+.op-theme-select {
+  appearance: none;
+  padding-inline-end: 2rem;
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position: calc(100% - 1.15rem) 55%, calc(100% - 0.85rem) 55%;
+  background-size: 0.3rem 0.3rem, 0.3rem 0.3rem;
+  background-repeat: no-repeat;
+}
+[dir=rtl] .op-theme-select {
+  background-position: 1.15rem 55%, 0.85rem 55%;
+}
+
+.op-theme-check {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--op-theme-space-sm);
+  min-block-size: var(--op-theme-touch-target);
+  font-size: 0.875rem;
+  color: hsl(var(--op-theme-ink));
+}
+.op-theme-check input {
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  margin-block-start: 0.15rem;
+  accent-color: hsl(var(--op-theme-primary));
+}
+.op-theme-check__text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+
+/* Filter bar: collapses to a sheet below the tablet breakpoint */
+.op-theme-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--op-theme-space-sm);
+  padding: var(--op-theme-space-md) var(--op-theme-space-lg);
+  background: hsl(var(--op-theme-card));
+  border: 1px solid hsl(var(--op-theme-line));
+  border-radius: var(--op-theme-radius-lg);
+}
+.op-theme-filters .op-theme-field {
+  flex: 1 1 10rem;
+}
+@media (max-width: 991.98px) {
+  .op-theme-filters {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .op-theme-filters .op-theme-field {
+    flex: 1 1 auto;
+  }
+}
+
+/* Sticky save bar on touch/small shells (settings family) */
+.op-theme-savebar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--op-theme-space-sm);
+  padding: var(--op-theme-space-md) var(--op-theme-space-lg);
+  background: hsl(var(--op-theme-card));
+  border-block-start: 1px solid hsl(var(--op-theme-line));
+}
+@media (max-width: 991.98px) {
+  .op-theme-savebar {
+    position: sticky;
+    inset-block-end: 0;
+    z-index: var(--op-theme-z-sticky);
+    box-shadow: var(--op-theme-shadow-toast);
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   Variation: theme — status chips, badges, empty states
+     BEM blocks: .op-theme-chip · .op-theme-badge · .op-theme-empty
+     The reference's invoice states are first-class (paid/unpaid/overdue/
+     cancelled); chips are soft-fill + AA text, never colour-only — each
+     carries a glyph/word so the state survives greyscale.
+   ═══════════════════════════════════════════════════════════════════ */
+.op-theme-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.1875rem 0.5rem;
+  border-radius: var(--op-theme-radius-full);
+  border: 1px solid transparent;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.op-theme-chip::before {
+  content: "";
+  inline-size: 0.375rem;
+  block-size: 0.375rem;
+  border-radius: 50%;
+  background: currentColor;
+  flex: none;
+}
+.op-theme-chip--paid, .op-theme-chip--success {
+  color: hsl(var(--op-theme-success));
+  background: hsl(var(--op-theme-success)/0.1);
+  border-color: hsl(var(--op-theme-success)/0.28);
+}
+.op-theme-chip--unpaid, .op-theme-chip--warning {
+  color: hsl(var(--op-theme-warning));
+  background: hsl(var(--op-theme-warning)/0.12);
+  border-color: hsl(var(--op-theme-warning)/0.32);
+}
+.op-theme-chip--overdue, .op-theme-chip--error {
+  color: hsl(var(--op-theme-error));
+  background: hsl(var(--op-theme-error)/0.1);
+  border-color: hsl(var(--op-theme-error)/0.28);
+}
+.op-theme-chip--info {
+  color: hsl(var(--op-theme-info));
+  background: hsl(var(--op-theme-info)/0.1);
+  border-color: hsl(var(--op-theme-info)/0.28);
+}
+.op-theme-chip--cancelled, .op-theme-chip--neutral {
+  color: hsl(var(--op-theme-muted));
+  background: hsl(var(--op-theme-muted)/0.08);
+  border-color: hsl(var(--op-theme-line));
+}
+.op-theme-chip--primary {
+  color: hsl(var(--op-theme-primary-dark));
+  background: hsl(var(--op-theme-primary-light));
+  border-color: hsl(var(--op-theme-primary)/0.25);
+}
+
+.op-theme-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.125rem 0.4375rem;
+  border-radius: var(--op-theme-radius-sm);
+  background: hsl(var(--op-theme-paper));
+  border: 1px solid hsl(var(--op-theme-line));
+  color: hsl(var(--op-theme-muted));
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.op-theme-badge--count {
+  border-radius: var(--op-theme-radius-full);
+  background: hsl(var(--op-theme-primary));
+  border-color: transparent;
+  color: hsl(0, 0%, 100%);
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.op-theme-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--op-theme-space-sm);
+  padding: var(--op-theme-space-3xl) var(--op-theme-space-lg);
+  text-align: center;
+  color: hsl(var(--op-theme-muted));
+}
+.op-theme-empty__icon {
+  display: grid;
+  place-items: center;
+  inline-size: 3rem;
+  block-size: 3rem;
+  border-radius: var(--op-theme-radius-full);
+  background: hsl(var(--op-theme-paper));
+  border: 1px solid hsl(var(--op-theme-line));
+  color: hsl(var(--op-theme-muted));
+}
+.op-theme-empty__title {
+  margin: 0;
+  color: hsl(var(--op-theme-ink));
+  font-size: 1rem;
+  font-weight: 600;
+}
+.op-theme-empty__text {
+  margin: 0;
+  max-inline-size: 46ch;
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+.op-theme-empty__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--op-theme-space-sm);
+  margin-block-start: var(--op-theme-space-xs);
+}
+
+/* Inline alert — the reference's soft, bordered notice */
+.op-theme-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--op-theme-space-sm);
+  padding: var(--op-theme-space-md);
+  border-radius: var(--op-theme-radius-md);
+  border: 1px solid hsl(var(--op-theme-line));
+  background: hsl(var(--op-theme-paper));
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: hsl(var(--op-theme-ink));
+}
+.op-theme-notice--success {
+  background: hsl(var(--op-theme-success)/0.08);
+  border-color: hsl(var(--op-theme-success)/0.3);
+  color: hsl(var(--op-theme-success));
+}
+.op-theme-notice--warning {
+  background: hsl(var(--op-theme-warning)/0.1);
+  border-color: hsl(var(--op-theme-warning)/0.34);
+  color: hsl(var(--op-theme-warning));
+}
+.op-theme-notice--error {
+  background: hsl(var(--op-theme-error)/0.08);
+  border-color: hsl(var(--op-theme-error)/0.3);
+  color: hsl(var(--op-theme-error));
+}
+
+/* Responsive ladder, density, RTL, print */
+/* ═══════════════════════════════════════════════════════════════════
+   Variation: theme — responsive ladder, density, print
+     The shell's own drawer (below 992px) and mini-rail (992–1199px)
+     behaviour lives in components/_op-theme-shell.scss, next to the
+     regions it switches. This file applies the ladder to page rhythm,
+     density, ultra-wide measure, print and reduced motion — all from the
+     breakpoint map and tokens, never a hard-coded width.
+   ═══════════════════════════════════════════════════════════════════ */
+/* ── Content gutters scale with the viewport, never below the touch floor ── */
+.op-theme-page {
+  padding: var(--op-theme-space-md);
+}
+@media (min-width: 480px) {
+  .op-theme-page {
+    padding: var(--op-theme-space-lg);
+  }
+}
+@media (min-width: 1200px) {
+  .op-theme-page {
+    padding: var(--op-theme-space-xl) var(--op-theme-space-2xl);
+  }
+}
+@media (min-width: 1920px) {
+  .op-theme-page {
+    margin-inline: auto;
+    inline-size: 100%;
+    max-inline-size: var(--op-theme-content-max);
+  }
+}
+
+/* ── Density: compact tightens cards and page gaps together ── */
+[data-density=compact] .op-theme-card {
+  padding: var(--op-theme-space-md);
+}
+[data-density=compact] .op-theme-page {
+  gap: var(--op-theme-space-md);
+}
+
+[data-density=comfortable] .op-theme-card {
+  padding: var(--op-theme-space-xl);
+}
+
+/* ── Ultra-wide: cap the measure so tables do not stretch to 2560px ── */
+@media (min-width: 2560px) {
+  .op-theme-table-wrap {
+    max-inline-size: var(--op-theme-content-max);
+  }
+}
+/* ── Reduced motion: collapse transitions, keep focus rings ── */
+@media (prefers-reduced-motion: reduce) {
+  .op-theme-shell__sidebar,
+  .op-theme-shell__scrim,
+  .op-theme-card,
+  .op-theme-input,
+  .op-theme-select {
+    transition: none;
+  }
+  .op-theme-card--interactive:hover {
+    transform: none;
+  }
+}
+/* ── Print: invoice surfaces drop chrome, keep totals ── */
+@media print {
+  .op-theme-shell__sidebar,
+  .op-theme-shell__topbar,
+  .op-theme-table-toolbar,
+  .op-theme-savebar {
+    display: none !important;
+  }
+  .op-theme-shell {
+    display: block;
+  }
+  .op-theme-card {
+    box-shadow: none;
+    border-color: hsl(0, 0%, 70%);
+  }
+}
+/* ── RTL text: every run resolves its own base direction ──
+   Under `dir="rtl"` a Latin sentence inherits the RTL base, so its trailing
+   period renders at the *start* (".Single-column form…") and "+8.4%" flips to
+   "8.4%+". The responsive matrix caught both on the reference pages. `plaintext`
+   lets each paragraph follow its first strong character — Arabic stays RTL,
+   English reads LTR — and numeric leaves are isolated so a leading sign keeps
+   its position. Alignment is untouched: `text-align: end` still follows the
+   container. */
+[dir=rtl] :where(p, li, dd, dt, figcaption, th, td) {
+  unicode-bidi: plaintext;
+}
+[dir=rtl] {
+  /* Inline copy (hints, notes) and the textarea value need the same
+     treatment; `plaintext` on an inline box is honoured by Chromium/WebKit. */
+}
+[dir=rtl] .op-theme-field__hint,
+[dir=rtl] .op-theme-check__text,
+[dir=rtl] .op-theme-textarea {
+  unicode-bidi: plaintext;
+}
+[dir=rtl] .op-theme-card__delta {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+/* Utilities (reference-page swatches) */
+/* ═══════════════════════════════════════════════════════════════════
+   Variation: theme — token swatch grid
+     Used by the authored reference pages (templates/pages/index.html) to
+     show the measured palette. Each swatch paints its own token, so a token
+     change is visible in the visual index without touching the page.
+   ═══════════════════════════════════════════════════════════════════ */
+.op-theme-palette {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  gap: var(--op-theme-space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.op-theme-palette li {
+  display: flex;
+  align-items: center;
+  gap: var(--op-theme-space-sm);
+  padding: var(--op-theme-space-xs);
+  background: hsl(var(--op-theme-card));
+  border: 1px solid hsl(var(--op-theme-line));
+  border-radius: var(--op-theme-radius-md);
+  min-inline-size: 0;
+}
+.op-theme-palette li > span {
+  inline-size: 2rem;
+  block-size: 2rem;
+  border-radius: var(--op-theme-radius-sm);
+  flex: none;
+}
+.op-theme-palette code {
+  font-family: var(--op-theme-font-mono);
+  font-size: 0.6875rem;
+  color: hsl(var(--op-theme-muted));
+  overflow-wrap: anywhere;
+}

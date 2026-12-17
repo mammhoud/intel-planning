@@ -1,0 +1,135 @@
+---
+import Layout from '@/layouts/Layout.astro';
+import PageHeader from '@/components/blocks/PageHeader.astro';
+import CTA from '@/components/blocks/CTA.astro';
+import Toast from '@/components/ui/Toast.astro';
+import { cachedSiteSettings, cachedNavigation } from '@/lib/api';
+
+let siteSettings;
+let navData;
+try {
+  [siteSettings, navData] = await Promise.all([cachedSiteSettings(), cachedNavigation()]);
+} catch {
+  /* The shell remains available while the API recovers. */
+}
+
+// Roles and categories mirror apps/research/models/application.py so the public
+// page and the review queue cannot drift apart.
+const roles = [
+  { label: 'Researcher', text: 'Lead or contribute to a study, from protocol to manuscript.' },
+  { label: 'Reviewer', text: 'Assess method, reporting quality, and applicability of evidence.' },
+  { label: 'Mentor', text: 'Guide earlier-career researchers through a defined project.' },
+  { label: 'Contributor', text: 'Contribute a defined piece of analysis, writing, or data work.' },
+  { label: 'Collaborator', text: 'Bring a clinical setting, dataset, or institution into a project.' },
+];
+
+const categories = [
+  'Clinical research',
+  'Biostatistics',
+  'Evidence synthesis',
+  'Health innovation',
+  'Medical education',
+  'Health policy',
+];
+---
+
+<Layout
+  title="Join the research network"
+  description="Apply to work with Operit Custom Platform Research as a researcher, reviewer, mentor, contributor, or collaborator."
+  navItems={navData?.nav_items}
+  siteSettings={siteSettings}
+  pageSlug="research/apply"
+  pageVariant="research"
+>
+  <PageHeader
+    eyebrow="research · applications"
+    title="Join the network"
+    intro="We review applications against the studies currently open. Tell us the role, the domain, and the work you want to do."
+    variant="research"
+    index="03"
+    primaryCta={{ label: 'Start a conversation', href: '/contact/' }}
+    secondaryCta={{ label: 'Read our approach', href: '/about/research/' }}
+    breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Research', href: '/research/' }, { label: 'Apply' }]}
+  />
+
+  <section class="doc-sheet bg-fu-card py-20 md:py-28">
+    <div class="container-fusion">
+      <div class="about-subpage__intro">
+        <p class="tag-marker mb-4">roles</p>
+        <h2 class="page-section__title">How people join</h2>
+        <p class="text-fu-muted">
+          Every engagement starts with a named role and a named project. Applications are reviewed by the research
+          team, not an automated screen.
+        </p>
+      </div>
+      <div class="about-subpage__grid">
+        {roles.map((role, index) => (
+          <article class="about-subpage__card">
+            <span class="about-subpage__index">{String(index + 1).padStart(2, '0')}</span>
+            <h3>{role.label}</h3>
+            <p>{role.text}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-sheet bg-fu-paper py-20 md:py-28">
+    <div class="container-fusion about-subpage__split">
+      <div>
+        <p class="tag-marker mb-4">domains</p>
+        <h2 class="page-section__title">Where we have room</h2>
+        <p class="text-fu-muted">
+          Applications are strongest when they name one domain and one concrete contribution. If your work crosses
+          domains, pick the one you would be accountable for.
+        </p>
+      </div>
+      <ul class="about-subpage__list">
+        {categories.map((category) => <li>{category}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="doc-sheet bg-fu-card py-20 md:py-28">
+    <div class="container-fusion">
+      <div class="about-subpage__intro">
+        <p class="tag-marker mb-4">what to send</p>
+        <h2 class="page-section__title">The application</h2>
+      </div>
+      <div class="about-subpage__grid">
+        <article class="about-subpage__card">
+          <span class="about-subpage__index">01</span>
+          <h3>Role and domain</h3>
+          <p>The role you are applying for and the single domain you want to be accountable for.</p>
+        </article>
+        <article class="about-subpage__card">
+          <span class="about-subpage__index">02</span>
+          <h3>Title and summary</h3>
+          <p>A one-line title and a short summary of the work you want to do with the center.</p>
+        </article>
+        <article class="about-subpage__card">
+          <span class="about-subpage__index">03</span>
+          <h3>Experience</h3>
+          <p>Years in research, publication count, affiliations, and a portfolio or ORCID link.</p>
+        </article>
+        <article class="about-subpage__card">
+          <span class="about-subpage__index">04</span>
+          <h3>Contact</h3>
+          <p>A reachable email address. Review correspondence goes there, not to a form inbox.</p>
+        </article>
+      </div>
+      <p class="mt-10 text-fu-muted">
+        Send the four items above through the contact form and the research team will reply with the next review date.
+      </p>
+      <p class="mt-4"><a class="btn-primary" href="/contact/">Send an application →</a></p>
+    </div>
+  </section>
+
+  <CTA
+    heading="Not sure which role fits?"
+    intro="Describe the work and the decision it supports. We will tell you whether it belongs in a study, a review, or a teaching project."
+    ctaLabel="Talk to the team"
+    ctaHref="/contact/"
+  />
+  <Toast />
+</Layout>

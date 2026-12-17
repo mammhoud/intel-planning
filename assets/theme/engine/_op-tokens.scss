@@ -1,0 +1,171 @@
+/* ═══════════════════════════════════════════════════════════════════
+   Unified Design Tokens — Semantic Alias Layer
+   ─────────────────────────────────────────────────────────────────────
+   This file is the heart of the design system. It defines a set of
+   SEMANTIC token aliases (--op-token-*) that every component consumes.
+   Each semantic alias resolves to the active theme's op-<theme>-* custom
+   property, so switching themes at runtime instantly restyles every
+   component without touching component CSS.
+
+   Inheritance chain (CSS cascade order — last wins):
+
+     1. op-default-*          (base, always loaded)
+     2. op-<active-theme>-*   (product theme override)
+     3. --op-token-*           (this semantic layer, resolves from above)
+     4. .dark / [data-theme]  (dark mode + runtime overrides)
+
+   A component never references --op-lms-primary directly. It references
+   --op-token-primary, which resolves to whatever theme is active.
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* ───────────────────────────────────────────────────────────────────
+   1. COLOR TOKENS
+   ─────────────────────────────────────────────────────────────────── */
+
+:root {
+  /* Brand */
+  --op-token-primary:        hsl(var(--op-default-primary));
+  --op-token-primary-dark:   hsl(var(--op-default-primary-dark));
+  --op-token-primary-light:  hsl(var(--op-default-primary-light));
+  --op-token-secondary:      hsl(var(--op-default-secondary));
+  --op-token-accent:         hsl(var(--op-default-accent));
+
+  /* Semantic states */
+  --op-token-success:  hsl(var(--op-default-success));
+  --op-token-warning:  hsl(var(--op-default-warning));
+  --op-token-error:    hsl(var(--op-default-error));
+  --op-token-info:     hsl(var(--op-default-info));
+
+  /* Neutral surfaces */
+  --op-token-paper:  hsl(var(--op-default-paper));
+  --op-token-ink:    hsl(var(--op-default-ink));
+  --op-token-muted:  hsl(var(--op-default-muted));
+  --op-token-line:   hsl(var(--op-default-line));
+  --op-token-card:   hsl(var(--op-default-card));
+  --op-token-link:   hsl(var(--op-default-link));
+  --op-token-mark:   hsl(var(--op-default-mark));
+  --op-token-live:   hsl(var(--op-default-live));
+
+  /* Neutral ramp (0–9 for fine-grained opacity tints) */
+  --op-token-neutral-0:  hsl(var(--op-default-card));
+  --op-token-neutral-1:  hsl(var(--op-default-paper));
+  --op-token-neutral-3:  hsl(var(--op-default-line));
+  --op-token-neutral-5:  hsl(var(--op-default-muted) / 0.5);
+  --op-token-neutral-7:  hsl(var(--op-default-muted));
+  --op-token-neutral-9:  hsl(var(--op-default-ink));
+
+  /* ─────────────────────────────────────────────────────────────────
+     2. TYPOGRAPHY TOKENS
+     ───────────────────────────────────────────────────────────────── */
+
+  --op-token-font-sans:    var(--op-default-font-sans);
+  --op-token-font-mono:    var(--op-default-font-mono);
+  --op-token-font-display: var(--op-default-font-display);
+
+  /* Font sizes — modular scale (1.250 — Major Third) */
+  --op-token-text-xs:   0.75rem;    /* 12px */
+  --op-token-text-sm:   0.875rem;   /* 14px */
+  --op-token-text-base: 1rem;       /* 16px */
+  --op-token-text-lg:   1.125rem;  /* 18px */
+  --op-token-text-xl:   1.25rem;   /* 20px */
+  --op-token-text-2xl:  1.5rem;    /* 24px */
+  --op-token-text-3xl:  1.875rem;  /* 30px */
+  --op-token-text-4xl:  2.25rem;   /* 36px */
+  --op-token-text-5xl:  3rem;      /* 48px */
+  --op-token-text-6xl:  3.75rem;   /* 60px */
+
+  /* Font weights */
+  --op-token-weight-thin:       100;
+  --op-token-weight-extralight: 200;
+  --op-token-weight-light:      300;
+  --op-token-weight-regular:    400;
+  --op-token-weight-medium:    500;
+  --op-token-weight-semibold:  600;
+  --op-token-weight-bold:      700;
+  --op-token-weight-extrabold: 800;
+  --op-token-weight-black:     900;
+
+  /* Line heights */
+  --op-token-leading-none:    1;
+  --op-token-leading-tight:   1.25;
+  --op-token-leading-snug:    1.375;
+  --op-token-leading-normal:  1.5;
+  --op-token-leading-relaxed: 1.625;
+  --op-token-leading-loose:   2;
+
+  /* Letter spacing */
+  --op-token-tracking-tighter: -0.05em;
+  --op-token-tracking-tight:   -0.025em;
+  --op-token-tracking-normal:  0;
+  --op-token-tracking-wide:    0.025em;
+  --op-token-tracking-wider:   0.05em;
+  --op-token-tracking-widest:  0.1em;
+
+  /* ─────────────────────────────────────────────────────────────────
+     3. SPACING TOKENS
+     ───────────────────────────────────────────────────────────────── */
+
+  /* Margin / padding scale (shared by all themes; overridden per-theme) */
+  --op-token-space-0:    0;
+  --op-token-space-px:   1px;
+  --op-token-space-xs:   var(--op-default-space-xs);
+  --op-token-space-sm:   var(--op-default-space-sm);
+  --op-token-space-md:   var(--op-default-space-md);
+  --op-token-space-lg:   var(--op-default-space-lg);
+  --op-token-space-xl:   var(--op-default-space-xl);
+  --op-token-space-2xl:  var(--op-default-space-2xl);
+  --op-token-space-3xl:  var(--op-default-space-3xl);
+
+  /* Section padding */
+  --op-token-section-lg: var(--op-default-section-lg);
+  --op-token-section-xl: var(--op-default-section-xl);
+
+  /* ─────────────────────────────────────────────────────────────────
+     4. GRID SYSTEM
+     ───────────────────────────────────────────────────────────────── */
+
+  --op-token-grid-columns:    12;
+  --op-token-grid-gutter:     var(--op-default-space-md);
+  --op-token-grid-gutter-sm:  var(--op-default-space-sm);
+  --op-token-grid-gutter-lg:  var(--op-default-space-lg);
+  --op-token-grid-max-width: 80rem;     /* 1280px */
+  --op-token-container-sm:    40rem;     /* 640px  */
+  --op-token-container-md:    48rem;     /* 768px  */
+  --op-token-container-lg:    64rem;     /* 1024px */
+  --op-token-container-xl:    80rem;     /* 1280px */
+  --op-token-container-2xl:   96rem;     /* 1536px */
+
+  /* Breakpoints (informational — used in media queries via SCSS vars) */
+  --op-token-bp-sm:  640px;
+  --op-token-bp-md:  768px;
+  --op-token-bp-lg:  1024px;
+  --op-token-bp-xl:  1280px;
+  --op-token-bp-2xl: 1536px;
+
+  /* ─────────────────────────────────────────────────────────────────
+     5. RADIUS, SHADOW, MOTION, Z-INDEX
+     ───────────────────────────────────────────────────────────────── */
+
+  --op-token-radius-sm:    var(--op-default-radius-sm);
+  --op-token-radius-md:    var(--op-default-radius-md);
+  --op-token-radius-lg:    var(--op-default-radius-lg);
+  --op-token-radius-xl:    var(--op-default-radius-xl);
+  --op-token-radius-full:  var(--op-default-radius-full);
+
+  --op-token-shadow-card:        var(--op-default-shadow-card);
+  --op-token-shadow-card-hover:  var(--op-default-shadow-card-hover);
+  --op-token-shadow-modal:      var(--op-default-shadow-modal);
+  --op-token-shadow-toast:      var(--op-default-shadow-toast);
+
+  --op-token-transition-fast:     var(--op-default-transition-fast);
+  --op-token-transition-standard: var(--op-default-transition-standard);
+  --op-token-transition-slow:     var(--op-default-transition-slow);
+  --op-token-transition-reveal:   var(--op-default-transition-reveal);
+
+  --op-token-z-dropdown:        var(--op-default-z-dropdown);
+  --op-token-z-sticky:          var(--op-default-z-sticky);
+  --op-token-z-modal-backdrop:  var(--op-default-z-modal-backdrop);
+  --op-token-z-modal:           var(--op-default-z-modal);
+  --op-token-z-toast:           var(--op-default-z-toast);
+  --op-token-z-tooltip:         var(--op-default-z-tooltip);
+}

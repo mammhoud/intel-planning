@@ -1,0 +1,53 @@
+---
+import Layout from '@/layouts/Layout.astro';
+import AssistantPanel from '@/components/blocks/AssistantPanel.astro';
+import ContentError from '@/components/ui/ContentError.astro';
+import HtmxBootstrap from '@/components/HtmxBootstrap.astro';
+import { cachedSiteSettings, cachedNavigation, cachedPageData } from '@/lib/api';
+import type { SiteSettings, NavigationData, PageData } from '@/lib/api';
+
+let siteSettings: SiteSettings | undefined;
+let navData: NavigationData | undefined;
+let pageData: PageData | undefined;
+try {
+  [siteSettings, navData, pageData] = await Promise.all([
+    cachedSiteSettings(), cachedNavigation(Astro.url.pathname), cachedPageData('assistant'),
+  ]);
+} catch {
+  // Backend unreachable — ContentError below, never hardcoded copy.
+}
+
+const pageHero = pageData?.hero;
+---
+
+<Layout
+  title={pageData?.title}
+  description={pageData?.search_description}
+  navItems={navData?.nav_items}
+  siteSettings={siteSettings}
+  pageSlug="assistant"
+>
+  {pageData ? (
+    <>
+      <section class="section-hero reg-marks overflow-hidden py-16">
+        <div class="container-fusion">
+          <div class="mx-auto max-w-2xl text-center">
+            {pageHero?.badge && <p class="tag-marker mb-5">{pageHero.badge}</p>}
+            <h1 class="mb-4 font-display text-4xl font-bold tracking-tight md:text-5xl">
+              {pageHero?.title}
+            </h1>
+            {pageHero?.subtitle && (
+              <p class="text-lg text-op-muted">{pageHero.subtitle}</p>
+            )}
+          </div>
+        </div>
+      </section>
+
+      <AssistantPanel />
+    </>
+  ) : (
+    <section class="py-32"><div class="container"><ContentError label="Assistant unavailable" showHomeLink={true} /></div></section>
+  )}
+
+  <HtmxBootstrap />
+</Layout>

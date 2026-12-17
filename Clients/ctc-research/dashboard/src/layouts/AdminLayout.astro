@@ -1,0 +1,255 @@
+---
+/**
+ * AdminLayout — the dashboard shell: fixed sidebar, top bar, content slot.
+ *
+ * Auth is enforced client-side against `/apis/auth/status/`; every data
+ * endpoint is additionally permission-checked server-side (organizer-owned for
+ * organizers, any event for staff), so the guard is a UX measure, not the
+ * security boundary.
+ */
+import '../styles/admin.css';
+
+interface Props {
+  title: string;
+  eyebrow?: string;
+  /** Skip the sign-in redirect (used by /login). */
+  publicPage?: boolean;
+}
+
+const { title, eyebrow = 'Admin', publicPage = false } = Astro.props;
+
+const nav = [
+  { label: 'Overview', href: '/', icon: 'grid' },
+  { label: 'Events', href: '/events', icon: 'calendar' },
+  { label: 'Registrations', href: '/registrations', icon: 'users' },
+  { label: 'Analytics', href: '/analytics', icon: 'chart' },
+  { label: 'Courses', href: '/courses', icon: 'book' },
+];
+const current = Astro.url.pathname.replace(/\/$/, '') || '/';
+---
+
+<!doctype html>
+<html lang="en" data-theme="dashboard" data-public-page={publicPage ? '1' : '0'}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>{title} · Evidara CTC Admin</title>
+  </head>
+  <body>
+    <div class="shell">
+      <aside class="sidebar" data-sidebar>
+        <a class="brand" href="/">
+          <span class="brand__mark" aria-hidden="true"></span>
+          <span class="brand__text">
+            <strong>Evidara CTC</strong>
+            <small>Control room</small>
+          </span>
+        </a>
+
+        <nav class="nav" aria-label="Admin sections">
+          {nav.map((item) => (
+            <a
+              href={item.href}
+              class:list={['nav__link', { 'is-active': current === item.href.replace(/\/$/, '') || (item.href !== '/' && current.startsWith(item.href)) }]}
+              data-nav-link
+            >
+              <span class="nav__icon" data-icon={item.icon} aria-hidden="true"></span>
+              <span>{item.label}</span>
+            </a>
+          ))}
+        </nav>
+
+        <div class="sidebar__footer">
+          <a class="nav__link" href="/admin/" target="_blank" rel="noopener">
+            <span class="nav__icon" data-icon="cog" aria-hidden="true"></span>
+            <span>Wagtail admin</span>
+          </a>
+          <a class="nav__link" href="/profile/" target="_blank" rel="noopener">
+            <span class="nav__icon" data-icon="user" aria-hidden="true"></span>
+            <span>Public profile</span>
+          </a>
+        </div>
+      </aside>
+
+      <div class="main">
+        <header class="topbar">
+          <button class="icon-button" type="button" data-sidebar-toggle aria-label="Toggle navigation">
+            <span aria-hidden="true">☰</span>
+          </button>
+          <div class="topbar__titles">
+            <p class="eyebrow">{eyebrow}</p>
+            <h1>{title}</h1>
+          </div>
+          <div class="topbar__account" data-account>
+            <span class="avatar" data-avatar aria-hidden="true">•</span>
+            <span class="account__meta">
+              <strong data-account-name>Loading…</strong>
+              <small data-account-role></small>
+            </span>
+            <a class="text-button" href="/login" data-signout>Sign out</a>
+          </div>
+        </header>
+
+        <main class="content" data-page>
+          <slot />
+        </main>
+
+        <footer class="footer">
+          <span>Merged product · events + courses</span>
+          <span data-build-note>Dashboard v1</span>
+        </footer>
+      </div>
+    </div>
+
+    <script>
+      import { fetchSession } from '../lib/api';
+
+      async function boot() {
+        const sidebar = document.querySelector<HTMLElement>('[data-sidebar]');
+        document.querySelector('[data-sidebar-toggle]')?.addEventListener('click', () => {
+          sidebar?.classList.toggle('is-open');
+        });
+
+        const session = await fetchSession();
+
+        const publicPage = document.documentElement.dataset.publicPage === '1';
+        if (!session.authenticated && !publicPage) {
+          const next = encodeURIComponent(window.location.pathname + window.location.search);
+          window.location.replace(`/login?next=${next}`);
+          return;
+        }
+
+        const name = document.querySelector('[data-account-name]');
+        const role = document.querySelector('[data-account-role]');
+        const avatar = document.querySelector('[data-avatar]');
+        if (name) name.textContent = session.user?.display || session.user?.username || 'Guest';
+        if (role) role.textContent = session.is_staff ? 'Staff administrator' : session.authenticated ? 'Organizer' : 'Signed out';
+        if (avatar) avatar.textContent = (session.user?.display || session.user?.username || '?').slice(0, 1).toUpperCase();
+
+        document.dispatchEvent(new CustomEvent('dashboard:session', { detail: session }));
+        document.documentElement.classList.add('is-ready');
+      }
+
+      boot();
+    </script>
+
+    <style is:global>
+      :root {
+        --bg: #0c1014;
+        --panel: #12181e;
+        --panel-2: #171f27;
+        --line: #22303b;
+        --ink: #e9f0f4;
+        --muted: #8fa3b1;
+        --accent: #d64545;
+        --accent-2: #e8b04b;
+        --ok: #39b37c;
+        --warn: #e0a33a;
+        --radius: 14px;
+        color-scheme: dark;
+      }
+
+      * { box-sizing: border-box; }
+
+      html, body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+        font-size: 15px;
+        line-height: 1.5;
+      }
+
+      a { color: inherit; }
+
+      .shell { display: flex; min-height: 100vh; }
+
+      .sidebar {
+        position: sticky;
+        top: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+        width: 250px;
+        height: 100vh;
+        padding: 1.5rem 1rem;
+        background: linear-gradient(180deg, var(--panel-2), var(--panel));
+        border-right: 1px solid var(--line);
+      }
+
+      .brand { display: flex; align-items: center; gap: 0.75rem; text-decoration: none; }
+      .brand__mark {
+        width: 34px; height: 34px; border-radius: 10px;
+        background: conic-gradient(from 210deg, var(--accent), var(--accent-2), var(--accent));
+        box-shadow: 0 0 0 1px rgba(255,255,255,0.08) inset;
+      }
+      .brand__text { display: flex; flex-direction: column; line-height: 1.15; }
+      .brand__text small { color: var(--muted); font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; }
+
+      .nav { display: flex; flex-direction: column; gap: 0.25rem; }
+      .nav__link {
+        display: flex; align-items: center; gap: 0.65rem;
+        padding: 0.6rem 0.7rem;
+        border-radius: 10px;
+        color: var(--muted);
+        text-decoration: none;
+        font-size: 0.9rem;
+        transition: background 160ms ease, color 160ms ease, transform 160ms ease;
+      }
+      .nav__link:hover { background: rgba(255,255,255,0.04); color: var(--ink); transform: translateX(2px); }
+      .nav__link.is-active { background: rgba(214,69,69,0.14); color: var(--ink); box-shadow: inset 2px 0 0 var(--accent); }
+      .nav__icon { width: 16px; height: 16px; border-radius: 4px; border: 1.5px solid currentColor; opacity: 0.7; }
+      .nav__icon[data-icon="grid"] { border-radius: 3px; box-shadow: 7px 0 0 -5px currentColor, 0 7px 0 -5px currentColor; }
+      .nav__icon[data-icon="calendar"] { border-radius: 4px; }
+      .nav__icon[data-icon="users"] { border-radius: 50% 50% 4px 4px; }
+      .nav__icon[data-icon="chart"] { border: none; background: linear-gradient(to top, currentColor 60%, transparent 60%); clip-path: polygon(0 100%, 0 55%, 30% 55%, 30% 30%, 60% 30%, 60% 0, 100% 0, 100% 100%); }
+      .nav__icon[data-icon="book"] { border-radius: 2px 6px 6px 2px; }
+      .nav__icon[data-icon="cog"] { border-radius: 50%; border-width: 3px; }
+      .nav__icon[data-icon="user"] { border-radius: 50%; }
+
+      .sidebar__footer { margin-top: auto; display: flex; flex-direction: column; gap: 0.15rem; border-top: 1px solid var(--line); padding-top: 0.9rem; }
+
+      .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+      .topbar {
+        display: flex; align-items: center; gap: 1rem;
+        padding: 1rem 1.5rem;
+        border-bottom: 1px solid var(--line);
+        background: rgba(12,16,20,0.85);
+        backdrop-filter: blur(12px);
+        position: sticky; top: 0; z-index: 10;
+      }
+      .topbar__titles { flex: 1; min-width: 0; }
+      .eyebrow { margin: 0; font-size: 0.68rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
+      .topbar h1 { margin: 0.1rem 0 0; font-size: 1.15rem; font-weight: 600; letter-spacing: -0.01em; }
+
+      .topbar__account { display: flex; align-items: center; gap: 0.6rem; }
+      .avatar { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--accent); color: white; font-size: 0.8rem; font-weight: 700; }
+      .account__meta { display: flex; flex-direction: column; line-height: 1.2; }
+      .account__meta small { color: var(--muted); font-size: 0.72rem; }
+      .text-button { background: none; border: 0; color: var(--muted); font: inherit; font-size: 0.8rem; cursor: pointer; text-decoration: underline; }
+      .text-button:hover { color: var(--ink); }
+
+      .icon-button { display: none; background: var(--panel-2); border: 1px solid var(--line); color: var(--ink); border-radius: 10px; width: 36px; height: 34px; cursor: pointer; }
+
+      .content { flex: 1; padding: 1.75rem 1.5rem 3rem; max-width: 1200px; width: 100%; animation: content-in 320ms cubic-bezier(0.32,0.72,0,1); }
+      @keyframes content-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+      .footer { display: flex; justify-content: space-between; gap: 1rem; padding: 1rem 1.5rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.75rem; }
+
+      @media (max-width: 860px) {
+        .sidebar { position: fixed; z-index: 40; transform: translateX(-100%); transition: transform 220ms ease; }
+        .sidebar.is-open { transform: none; box-shadow: 0 0 60px rgba(0,0,0,0.6); }
+        .icon-button { display: inline-grid; place-items: center; }
+        .account__meta { display: none; }
+        .content { padding: 1.25rem 1rem 2.5rem; }
+      }
+    </style>
+
+    <script is:inline>
+      if (new URLSearchParams(window.location.search).has('public')) {
+        document.documentElement.dataset.publicPage = '1';
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,12 @@
+---
+/**
+ * Award nights — a Wagtail/page-owned page.
+ *
+ * The page's hero, body, cards and CTA all live on the Wagtail page model
+ * and are rendered by the django-fusion blocks, so the Astro road embeds the
+ * backend fragment verbatim: one renderer for both roads, no duplicated
+ * markup to drift. See components/BackendPage.astro.
+ */
+import BackendPage from '@/components/BackendPage.astro';
+---
+<BackendPage slug="award-nights" />

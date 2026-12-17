@@ -1,0 +1,29 @@
+{
+  "name": "structa-cloud",
+  "version": "1.0.3",
+  "private": true,
+  "description": "Nx orchestration layer for the Structa Cloud JavaScript monorepo",
+  "packageManager": "npm@11.19.0",
+  "allowScripts": {
+    "nx@22.7.8": true
+  },
+  "scripts": {
+    "nx": "nx",
+    "nx:graph": "nx graph",
+    "check": "nx run-many --target=check --all --parallel=3",
+    "build": "nx run-many --target=build --all --parallel=3",
+    "test": "nx run-many --target=test --all --parallel=3",
+    "format": "nx format:check",
+    "install:projects": "npm run install:frontends && npm run install:operit",
+    "install:frontends": "npm --prefix POS/cloud-server/frontend install && npm --prefix CRM/frontend install && npm --prefix Clients/structa.cloud/frontend install",
+    "install:operit": "npm --prefix POS/cloud-server install && npm --prefix POS/archive install",
+    "ci": "npm run check && npm run test"
+  },
+  "devDependencies": {
+    "@nx/js": "^22.0.0",
+    "@nx/workspace": "^22.0.0",
+    "nx": "^22.7.8",
+    "typescript": "^5.8.3"
+  },
+  "dependencies": {}
+}

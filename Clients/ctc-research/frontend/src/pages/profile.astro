@@ -1,0 +1,315 @@
+---
+import Layout from '@/layouts/Layout.astro';
+import PageHeader from '@/components/blocks/PageHeader.astro';
+import Toast from '@/components/ui/Toast.astro';
+import { cachedSiteSettings, cachedNavigation } from '@/lib/api';
+import type { SiteSettings, NavigationData } from '@/lib/api';
+
+let siteSettings: SiteSettings | undefined;
+let navData: NavigationData | undefined;
+try {
+  [siteSettings, navData] = await Promise.all([cachedSiteSettings(), cachedNavigation()]);
+} catch {
+  // The shell remains useful while Django is starting or temporarily offline.
+}
+---
+
+<Layout
+  title="Profile"
+  description="Manage your Operit Custom Platform Research account, learning progress, email, and security settings."
+  navItems={navData?.nav_items}
+  siteSettings={siteSettings}
+  pageSlug="profile"
+>
+  <PageHeader
+    eyebrow="account · operit-custom-platform research"
+    title="Your profile"
+    intro="One quiet place for your account, event registrations, certificates, and security controls."
+    variant="network"
+    index="11"
+    primaryCta={{ label: 'Browse events', href: '/events/' }}
+  />
+
+  <section class="py-14 md:py-20">
+    <div class="container-fusion">
+      <div
+        class="mx-auto max-w-4xl"
+          x-data="{
+            authed: false,
+            user: null,
+            events: { upcoming: 0, past: 0, next: null },
+            loading: true,
+            async init() {
+              try {
+                const response = await fetch('/apis/auth/status/', { credentials: 'include', headers: { Accept: 'application/json' } });
+                if (response.ok) {
+                  const data = await response.json();
+                  this.authed = Boolean(data.authenticated);
+                  this.user = data.user;
+                  this.events = data.events || this.events;
+                }
+              } catch (error) {
+                // Keep the signed-out state when the backend is unavailable.
+              } finally {
+                this.loading = false;
+              }
+            },
+          initials() {
+            return this.user?.display?.slice(0, 2)?.toUpperCase() || '?';
+          },
+          async logout() {
+            try {
+              const csrfToken = window.__FUSION_AUTH?.ensureCsrfToken
+                ? await window.__FUSION_AUTH.ensureCsrfToken()
+                : decodeURIComponent(document.cookie.match(/(?:^|; )csrftoken=([^;]+)/)?.[1] || '');
+              await fetch(window.__FUSION_AUTH?.logout || '/api/auth/browser/v1/auth/session', {
+                method: 'DELETE',
+                credentials: 'include',
+                headers: { Accept: 'application/json', 'X-CSRFToken': csrfToken },
+              });
+            } catch (error) {
+              // Redirect even when the backend is temporarily unavailable.
+            }
+            window.location.href = '/';
+          },
+        }"
+      >
+        <template x-if="loading">
+          <div class="space-y-5" aria-label="Loading profile">
+            <div class="card p-8 animate-fusion-pulse"><div class="flex items-center gap-4"><span class="h-14 w-14 rounded-full bg-fu-line/60"></span><div class="space-y-2"><span class="block h-5 w-40 rounded bg-fu-line/60"></span><span class="block h-4 w-56 rounded bg-fu-line/40"></span></div></div></div>
+            <div class="grid gap-5 md:grid-cols-3"><span class="card h-28 animate-fusion-pulse bg-fu-line/20"></span><span class="card h-28 animate-fusion-pulse bg-fu-line/20"></span><span class="card h-28 animate-fusion-pulse bg-fu-line/20"></span></div>
+          </div>
+        </template>
+
+        <template x-if="!loading && !authed">
+          <div class="card p-8 text-center md:p-12">
+            <div class="mx-auto mb-5 inline-flex h-14 w-14 items-center justify-center rounded-full border border-fu-line bg-fu-card text-fu-link">
+              <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+            </div>
+            <p class="tag-marker mb-3">session required</p>
+            <h2 class="mb-3 font-display text-2xl font-semibold text-fu-ink">Sign in to see your progress</h2>
+            <p class="mx-auto mb-7 max-w-lg text-sm leading-relaxed text-fu-muted">Your profile keeps learning progress and account controls together. Sign in to continue, or create a free account in under a minute.</p>
+            <div class="flex flex-col justify-center gap-3 sm:flex-row"><button type="button" class="btn-primary" @click="$dispatch('fusion:open-login')">Sign in</button><a href="/accounts/signup/" class="btn-secondary">Create account</a></div>
+          </div>
+        </template>
+
+        <template x-if="!loading && authed">
+          <div class="grid gap-6 lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-start">
+            <aside class="card p-4 lg:sticky lg:top-28" aria-label="Profile navigation">
+              <p class="tag-marker mb-4">member workspace</p>
+              <nav class="space-y-1">
+                <a href="/profile/dashboard/" class="profile-side-link profile-side-link--active"><span>01</span><strong>Dashboard</strong><small>Your next step</small></a>
+                <a href="#registrations" class="profile-side-link"><span>02</span><strong>Registrations</strong><small>Events you booked</small></a>
+                <a href="/profile/certifications/" class="profile-side-link"><span>03</span><strong>Certificates</strong><small>Credentials &amp; renewal</small></a>
+                <a href="/profile/settings/" class="profile-side-link"><span>04</span><strong>Settings</strong><small>Privacy &amp; security</small></a>
+                <a href="/accounts/password/change/" class="profile-side-link profile-side-link--sub"><span>↳</span><strong>Change password</strong><small>Update credentials</small></a>
+              </nav>
+            </aside>
+
+            <div class="space-y-6">
+              <div class="card p-6 md:p-8">
+                <div class="flex flex-wrap items-center gap-4">
+                  <span class="inline-flex h-14 w-14 items-center justify-center rounded-full bg-fu-link text-sm font-bold tracking-wide text-white" x-text="initials()"></span>
+                  <div><p class="tag-marker mb-1">signed in</p><h2 class="font-display text-2xl font-semibold text-fu-ink" x-text="user?.display"></h2><p class="text-sm text-fu-muted" x-text="user?.email"></p></div>
+                  <button type="button" class="btn-secondary ml-auto !px-4 !py-2 text-sm" @click="logout()">Sign out</button>
+                </div>
+              </div>
+
+              <!-- ── Event registrations + organizer panel ─────────────── -->
+              <div id="registrations" class="card p-6 md:p-8" x-data="profileEvents()" x-init="init()">
+                <div class="flex flex-wrap items-baseline justify-between gap-3">
+                  <p class="tag-marker" data-i18n="profile_registrations_title">My registrations</p>
+                  <a href="/events/" class="font-mono text-[0.7rem] uppercase tracking-[0.1em] text-fu-link">All events →</a>
+                </div>
+
+                <div x-show="loading" class="mt-5 space-y-3" aria-hidden="true">
+                  <span class="block h-5 w-48 animate-fusion-pulse rounded bg-fu-line/60"></span>
+                  <span class="block h-12 w-full animate-fusion-pulse rounded bg-fu-line/40"></span>
+                </div>
+
+                <p
+                  class="mt-4 border-l-2 border-fu-ink pl-3 text-sm text-red-600 dark:text-red-400"
+                  role="alert"
+                  x-show="error"
+                  x-text="error"
+                ></p>
+                <p class="mt-4 text-sm text-fu-muted" role="status" aria-live="polite" x-show="notice" x-text="notice"></p>
+
+                <p class="mt-4 text-sm text-fu-muted" x-show="!loading && !upcoming.length" data-i18n="profile_registrations_empty">
+                  You have not registered for an event yet.
+                </p>
+
+                <ul class="mt-5 space-y-4">
+                  <template x-for="reg in upcoming" :key="reg.id">
+                    <li class="border-l-2 border-fu-line pl-4">
+                      <a
+                        class="font-display text-lg font-semibold text-fu-ink hover:text-fu-link"
+                        :href="`/events/${reg.event.slug}/`"
+                        x-text="reg.event.title"
+                      ></a>
+                      <p
+                        class="mt-1 font-mono text-[0.72rem] uppercase tracking-[0.08em] text-fu-muted"
+                        x-text="`${formatDate(reg.event.start_date)}${reg.event.location ? ' · ' + reg.event.location : (reg.event.is_online ? ' · Online' : '')}`"
+                      ></p>
+                      <div class="mt-2 flex flex-wrap items-center gap-3">
+                        <span class="tag-marker" x-text="reg.status"></span>
+                        <span class="font-mono text-xs text-fu-muted" x-text="`${reg.quantity} × ${reg.total}`"></span>
+                        <button
+                          type="button"
+                          class="btn-secondary !px-3 !py-1.5 text-xs"
+                          :disabled="busyId === reg.id"
+                          @click="cancel(reg)"
+                          data-i18n="event_cancel_registration"
+                        >Cancel registration</button>
+                      </div>
+                    </li>
+                  </template>
+                </ul>
+
+                <template x-if="past.length">
+                  <details class="mt-6 border-t border-fu-line pt-4">
+                    <summary class="cursor-pointer font-mono text-[0.7rem] uppercase tracking-[0.1em] text-fu-muted">
+                      <span data-i18n="profile_registrations_past">Past registrations</span>
+                      <span x-text="` (${past.length})`"></span>
+                    </summary>
+                    <ul class="mt-3 space-y-2">
+                      <template x-for="reg in past" :key="reg.id">
+                        <li class="flex flex-wrap items-baseline justify-between gap-2 text-sm">
+                          <a class="text-fu-ink hover:text-fu-link" :href="`/events/${reg.event.slug}/`" x-text="reg.event.title"></a>
+                          <span class="font-mono text-[0.7rem] uppercase tracking-[0.08em] text-fu-muted" x-text="`${formatDate(reg.event.start_date)} · ${reg.status}`"></span>
+                        </li>
+                      </template>
+                    </ul>
+                  </details>
+                </template>
+
+                <!-- Organizers only: the API decides, the panel just renders. -->
+                <template x-if="canOrganize">
+                  <div class="mt-8 border-t border-fu-line pt-6">
+                    <p class="tag-marker" data-i18n="profile_organizer_title">Publish an event</p>
+                    <p class="mt-1 text-sm text-fu-muted" data-i18n="profile_organizer_hint">
+                      Staff, administrators and employees can publish events from here.
+                    </p>
+
+                    <form class="mt-4 grid gap-3 sm:grid-cols-2" @submit.prevent="createEvent()">
+                      <label class="sm:col-span-2">
+                        <span class="tag-marker mb-1 block">Title</span>
+                        <input type="text" required class="w-full border border-fu-line bg-fu-paper px-3 py-2 font-mono text-sm text-fu-ink" x-model="form.title" />
+                      </label>
+                      <label>
+                        <span class="tag-marker mb-1 block">Type</span>
+                        <select class="w-full border border-fu-line bg-fu-paper px-3 py-2 font-mono text-sm text-fu-ink" x-model="form.event_type">
+                          <option value="workshop">Workshop</option>
+                          <option value="seminar">Seminar</option>
+                          <option value="conference">Conference</option>
+                          <option value="webinar">Webinar</option>
+                          <option value="meetup">Meetup</option>
+                          <option value="in_person">In person</option>
+                          <option value="hybrid">Hybrid</option>
+                          <option value="other">Other</option>
+                        </select>
+                      </label>
+                      <label>
+                        <span class="tag-marker mb-1 block">Starts</span>
+                        <input type="datetime-local" class="w-full border border-fu-line bg-fu-paper px-3 py-2 font-mono text-sm text-fu-ink" x-model="form.start_date" />
+                      </label>
+                      <label>
+                        <span class="tag-marker mb-1 block">Location</span>
+                        <input type="text" class="w-full border border-fu-line bg-fu-paper px-3 py-2 font-mono text-sm text-fu-ink" x-model="form.location" />
+                      </label>
+                      <label>
+                        <span class="tag-marker mb-1 block">Capacity</span>
+                        <input type="number" min="1" class="w-full border border-fu-line bg-fu-paper px-3 py-2 font-mono text-sm text-fu-ink" x-model="form.capacity" />
+                      </label>
+                      <label class="sm:col-span-2">
+                        <span class="tag-marker mb-1 block">Description</span>
+                        <textarea rows="3" class="w-full border border-fu-line bg-fu-paper px-3 py-2 font-mono text-sm text-fu-ink" x-model="form.description"></textarea>
+                      </label>
+                      <label class="flex items-center gap-2 sm:col-span-2">
+                        <input type="checkbox" x-model="form.is_free" />
+                        <span class="text-sm text-fu-muted">Free admission</span>
+                      </label>
+                      <div class="sm:col-span-2">
+                        <button type="submit" class="btn-primary !px-5 !py-2.5 text-sm" :disabled="saving">
+                          <span x-show="!saving">Save draft</span>
+                          <span x-show="saving" data-i18n="event_working">Working…</span>
+                        </button>
+                      </div>
+                      <p x-show="formError" x-text="formError" role="alert" class="text-sm text-red-600 dark:text-red-400 sm:col-span-2"></p>
+                    </form>
+
+                    <template x-if="organized.length">
+                      <ul class="mt-5 space-y-2">
+                        <template x-for="item in organized" :key="item.slug">
+                          <li class="flex flex-wrap items-baseline justify-between gap-2 text-sm">
+                            <span class="text-fu-ink" x-text="item.title"></span>
+                            <span class="font-mono text-[0.7rem] uppercase tracking-[0.08em] text-fu-muted" x-text="`${formatDate(item.start_date)} · ${item.event_type_label}`"></span>
+                          </li>
+                        </template>
+                      </ul>
+                    </template>
+                  </div>
+                </template>
+              </div>
+
+              <div class="grid gap-5 md:grid-cols-3">
+                <a href="/events/" class="card group p-6 transition-all hover:-translate-y-0.5"><p class="tag-marker mb-3">upcoming</p><p class="font-mono text-3xl font-semibold text-fu-ink" x-text="events.upcoming"></p><p class="mt-1 text-sm text-fu-muted">events ahead →</p></a>
+                <a href="/profile/certifications/" class="card group p-6 transition-all hover:-translate-y-0.5"><p class="tag-marker mb-3">past</p><p class="font-mono text-3xl font-semibold text-fu-ink" x-text="events.past"></p><p class="mt-1 text-sm text-fu-muted">events attended →</p></a>
+                <a href="/profile/dashboard/" class="card group p-6 transition-all hover:-translate-y-0.5"><p class="tag-marker mb-3">next action</p><p class="font-display text-lg font-semibold text-fu-ink group-hover:text-fu-link" x-text="events.next?.title || 'Open your dashboard'"></p><p class="mt-1 text-sm text-fu-muted" x-text="events.next ? `starts ${events.next?.start_date || ''}` : 'Review your events →'"></p></a>
+              </div>
+
+              <div class="grid gap-5 md:grid-cols-2">
+                <a href="/events/" class="card group flex gap-4 p-6 hover:-translate-y-0.5"><span class="inline-flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-md border border-fu-line text-fu-link">02</span><span><h3 class="font-display text-lg font-semibold text-fu-ink group-hover:text-fu-link">Events &amp; workshops</h3><p class="mt-1 text-sm text-fu-muted">Browse upcoming sessions, register, and manage your bookings.</p></span></a>
+                <a href="/profile/certifications/" class="card group flex gap-4 p-6 hover:-translate-y-0.5"><span class="inline-flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-md border border-fu-line text-fu-link">03</span><span><h3 class="font-display text-lg font-semibold text-fu-ink group-hover:text-fu-link">Certificates</h3><p class="mt-1 text-sm text-fu-muted">View earned credentials, expiry dates, and verification details.</p></span></a>
+                <a href="/profile/settings/" class="card group flex gap-4 p-6 hover:-translate-y-0.5"><span class="inline-flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-md border border-fu-line text-fu-link">04</span><span><h3 class="font-display text-lg font-semibold text-fu-ink group-hover:text-fu-link">Account settings</h3><p class="mt-1 text-sm text-fu-muted">Profile details, notifications, privacy, and MFA.</p></span></a>
+                <a href="/accounts/password/change/" class="card group flex gap-4 p-6 hover:-translate-y-0.5"><span class="inline-flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-md border border-fu-line text-fu-link">↳</span><span><h3 class="font-display text-lg font-semibold text-fu-ink group-hover:text-fu-link">Change password</h3><p class="mt-1 text-sm text-fu-muted">Update your sign-in credentials on the protected account page.</p></span></a>
+              </div>
+            </div>
+          </div>
+        </template>
+      </div>
+    </div>
+  </section>
+
+  <style>
+    .profile-side-link {
+      display: grid;
+      grid-template-columns: 1.8rem minmax(0, 1fr);
+      gap: 0.1rem 0.55rem;
+      padding: 0.7rem 0.65rem;
+      border-left: 3px solid transparent;
+      color: hsl(var(--fu-muted));
+      text-decoration: none;
+      transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .profile-side-link:hover,
+    .profile-side-link--active {
+      border-left-color: hsl(var(--fu-link));
+      color: hsl(var(--fu-ink));
+      background: hsl(var(--fu-paper));
+    }
+    .profile-side-link > span {
+      grid-row: span 2;
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      color: hsl(var(--fu-link));
+    }
+    .profile-side-link strong {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+    }
+    .profile-side-link small {
+      font-size: 0.7rem;
+      line-height: 1.35;
+      color: hsl(var(--fu-muted));
+    }
+    .profile-side-link--sub {
+      margin-left: 0.75rem;
+      border-left-width: 1px;
+    }
+  </style>
+
+  <Toast />
+</Layout>

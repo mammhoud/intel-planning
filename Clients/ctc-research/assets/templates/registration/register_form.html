@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Create your account</title>
+</head>
+<body>
+  {# Reconstructed shell — original template missing from this checkout. #}
+  {# tests/test_invite_accept.py asserts the pre-filled email input. #}
+  <section class="fragment--form">
+    <section class="auth__card card card--form">
+      <h1>Create your account</h1>
+      <form class="auth__form" method="post" action="">
+        {% csrf_token %}
+        {% if error %}<p class="form__error" role="alert">{{ error }}</p>{% endif %}
+        <div class="form__group">
+          <label class="form__label" for="id_full_name">Full name</label>
+          <input class="form__input" type="text" id="id_full_name" name="full_name" autocomplete="name">
+        </div>
+        <div class="form__group">
+          <label class="form__label" for="id_email">Email address</label>
+          <input class="form__input" type="email" id="id_email" name="email" value="{{ email|default:'' }}" autocomplete="email" required>
+        </div>
+        <button class="auth__submit btn btn--primary" type="submit">Create account</button>
+      </form>
+    </section>
+  </section>
+</body>
+</html>

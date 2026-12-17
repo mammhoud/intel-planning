@@ -1,0 +1,30 @@
+/* ═══════════════════════════════════════════════════════════════════
+   Theme Engine Index — the runtime layer that makes theme switching work.
+   ─────────────────────────────────────────────────────────────────────
+   Import order matters:
+
+      1. theme/default  → loads op-default-* base tokens
+      2. theme/lms      → loads op-lms-* tokens
+      3. theme/crm      → loads op-crm-* tokens
+      4. theme/pos      → loads op-pos-* tokens
+      5. engine/tokens  → defines --op-token-* semantic aliases (→ op-default-*)
+      6. engine/engine  → remaps --op-token-* per [data-theme] / .dark / [data-brand]
+      7. engine/components → generic BEM components consuming --op-token-*
+
+   After this, set data-theme on <html> to activate a theme:
+
+      <html data-theme="lms" data-brand="structa">
+      <html data-theme="pos" data-brand="formint" class="dark">
+   ═══════════════════════════════════════════════════════════════════ */
+
+ /* Semantic token aliases (base mapping → op-default-*) */
+@import 'op-tokens';
+
+/* Theme engine: inheritance, dark mode, multi-brand, runtime */
+@import 'op-engine';
+
+/* Generic component standards (theme-agnostic, consume --op-token-*) */
+@import 'components/op-form';
+@import 'components/op-alert';
+@import 'components/op-nav';
+@import 'components/op-table';

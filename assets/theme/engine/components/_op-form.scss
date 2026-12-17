@@ -1,0 +1,175 @@
+/* ═══════════════════════════════════════════════════════════════════
+   Component Standard: op-form — theme-agnostic BEM form primitives.
+   Consumes --op-token-* semantic aliases, so it restyles automatically
+   when the active theme changes.
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* ── Text input, textarea, select ── */
+.op-form-input,
+.op-form-textarea,
+.op-form-select {
+  width: 100%;
+  padding: var(--op-token-space-sm) var(--op-token-space-md);
+  border: 1px solid var(--op-token-line);
+  border-radius: var(--op-token-radius-md);
+  background: var(--op-token-card);
+  color: var(--op-token-ink);
+  font-family: var(--op-token-font-sans);
+  font-size: var(--op-token-text-sm);
+  line-height: var(--op-token-leading-normal);
+  transition: border-color var(--op-token-transition-fast),
+              box-shadow var(--op-token-transition-fast);
+
+  &::placeholder {
+    color: var(--op-token-muted);
+    opacity: 0.6;
+  }
+
+  &:focus {
+    outline: none;
+    border-color: var(--op-token-primary);
+    box-shadow: 0 0 0 3px hsl(var(--op-default-primary) / 0.15);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    background: var(--op-token-neutral-1);
+  }
+
+  &.is-invalid {
+    border-color: var(--op-token-error);
+    &:focus {
+      box-shadow: 0 0 0 3px hsl(var(--op-default-error) / 0.15);
+    }
+  }
+
+  &.is-valid {
+    border-color: var(--op-token-success);
+  }
+}
+
+.op-form-textarea {
+  min-height: 6rem;
+  resize: vertical;
+}
+
+/* ── Label ── */
+.op-form-label {
+  display: block;
+  font-size: var(--op-token-text-sm);
+  font-weight: var(--op-token-weight-semibold);
+  color: var(--op-token-ink);
+  margin-bottom: var(--op-token-space-xs);
+
+  &__required::after {
+    content: " *";
+    color: var(--op-token-error);
+  }
+}
+
+/* ── Field group (label + input + help) ── */
+.op-form-group {
+  margin-bottom: var(--op-token-space-md);
+}
+
+.op-form-help {
+  font-size: var(--op-token-text-xs);
+  color: var(--op-token-muted);
+  margin-top: var(--op-token-space-xs);
+}
+
+.op-form-error-text {
+  font-size: var(--op-token-text-xs);
+  color: var(--op-token-error);
+  margin-top: var(--op-token-space-xs);
+}
+
+/* ── Checkbox & Radio ── */
+.op-form-check {
+  display: flex;
+  align-items: center;
+  gap: var(--op-token-space-sm);
+  cursor: pointer;
+  font-size: var(--op-token-text-sm);
+  color: var(--op-token-ink);
+
+  input[type="checkbox"],
+  input[type="radio"] {
+    width: 1.125rem;
+    height: 1.125rem;
+    accent-color: var(--op-token-primary);
+    cursor: pointer;
+  }
+}
+
+/* ── Switch / Toggle ── */
+.op-form-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+
+  input {
+    appearance: none;
+    width: 2.75rem;
+    height: 1.5rem;
+    border-radius: var(--op-token-radius-full);
+    background: var(--op-token-line);
+    cursor: pointer;
+    transition: background var(--op-token-transition-standard);
+    position: relative;
+
+    &::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: calc(1.5rem - 4px);
+      height: calc(1.5rem - 4px);
+      border-radius: var(--op-token-radius-full);
+      background: var(--op-token-card);
+      transition: transform var(--op-token-transition-standard);
+      box-shadow: var(--op-token-shadow-card);
+    }
+
+    &:checked {
+      background: var(--op-token-primary);
+      &::after {
+        transform: translateX(1.25rem);
+      }
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--op-token-primary);
+      outline-offset: 2px;
+    }
+  }
+}
+
+/* ── Field row (inline) ── */
+.op-form-row {
+  display: flex;
+  gap: var(--op-token-space-md);
+  flex-wrap: wrap;
+
+  > .op-form-group {
+    flex: 1;
+    min-width: 12rem;
+  }
+}
+
+/* ── Size variants ── */
+.op-form-input--sm,
+.op-form-textarea--sm,
+.op-form-select--sm {
+  padding: var(--op-token-space-xs) var(--op-token-space-sm);
+  font-size: var(--op-token-text-xs);
+}
+
+.op-form-input--lg,
+.op-form-textarea--lg,
+.op-form-select--lg {
+  padding: var(--op-token-space-md) var(--op-token-space-lg);
+  font-size: var(--op-token-text-base);
+}

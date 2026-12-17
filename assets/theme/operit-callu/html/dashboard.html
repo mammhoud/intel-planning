@@ -1,0 +1,441 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-4">
+  <div>
+    <h2 class="mb-1">Admin Dashboard</h2>
+    <p class="text-secondary mb-0">Welcome back, John</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a class="btn btn-outline-primary" href="create-invoice.html">Create Invoice</a>
+    <a class="btn btn-primary" href="invoices.html">View All Invoices</a>
+  </div>
+</div>
+
+<!-- Top metric row -->
+<div class="kk-dashboard mb-4">
+  <div class="kk-stat-card" data-kk-stat-card data-kk-label="Total Revenue" data-kk-value="45897.01" data-kk-currency="$" data-kk-change="20">
+    <div class="kk-stat-card__label" data-kk-label>Total Revenue</div>
+    <div class="kk-stat-card__value" data-kk-stat-value>$45,897.01</div>
+    <div class="kk-stat-card__change text-success" data-kk-stat-change>20%</div>
+  </div>
+  <div class="kk-stat-card" data-kk-stat-card data-kk-label="Revenue Target" data-kk-value="1000000" data-kk-currency="$" data-kk-change="46">
+    <div class="kk-stat-card__label" data-kk-label>Revenue Target</div>
+    <div class="kk-stat-card__value" data-kk-stat-value>$1,000,000</div>
+    <div class="kk-stat-card__change text-success" data-kk-stat-change>46% Achieved</div>
+  </div>
+  <a href="financial-overview.html" class="kk-stat-card text-decoration-none" data-kk-stat-card data-kk-label="View Details" data-kk-value="" data-kk-currency="" data-kk-change="">
+    <div class="kk-stat-card__label" data-kk-label>View Details</div>
+    <div class="kk-stat-card__value" data-kk-stat-value>Invoice Overview</div>
+    <div class="kk-stat-card__change" data-kk-stat-change>2026</div>
+  </a>
+</div>
+
+<div class="kk-dashboard" style="grid-template-columns: repeat(auto-fit, minmax(300px, 1fr))">
+  <!-- Revenue & Expenses -->
+  <div class="kk-widget">
+    <div class="kk-widget__header">
+      <span class="kk-widget__title">Revenue &amp; Expenses</span>
+      <div class="btn-group btn-group-sm">
+        <button class="btn btn-secondarykk activekk" data-kk-period="2026">2026</button>
+        <button class="btn btn-secondarykk" data-kk-period="2025">2025</button>
+        <button class="btn btn-secondarykk" data-kk-period="2024">2024</button>
+      </div>
+    </div>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <div>
+        <div class="kk-stat-card__label">Total Revenue this year</div>
+        <div class="kk-stat-card__value">$45,897.01</div>
+        <div class="kk-stat-card__change text-success">12% From Last Year</div>
+      </div>
+      <div class="text-end">
+        <div class="kk-stat-card__label">Total Expense this year</div>
+        <div class="kk-stat-card__value">$10,210</div>
+        <div class="kk-stat-card__change text-success">12% From Last Year</div>
+      </div>
+    </div>
+    <div class="progress kk-revenue-vs-expense-progress mb-2" style="height: 8px">
+      <div class="progress-bar bg-successkk" style="width: 82%"></div>
+      <div class="progress-bar bg-dangerkk" style="width: 18%"></div>
+    </div>
+    <div class="d-flex justify-content-between text-secondary">
+      <span>Revenue 82%</span>
+      <span>Expenses 18%</span>
+    </div>
+  </div>
+
+  <!-- Weekly Sales -->
+  <div class="kk-widget" data-kk-weekly-sales>
+    <div class="kk-widget__header">
+      <span class="kk-widget__title">Weekly Sales</span>
+      <span class="badge bg-success">This week</span>
+    </div>
+    <div class="d-flex align-items-baseline gap-2 mb-2">
+      <span class="kk-stat-card__value" data-kk-weekly-value>$12,610</span>
+      <span class="kk-stat-card__change text-success" data-kk-weekly-change>12% Increased From Last Week</span>
+    </div>
+    <div class="d-flex justify-content-between">
+      <div>
+        <div class="kk-stat-card__label">Sales Target</div>
+        <div class="kk-stat-card__value" data-kk-weekly-target>58%</div>
+      </div>
+      <div class="text-end">
+        <div class="kk-stat-card__label">Revenue Growth</div>
+        <div class="kk-stat-card__value text-success">+8.5%</div>
+      </div>
+    </div>
+    <div class="progress" style="height: 8px; margin-top: 0.75rem">
+      <div class="progress-bar bg-success" style="width: 58%"></div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <!-- Top Products -->
+  <div class="col-md-6">
+    <div class="kk-widget">
+      <div class="kk-widget__header">
+        <span class="kk-widget__title">Top 3 Products</span>
+        <select class="form-select form-select-sm w-auto" aria-label="Top products period">
+          <option>Weekly</option>
+          <option>Monthly</option>
+          <option>Yearly</option>
+        </select>
+      </div>
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <span class="kk-stat-card__label">Payment Method Distribution</span>
+        <span class="text-secondary">by payment type</span>
+      </div>
+      <div class="kk-payment-distribution" data-kk-payment-distribution>
+        <div data-kk-payment-list class="d-flex flex-column gap-2"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cash Flow -->
+  <div class="col-md-6">
+    <div class="kk-widget">
+      <div class="kk-widget__header">
+        <span class="kk-widget__title">Cash Flow</span>
+        <div class="btn-group btn-group-sm">
+          <button class="btn btn-secondary active">Weekly</button>
+          <button class="btn btn-secondary">Monthly</button>
+          <button class="btn btn-secondary">Yearly</button>
+        </div>
+      </div>
+      <div class="d-flex justify-content-between mb-2">
+        <div>
+          <div class="kk-stat-card__label">Inflow</div>
+          <div class="kk-stat-card__value text-success">$835k</div>
+        </div>
+        <div>
+          <div class="kk-stat-card__label">Outflow</div>
+          <div class="kk-stat-card__value text-danger">$433k</div>
+        </div>
+        <div class="text-end">
+          <div class="kk-stat-card__label">Net</div>
+          <div class="kk-stat-card__value text-primary">$402k</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <!-- Profit Margin -->
+  <div class="col-md-6">
+    <div class="kk-widget">
+      <div class="kk-widget__header">
+        <span class="kk-widget__title">Profit Margin</span>
+      </div>
+      <div class="d-flex justify-content-between align-items-baseline mb-2">
+        <div>
+          <div class="kk-stat-card__label">Avg. Margin</div>
+          <div class="kk-stat-card__value">57.4%</div>
+        </div>
+        <div>
+          <div class="kk-stat-card__label">Target Margin</div>
+          <div class="kk-stat-card__value">54.7%</div>
+        </div>
+      </div>
+      <div class="d-flex justify-content-between">
+        <div>
+          <div class="kk-stat-card__label">Best Month</div>
+        </div>
+        <div class="text-success">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="18 15 12 9 6 15" /></svg>
+          +8.5%
+        </div>
+      </div>
+      <div class="progress" style="height: 8px; margin-top: 0.75rem">
+        <div class="progress-bar bg-success" style="width: 57.4%"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Expense Breakdown -->
+  <div class="col-md-6">
+    <div class="kk-widget">
+      <div class="kk-widget__header">
+        <span class="kk-widget__title">Expense Breakdown</span>
+        <div class="btn-group btn-group-sm">
+          <button class="btn btn-secondary active">Weekly</button>
+          <button class="btn btn-secondary">Monthly</button>
+          <button class="btn btn-secondary">Yearly</button>
+        </div>
+      </div>
+      <div class="kk-stat-card__value mb-2">$38,400</div>
+      <div class="kk-stat-card__label mb-1">Total Expenses Weekly</div>
+      <div class="d-flex justify-content-between mb-1">
+        <div>
+          <span class="text-secondary">Operating</span>
+          <div class="progress" style="height:6px; width:100px"><div class="progress-bar bg-primary" style="width:45%"></div></div>
+        </div>
+        <div>
+          <span class="text-secondary">Payroll</span>
+          <div class="progress" style="height:6px; width:100px"><div class="progress-bar bg-success" style="width:30%"></div></div>
+        </div>
+        <div>
+          <span class="text-secondary">Marketing</span>
+          <div class="progress" style="height:6px; width:100px"><div class="progress-bar bg-warning" style="width:25%"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- Top Customers -->
+  <div class="col-md-6">
+    <div class="kk-widget">
+      <div class="kk-widget__header">
+        <span class="kk-widget__title">Top Customers</span>
+        <a class="btn btn-link btn-sm" href="customers.html">View All</a>
+      </div>
+      <div class="d-flex align-items-center gap-2 mb-3">
+        <img class="rounded-circle" src="../assets/img/avatars/user-1.svg" alt="" width="40" height="40" />
+        <div>
+          <div class="fw-semibold">David Miller</div>
+          <div class="text-secondary small">22 Invoices</div>
+        </div>
+        <div class="text-end">
+          <div class="fw-semibold">$52,600</div>
+          <div class="text-secondary small">Total</div>
+        </div>
+      </div>
+      <div class="d-flex align-items-center gap-2 mb-3">
+        <img class="rounded-circle" src="../assets/img/avatars/user-2.svg" alt="" width="40" height="40" />
+        <div>
+          <div class="fw-semibold">Matthew Taylor</div>
+          <div class="text-secondary small">16 Invoices</div>
+        </div>
+        <div class="text-end">
+          <div class="fw-semibold">$48,400</div>
+          <div class="text-secondary small">Total</div>
+        </div>
+      </div>
+      <div class="d-flex align-items-center gap-2 mb-3">
+        <img class="rounded-circle" src="../assets/img/avatars/user-3.svg" alt="" width="40" height="40" />
+        <div>
+          <div class="fw-semibold">Jordan Lee</div>
+          <div class="text-secondary small">14 Invoices</div>
+        </div>
+        <div class="text-end">
+          <div class="fw-semibold">$36,200</div>
+          <div class="text-secondary small">Total</div>
+        </div>
+      </div>
+      <div class="d-flex align-items-center gap-2">
+        <img class="rounded-circle" src="../assets/img/avatars/user-4.svg" alt="" width="40" height="40" />
+        <div>
+          <div class="fw-semibold">Noah Martinez</div>
+          <div class="text-secondary small">13 Invoices</div>
+        </div>
+        <div class="text-end">
+          <div class="fw-semibold">$24,100</div>
+          <div class="text-secondary small">Total</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Activity -->
+  <div class="col-md-6">
+    <div class="kk-widget">
+      <div class="kk-widget__header">
+        <span class="kk-widget__title">Recent Activity</span>
+      </div>
+      <div class="kk-activity" data-kk-activity>
+        <div data-kk-activity-list>
+          <div class="kk-activity__item">
+            <div class="kk-activity__avatar">INV</div>
+            <div class="kk-activity__body">
+              <div class="kk-activity__text">New Invoice Created</div>
+              <div class="kk-activity__meta">INV-2024-1249 for Acme Corporation · 5 min</div>
+            </div>
+          </div>
+          <div class="kk-activity__item">
+            <div class="kk-activity__avatar">$</div>
+            <div class="kk-activity__body">
+              <div class="kk-activity__text">Payment Received</div>
+              <div class="kk-activity__meta">$12,450 from TechStart Inc. · 7 min</div>
+            </div>
+          </div>
+          <div class="kk-activity__item">
+            <div class="kk-activity__avatar">C</div>
+            <div class="kk-activity__body">
+              <div class="kk-activity__text">New Customer Added</div>
+              <div class="kk-activity__meta">Digital Ventures LLC · 12 min</div>
+            </div>
+          </div>
+          <div class="kk-activity__item">
+            <div class="kk-activity__avatar">P</div>
+            <div class="kk-activity__body">
+              <div class="kk-activity__text">Product Updated</div>
+              <div class="kk-activity__meta">Premium Package - Price changed · 16 min</div>
+            </div>
+          </div>
+          <div class="kk-activity__item">
+            <div class="kk-activity__avatar">$</div>
+            <div class="kk-activity__body">
+              <div class="kk-activity__text">Payment Received</div>
+              <div class="kk-activity__meta">$8,320 from Global Industries · 25 min</div>
+            </div>
+          </div>
+          <div class="kk-activity__item">
+            <div class="kk-activity__avatar">$</div>
+            <div class="kk-activity__body">
+              <div class="kk-activity__text">Payment Received</div>
+              <div class="kk-activity__meta">$1,320 from Parma Industries · 30 min</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="kk-widget mb-4">
+  <div class="kk-widget__header">
+    <span class="kk-widget__title">Quick Actions</span>
+  </div>
+  <div class="kk-quick-actions">
+    <a class="kk-quick-action" href="create-invoice.html">
+      <span class="kk-quick-action__label">Invoicing</span>
+      <span class="kk-quick-action__title">Create Invoice</span>
+      <small class="text-secondary">Generate New Invoice</small>
+    </a>
+    <a class="kk-quick-action" href="customers.html">
+      <span class="kk-quick-action__label">Customers</span>
+      <span class="kk-quick-action__title">Add Customer</span>
+      <small class="text-secondary">New Customer Entry</small>
+    </a>
+    <a class="kk-quick-action" href="products.html">
+      <span class="kk-quick-action__label">Catalog</span>
+      <span class="kk-quick-action__title">Add Product</span>
+      <small class="text-secondary">Add to Catalog</small>
+    </a>
+    <a class="kk-quick-action" href="proforma-invoices.html">
+      <span class="kk-quick-action__label">Invoicing</span>
+      <span class="kk-quick-action__title">Create Proforma</span>
+      <small class="text-secondary">Add Proforma Invoice</small>
+    </a>
+    <a class="kk-quick-action" href="reports.html">
+      <span class="kk-quick-action__label">Reporting</span>
+      <span class="kk-quick-action__title">Export Data</span>
+      <small class="text-secondary">Download Reports</small>
+    </a>
+  </div>
+</div>
+
+<!-- Recent Invoices -->
+<div class="kk-widget">
+  <div class="kk-widget__header">
+    <span class="kk-widget__title">Recent Invoices</span>
+    <a class="btn btn-sm btn-secondarykk" href="invoices.html">View all Invoices</a>
+  </div>
+  <div class="table-responsive">
+    <table class="table kk-table table-bordered table-striped">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Customer</th>
+          <th>Created On</th>
+          <th>Amount</th>
+          <th>Paid</th>
+          <th>Payment Mode</th>
+          <th>Status</th>
+          <th>Due Date</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>INV00025</strong></td>
+          <td>Emily Clark</td>
+          <td>22 Feb 2025</td>
+          <td>$10,000</td>
+          <td>$5,000</td>
+          <td>Cash</td>
+          <td><span class="kk-status kk-status--paid">Paid</span></td>
+          <td>04 Mar 2025</td>
+        </tr>
+        <tr>
+          <td><strong>INV00024</strong></td>
+          <td>John Carter</td>
+          <td>07 Feb 2025</td>
+          <td>$25,750</td>
+          <td>$5,000</td>
+          <td>Check</td>
+          <td><span class="kk-status kk-status--unpaid">Unpaid</span></td>
+          <td>20 Feb 2025</td>
+        </tr>
+        <tr>
+          <td><strong>INV00023</strong></td>
+          <td>Sophia White</td>
+          <td>09 Dec 2024</td>
+          <td>$1,20,500</td>
+          <td>$60,000</td>
+          <td>Check</td>
+          <td><span class="kk-status kk-status--paid">Paid</span></td>
+          <td>12 Nov 2024</td>
+        </tr>
+        <tr>
+          <td><strong>INV00022</strong></td>
+          <td>Michael Johnson</td>
+          <td>30 Nov 2024</td>
+          <td>$7,50,300</td>
+          <td>$60,000</td>
+          <td>Check</td>
+          <td><span class="kk-status kk-status--paid">Paid</span></td>
+          <td>25 Oct 2024</td>
+        </tr>
+        <tr>
+          <td><strong>INV00016</strong></td>
+          <td>Daniel Martinez</td>
+          <td>12 Oct 2024</td>
+          <td>$9,99,999</td>
+          <td>$4,00,000</td>
+          <td>Cash</td>
+          <td><span class="kk-status kk-status--paid">Paid</span></td>
+          <td>18 Oct 2024</td>
+        </tr>
+        <tr>
+          <td><strong>INV00015</strong></td>
+          <td>Charlotte Brown</td>
+          <td>05 Oct 2024</td>
+          <td>$87,650</td>
+          <td>$40,000</td>
+          <td>Check</td>
+          <td><span class="kk-status kk-status--paid">Paid</span></td>
+          <td>22 Sep 2024</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="text-center mt-4 mb-2 text-secondary">
+  (c) 2026 Kanakku, All Rights Reserved · Version : v2.1.8
+</div>
+{% endblock %}

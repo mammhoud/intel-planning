@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en" data-theme="theme" data-brand="operit" data-density="cozy">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reference index · Operit theme reference</title>
+  <link rel="stylesheet" href="../assets/theme.css">
+</head>
+<body class="op-theme-shell">
+  <aside class="op-theme-shell__sidebar">
+    <div class="op-theme-shell__brand">
+      <strong>Operit</strong>
+      <span>theme reference</span>
+    </div>
+    <div class="op-theme-shell__nav-group">
+      <p class="op-theme-shell__nav-label">Workspace</p>
+        <a class="op-theme-shell__nav-link op-theme-shell__nav-link--active" href="index.html">Overview</a>
+        <a class="op-theme-shell__nav-link" href="dashboard.html">Dashboard</a>
+        <a class="op-theme-shell__nav-link" href="invoices.html">Invoices</a>
+        <a class="op-theme-shell__nav-link" href="customers.html">Customers</a>
+        <a class="op-theme-shell__nav-link" href="settings.html">Settings</a>
+        <a class="op-theme-shell__nav-link" href="auth.html">Sign in</a>
+    </div>
+  </aside>
+
+  <header class="op-theme-shell__topbar">
+    <button class="op-theme-shell__drawer-toggle" type="button" aria-label="Toggle navigation">☰</button>
+    <span>Revenue operations</span>
+    <span class="op-theme-chip op-theme-chip--paid">Live data</span>
+  </header>
+
+  <main class="op-theme-shell__content">
+    <div class="op-theme-page">
+      <header class="op-theme-page__head">
+        <div class="op-theme-page__head-text">
+          <h1 class="op-theme-page__title">theme reference pages</h1>
+          <p class="op-theme-page__lede">Authored HTML, one CSS file, no build step and no vendor assets. Open any page directly from disk; every value below is a token measured from the reference (docs/plans/operit/theme-and-responsive-ui-plan.md §2.2).</p>
+        </div>
+      </header>
+      <section class="op-theme-page__grid">
+        <a class="op-theme-card op-theme-card--interactive" href="dashboard.html"><h2 class="op-theme-card__title">Dashboard</h2><p class="op-theme-card__foot">KPI cards, recent-invoice table, activity list</p></a>
+        <a class="op-theme-card op-theme-card--interactive" href="invoices.html"><h2 class="op-theme-card__title">Invoices</h2><p class="op-theme-card__foot">Filter shelf, chips, totals row, empty state</p></a>
+        <a class="op-theme-card op-theme-card--interactive" href="customers.html"><h2 class="op-theme-card__title">Customers</h2><p class="op-theme-card__foot">Customer cards with owners and deltas</p></a>
+        <a class="op-theme-card op-theme-card--interactive" href="settings.html"><h2 class="op-theme-card__title">Settings</h2><p class="op-theme-card__foot">Form grid, checkbox row, sticky save bar</p></a>
+        <a class="op-theme-card op-theme-card--interactive" href="auth.html"><h2 class="op-theme-card__title">Sign in</h2><p class="op-theme-card__foot">Account shell variant, inline error and notice</p></a>
+      </section>
+      <section class="op-theme-section">
+        <h2 class="op-theme-section__title">Measured palette</h2>
+        <ul class="op-theme-palette">
+          <li><span style="background:hsl(var(--op-theme-primary));border:1px solid hsl(var(--op-theme-line))"></span><code>--op-theme-primary</code></li>
+          <li><span style="background:hsl(var(--op-theme-primary-dark));border:1px solid hsl(var(--op-theme-line))"></span><code>--op-theme-primary-dark</code></li>
+          <li><span style="background:hsl(var(--op-theme-primary-light));border:1px solid hsl(var(--op-theme-line))"></span><code>--op-theme-primary-light</code></li>
+          <li><span style="background:hsl(var(--op-theme-secondary));border:1px solid hsl(var(--op-theme-line))"></span><code>--op-theme-secondary</code></li>
+          <li><span style="background:hsl(var(--op-theme-success));border:1px solid hsl(var(--op-theme-line))"></span><code>--op-theme-success</code></li>
+          <li><span style="background:hsl(var(--op-theme-warning));border:1px solid hsl(var(--op-theme-line))"></span><code>--op-theme-warning</code></li>
+          <li><span style="background:hsl(var(--op-theme-error));border:1px solid hsl(var(--op-theme-line))"></span><code>--op-theme-error</code></li>
+          <li><span style="background:hsl(var(--op-theme-info));border:1px solid hsl(var(--op-theme-line))"></span><code>--op-theme-info</code></li>
+          <li><span style="background:hsl(var(--op-theme-paper));border:1px solid hsl(var(--op-theme-line))"></span><code>--op-theme-paper</code></li>
+          <li><span style="background:hsl(var(--op-theme-card));border:1px solid hsl(var(--op-theme-line))"></span><code>--op-theme-card</code></li>
+          <li><span style="background:hsl(var(--op-theme-ink));border:1px solid hsl(var(--op-theme-line))"></span><code>--op-theme-ink</code></li>
+          <li><span style="background:hsl(var(--op-theme-muted));border:1px solid hsl(var(--op-theme-line))"></span><code>--op-theme-muted</code></li>
+          <li><span style="background:hsl(var(--op-theme-line));border:1px solid hsl(var(--op-theme-line))"></span><code>--op-theme-line</code></li>
+        </ul>
+      </section>
+      <section class="op-theme-card">
+        <h2 class="op-theme-card__title">Shell ladder</h2>
+        <p>Drawer below 992px · full sidebar from 992px. The 70px mini rail is an opt-in modifier (<code>op-theme-shell--mini</code>) for navs that supply an icon per link — these pages carry text navs, so they keep the full sidebar. Resize the window on any page to see the table switch to card mode; each cell carries <code>data-label</code>.</p>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,122 @@
+/* ═══════════════════════════════════════════════════════════════════
+   Component: op-card — BEM card primitives for the default theme.
+   Extracted and converted from .archives/theme/elements/_card.scss.
+   Uses op-default-* tokens.
+   ═══════════════════════════════════════════════════════════════════ */
+
+.op-card {
+  overflow: hidden;
+  box-shadow: var(--op-default-shadow-card);
+  padding: 1.875rem;
+  border-radius: var(--op-default-radius-md);
+  background: hsl(var(--op-default-card));
+  position: relative;
+  height: 100%;
+  transition: all var(--op-default-transition-slow);
+
+  &__img {
+    position: relative;
+    a {
+      display: block;
+      img {
+        width: 100%;
+        transition: var(--op-default-transition-slow);
+        object-fit: cover;
+        border-radius: var(--op-default-radius-md);
+      }
+    }
+  }
+
+  &__body {
+    padding-top: 1.875rem;
+    .op-card__meta {
+      margin-bottom: 0.875rem;
+    }
+  }
+
+  &__title {
+    margin-bottom: 0.625rem;
+    font-size: 1.625rem;
+    a {
+      color: hsl(var(--op-default-ink));
+      transition: var(--op-default-transition-standard);
+      &:hover {
+        color: hsl(var(--op-default-primary));
+      }
+    }
+  }
+
+  &__text {
+    color: hsl(var(--op-default-muted));
+    margin-bottom: 1.25rem;
+  }
+
+  &__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.25rem;
+    margin-top: -0.625rem;
+  }
+
+  &__bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  /* ── Variations ── */
+  &--minimal {
+    box-shadow: var(--op-default-shadow-card-hover);
+    .op-card__body {
+      padding: 3.125rem 2.5rem;
+    }
+  }
+
+  &--list {
+    display: flex;
+    border-radius: var(--op-default-radius-sm);
+    align-items: center;
+    height: 100%;
+
+    .op-card__img {
+      height: 100%;
+      a {
+        height: 100%;
+        img {
+          border-radius: var(--op-default-radius-sm) 0 0 var(--op-default-radius-sm);
+          max-width: 18rem;
+          min-width: 18rem;
+          object-fit: cover;
+          height: 100%;
+        }
+      }
+    }
+
+    .op-card__body {
+      padding: 1.875rem;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+  }
+
+  &--interactive {
+    cursor: pointer;
+    &:hover {
+      transform: translateY(-0.125rem);
+      box-shadow: var(--op-default-shadow-card-hover);
+    }
+  }
+
+  &--gradient {
+    background: hsl(var(--op-default-ink));
+    color: hsl(var(--op-default-paper));
+    border-color: hsl(var(--op-default-line));
+  }
+
+  &--padded { padding: 1.5rem; }
+  &--compact { padding: 1rem; }
+}

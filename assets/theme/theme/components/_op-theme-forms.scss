@@ -1,0 +1,191 @@
+/* ═══════════════════════════════════════════════════════════════════
+   Variation: theme — forms, filters, sticky save bar
+     BEM blocks: .op-theme-field · .op-theme-input · .op-theme-select
+     · .op-theme-check · .op-theme-form · .op-theme-savebar
+     Measured from the reference's settings/invoice forms (2026-11-03):
+     12–16px control padding, 5px control radius, 12px label-to-control gap.
+     Touch targets honour --op-theme-touch-target in coarse-pointer shells.
+   ═══════════════════════════════════════════════════════════════════ */
+
+.op-theme-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--op-theme-space-lg);
+
+  &__grid {
+    display: grid;
+    gap: var(--op-theme-space-md);
+    grid-template-columns: minmax(0, 1fr);
+
+    @include op-theme-up('md') {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    &--three {
+      @include op-theme-up('laptop') {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--op-theme-space-sm);
+    padding-block-start: var(--op-theme-space-sm);
+  }
+}
+
+.op-theme-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--op-theme-space-xs);
+  min-inline-size: 0;
+
+  &__label {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: hsl(var(--op-theme-ink));
+  }
+
+  &__hint {
+    font-size: 0.75rem;
+    color: hsl(var(--op-theme-muted));
+  }
+
+  &__error {
+    font-size: 0.75rem;
+    color: hsl(var(--op-theme-error));
+  }
+
+  &--full {
+    grid-column: 1 / -1;
+  }
+}
+
+.op-theme-input,
+.op-theme-select,
+.op-theme-textarea {
+  inline-size: 100%;
+  min-block-size: 2.5rem;
+  padding: 0.5rem 0.75rem;
+  background: hsl(var(--op-theme-card));
+  color: hsl(var(--op-theme-ink));
+  border: 1px solid hsl(var(--op-theme-line));
+  border-radius: var(--op-theme-radius-md);
+  font: inherit;
+  font-size: 0.875rem;
+  transition: border-color var(--op-theme-transition-fast),
+    box-shadow var(--op-theme-transition-fast);
+
+  &::placeholder {
+    color: hsl(var(--op-theme-muted) / 0.75);
+  }
+
+  &:focus-visible {
+    outline: 2px solid hsl(var(--op-theme-link));
+    outline-offset: 1px;
+    border-color: hsl(var(--op-theme-link));
+  }
+
+  &[aria-invalid='true'] {
+    border-color: hsl(var(--op-theme-error));
+  }
+
+  &:disabled,
+  &[aria-disabled='true'] {
+    background: hsl(var(--op-theme-paper));
+    color: hsl(var(--op-theme-muted));
+    cursor: not-allowed;
+  }
+
+  @include op-theme-touch {
+    min-block-size: var(--op-theme-touch-target);
+  }
+}
+
+.op-theme-textarea {
+  min-block-size: 6rem;
+  resize: vertical;
+}
+
+.op-theme-select {
+  appearance: none;
+  padding-inline-end: 2rem;
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%),
+    linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position: calc(100% - 1.15rem) 55%, calc(100% - 0.85rem) 55%;
+  background-size: 0.3rem 0.3rem, 0.3rem 0.3rem;
+  background-repeat: no-repeat;
+
+  [dir='rtl'] & {
+    background-position: 1.15rem 55%, 0.85rem 55%;
+  }
+}
+
+.op-theme-check {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--op-theme-space-sm);
+  min-block-size: var(--op-theme-touch-target);
+  font-size: 0.875rem;
+  color: hsl(var(--op-theme-ink));
+
+  input {
+    inline-size: 1.125rem;
+    block-size: 1.125rem;
+    margin-block-start: 0.15rem;
+    accent-color: hsl(var(--op-theme-primary));
+  }
+
+  &__text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+  }
+}
+
+/* Filter bar: collapses to a sheet below the tablet breakpoint */
+.op-theme-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--op-theme-space-sm);
+  padding: var(--op-theme-space-md) var(--op-theme-space-lg);
+  background: hsl(var(--op-theme-card));
+  border: 1px solid hsl(var(--op-theme-line));
+  border-radius: var(--op-theme-radius-lg);
+
+  .op-theme-field {
+    flex: 1 1 10rem;
+  }
+
+  @include op-theme-down('tab') {
+    flex-direction: column;
+    align-items: stretch;
+
+    .op-theme-field {
+      flex: 1 1 auto;
+    }
+  }
+}
+
+/* Sticky save bar on touch/small shells (settings family) */
+.op-theme-savebar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--op-theme-space-sm);
+  padding: var(--op-theme-space-md) var(--op-theme-space-lg);
+  background: hsl(var(--op-theme-card));
+  border-block-start: 1px solid hsl(var(--op-theme-line));
+
+  @include op-theme-down('tab') {
+    position: sticky;
+    inset-block-end: 0;
+    z-index: var(--op-theme-z-sticky);
+    box-shadow: var(--op-theme-shadow-toast);
+  }
+}

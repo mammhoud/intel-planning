@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en" data-theme="theme" data-brand="operit" data-density="cozy">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Settings · Operit theme reference</title>
+  <link rel="stylesheet" href="../assets/theme.css">
+</head>
+<body class="op-theme-shell">
+  <aside class="op-theme-shell__sidebar">
+    <div class="op-theme-shell__brand">
+      <strong>Operit</strong>
+      <span>theme reference</span>
+    </div>
+    <div class="op-theme-shell__nav-group">
+      <p class="op-theme-shell__nav-label">Workspace</p>
+        <a class="op-theme-shell__nav-link" href="index.html">Overview</a>
+        <a class="op-theme-shell__nav-link" href="dashboard.html">Dashboard</a>
+        <a class="op-theme-shell__nav-link" href="invoices.html">Invoices</a>
+        <a class="op-theme-shell__nav-link" href="customers.html">Customers</a>
+        <a class="op-theme-shell__nav-link op-theme-shell__nav-link--active" href="settings.html">Settings</a>
+        <a class="op-theme-shell__nav-link" href="auth.html">Sign in</a>
+    </div>
+  </aside>
+
+  <header class="op-theme-shell__topbar">
+    <button class="op-theme-shell__drawer-toggle" type="button" aria-label="Toggle navigation">☰</button>
+    <span>Revenue operations</span>
+    <span class="op-theme-chip op-theme-chip--paid">Live data</span>
+  </header>
+
+  <main class="op-theme-shell__content">
+    <div class="op-theme-page">
+      <header class="op-theme-page__head">
+        <div class="op-theme-page__head-text">
+          <h1 class="op-theme-page__title">Invoice settings</h1>
+          <p class="op-theme-page__lede">Single-column form on phones with a sticky save bar (see the shell at 360px).</p>
+        </div>
+      </header>
+      <form class="op-theme-form">
+        <div class="op-theme-card">
+          <div class="op-theme-form__grid">
+            <label class="op-theme-field"><span class="op-theme-field__label">Prefix</span>
+              <input class="op-theme-input" value="INV-">
+              <span class="op-theme-field__hint">Applied to every new invoice number.</span>
+            </label>
+            <label class="op-theme-field"><span class="op-theme-field__label">Next number</span>
+              <input class="op-theme-input" type="number" value="29">
+            </label>
+            <label class="op-theme-field"><span class="op-theme-field__label">Payment terms</span>
+              <select class="op-theme-select"><option>Net 14</option><option>Net 30</option></select>
+            </label>
+            <label class="op-theme-field"><span class="op-theme-field__label">Currency</span>
+              <select class="op-theme-select"><option>USD</option><option>AED</option><option>EUR</option></select>
+            </label>
+            <label class="op-theme-field op-theme-field--full"><span class="op-theme-field__label">Footer note</span>
+              <textarea class="op-theme-textarea" rows="3">Thank you for your business.</textarea>
+            </label>
+          </div>
+        </div>
+        <label class="op-theme-check"><input type="checkbox" checked>
+          <span class="op-theme-check__text"><strong>Send reminder on due date</strong><span class="op-theme-field__hint">One reminder, 09:00 workspace time.</span></span>
+        </label>
+        <div class="op-theme-savebar">
+          <span dir="auto">Changes apply to new invoices only.</span>
+          <span><button class="op-theme-input" type="button">Cancel</button> <button class="op-theme-input" type="button">Save</button></span>
+        </div>
+      </form>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{% extends "pages/base.html" %}
+{% load components fusion_skeleton %}
+
+{% block title %}{{ localized_content.title|default:page.title }} · Custom Platforms{% endblock %}
+
+{% block extra_head %}
+  {{ block.super }}
+  {% fusion_page_skeleton template_path="pages/team.html" %}
+{% endblock %}
+
+{% block content %}
+  {% comp "pages/partials/page_content.html" /%}
+{% endblock %}

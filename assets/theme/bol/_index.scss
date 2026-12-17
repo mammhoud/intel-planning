@@ -1,0 +1,14 @@
+/* ═══════════════════════════════════════════════════════════════════
+   UBold (bol) Theme Entry Point — Custom Platforms shared theme library.
+   ═══════════════════════════════════════════════════════════════════
+   Imports the UBold Bootstrap 5 admin template SCSS pipeline so it can
+   be consumed via the theme engine's import path. The UBold source lives
+   at assets/theme/bol/UBold/src/assets/scss/app.scss and compiles
+   Bootstrap 5.3.7 + config themes + structure + components + pages +
+   plugins into a single bundle.
+   
+   This is the canonical admin-shell reference for Custom Platforms products.
+   Products that need a full Bootstrap 5 admin shell can @import 'theme/bol'.
+   ═══════════════════════════════════════════════════════════════════ */
+
+@import 'theme/bol/UBold/src/assets/scss/app.scss';

@@ -1,0 +1,142 @@
+@import "tailwindcss";
+@plugin "flyonui";
+@import "flyonui/variants.css";
+
+/* Include FlyonUI's JS component class names and the app's HTML/JS templates. */
+@source "../index.html";
+@source "./pos.js";
+@source "../node_modules/flyonui/dist/index.js";
+
+@theme {
+  --color-brand-50: #eff6ff;
+  --color-brand-100: #dbeafe;
+  --color-brand-500: #2563eb;
+  --color-brand-600: #1d4ed8;
+  --color-brand-700: #1e40af;
+  --color-ink: #172554;
+  --shadow-soft: 0 12px 32px rgba(15, 23, 42, .07);
+  --shadow-card: 0 4px 16px rgba(15, 23, 42, .045);
+}
+
+/* Small app-level normalizations that complement FlyonUI components. */
+:root {
+  color-scheme: light;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  min-width: 320px;
+}
+
+/* Keep FlyonUI semantic buttons aligned with the POS's compact cashier controls. */
+.pos-flyon-btn {
+  min-height: 2.25rem;
+  font-weight: 750;
+}
+
+/* The order panel is closed at startup and can only be opened by the floating controls,
+   the optional desktop hover affordance, keyboard focus, or a deliberate pin action. */
+.order-preview-panel[aria-hidden="true"] {
+  visibility: hidden;
+}
+
+
+/* -------------------------------------------------------------------------
+   Pinned order preview: convert the floating card into a right-side workspace.
+   On wide layouts, the catalog reserves horizontal space for the panel instead
+   of allowing the panel to cover products. On compact layouts, it becomes a
+   viewport-bounded right drawer because there is not enough room for two panes.
+   ------------------------------------------------------------------------- */
+:root {
+  --pos-preview-width: clamp(340px, 29vw, 390px);
+  --pos-preview-gap: 20px;
+  --pos-content-max: 1920px;
+}
+
+@media (min-width: 900px) {
+  body.order-preview-docked #app > main {
+    width: calc(100vw - var(--pos-preview-width) - var(--pos-preview-gap) - 16px);
+    max-width: calc(var(--pos-content-max) - var(--pos-preview-width) - var(--pos-preview-gap));
+    margin-left: max(0px, calc((100vw - var(--pos-content-max)) / 2));
+    margin-right: 0;
+    transition: width .24s cubic-bezier(.2,.8,.2,1), max-width .24s cubic-bezier(.2,.8,.2,1);
+  }
+
+  body.order-preview-docked #orderPreviewPanel {
+    position: fixed;
+    top: calc(var(--pos-header-height, 76px) + 12px);
+    right: max(16px, calc((100vw - var(--pos-content-max)) / 2 + 16px));
+    bottom: 16px;
+    left: auto;
+    width: var(--pos-preview-width);
+    max-height: none;
+    height: auto;
+    border-radius: 22px;
+    transform: translateX(16px);
+    transform-origin: center right;
+    z-index: 45;
+  }
+
+  body.order-preview-docked #orderPreviewPanel.is-visible {
+    transform: translateX(0);
+  }
+
+  /* The panel's own header pin/close actions take over while it is docked. */
+  body.order-preview-docked #orderPreviewWidget > div {
+    display: none;
+  }
+
+  body.order-preview-docked #orderPreviewPanel .preview-items {
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: none;
+  }
+}
+
+@media (min-width: 900px) and (max-height: 620px) {
+  body.order-preview-docked #orderPreviewPanel {
+    top: calc(var(--pos-header-height, 76px) + 8px);
+    bottom: 10px;
+  }
+}
+
+@media (max-width: 899px) {
+  body.order-preview-docked #orderPreviewPanel {
+    position: fixed;
+    top: calc(var(--pos-header-height, 76px) + 10px);
+    right: 10px;
+    bottom: 10px;
+    left: auto;
+    width: min(440px, calc(100vw - 20px));
+    max-height: none;
+    height: auto;
+    transform: translateX(18px);
+    transform-origin: center right;
+    z-index: 45;
+  }
+
+  body.order-preview-docked #orderPreviewPanel.is-visible {
+    transform: translateX(0);
+  }
+
+  body.order-preview-docked #orderPreviewWidget > div {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  body.order-preview-docked #orderPreviewPanel {
+    top: calc(var(--pos-header-height, 64px) + 8px);
+    right: 8px;
+    bottom: 8px;
+    width: calc(100vw - 16px);
+    border-radius: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.order-preview-docked #app > main {
+    transition: none;
+  }
+}

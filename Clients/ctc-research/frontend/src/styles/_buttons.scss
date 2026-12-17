@@ -1,0 +1,133 @@
+// Operit Custom Platform Research — Buttons
+// Extracted from globals.css @layer components btn definitions.
+// Uses @mixin btn-base instead of @extend (avoids selector-chain bloat).
+//
+// Usage: @use "variables" as *;
+//        @use "buttons";
+
+@use "variables" as *;
+
+@mixin btn-base {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 0;
+  padding: 0.625rem 1.5rem;
+  font-family: $font-mono;
+  font-size: 0.78rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  transition: all $transition-fast;
+  cursor: pointer;
+
+  &:active {
+    transform: translate(2px, 2px);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--fu-ink);
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+.btn-primary {
+  @include btn-base;
+  background: var(--fu-link);
+  color: var(--fu-paper);
+  border: 2px solid var(--fu-ink);
+  box-shadow: 4px 4px 0 0 var(--fu-ink);
+
+  &:hover {
+    background: var(--fu-link-dark);
+    box-shadow: 2px 2px 0 0 var(--fu-ink);
+  }
+}
+
+.btn-secondary {
+  @include btn-base;
+  background: var(--fu-paper);
+  color: var(--fu-ink);
+  border: 2px solid var(--fu-ink);
+  box-shadow: 4px 4px 0 0 var(--fu-ink);
+
+  &:hover {
+    background: var(--fu-ink);
+    color: var(--fu-paper);
+  }
+}
+
+.btn-outline {
+  @include btn-base;
+  border: 2px solid var(--fu-ink);
+  color: var(--fu-ink);
+
+  &:hover {
+    background: var(--fu-ink);
+    color: var(--fu-paper);
+  }
+}
+
+.btn-white {
+  @include btn-base;
+  background: var(--fu-paper);
+  color: var(--fu-ink);
+  border: 2px solid var(--fu-ink);
+
+  &:hover {
+    background: var(--fu-ink);
+    color: var(--fu-paper);
+  }
+}
+
+// Utility button
+.btn {
+  @include btn-base;
+}
+
+// ── Responsive button variants ────────────────────────────
+// Buttons scale gracefully across breakpoints.
+@mixin btn-responsive {
+  @media (min-width: $break-md) {
+    padding: 0.75rem 2rem;
+    font-size: 0.85rem;
+  }
+}
+
+.btn-primary {
+  @include btn-responsive;
+}
+
+.btn-secondary {
+  @include btn-responsive;
+}
+
+.btn-outline {
+  @include btn-responsive;
+}
+
+// Full-width on small screens, auto on larger — prevents
+// buttons from overflowing on narrow viewports.
+.btn-block {
+  width: 100%;
+  @media (min-width: $break-md) {
+    width: auto;
+  }
+}
+
+// Touch-friendly minimum size on mobile (44×44px target).
+@mixin btn-touch {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0.75rem 1.5rem;
+  @media (min-width: $break-md) {
+    min-height: auto;
+    padding: 0.625rem 1.5rem;
+  }
+}

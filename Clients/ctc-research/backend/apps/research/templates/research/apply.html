@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fusion">
+  <section class="application">
+    <h1 class="application__title">Apply for Research Role</h1>
+    <p class="application__intro">Join our research team as a contributor, reviewer, or mentor.</p>
+
+    <form method="post" enctype="multipart/form-data" class="application__form">
+      {% csrf_token %}
+      <div class="application__group">
+        <label class="application__label" for="id_role">Role</label>
+        <select name="role" id="id_role" class="application__select" required>
+          <option value="">Select a role</option>
+          <option value="researcher">Researcher</option>
+          <option value="reviewer">Reviewer</option>
+          <option value="mentor">Mentor</option>
+          <option value="contributor">Contributor</option>
+          <option value="collaborator">Collaborator</option>
+        </select>
+      </div>
+      <div class="application__group">
+        <label class="application__label" for="id_category">Category</label>
+        <select name="category" id="id_category" class="application__select" required>
+          <option value="">Select a category</option>
+          <option value="clinical">Clinical Research</option>
+          <option value="biostatistics">Biostatistics</option>
+          <option value="evidence">Evidence Synthesis</option>
+          <option value="innovation">Health Innovation</option>
+          <option value="education">Medical Education</option>
+          <option value="policy">Health Policy</option>
+        </select>
+      </div>
+      <div class="application__group">
+        <label class="application__label" for="id_title">Title</label>
+        <input type="text" name="title" id="id_title" class="application__input" required maxlength="255" />
+      </div>
+      <div class="application__group">
+        <label class="application__label" for="id_summary">Summary</label>
+        <textarea name="summary" id="id_summary" class="application__textarea" rows="3" required></textarea>
+      </div>
+      <div class="application__group">
+        <label class="application__label" for="id_description">Description</label>
+        <textarea name="description" id="id_description" class="application__textarea" rows="6" required></textarea>
+      </div>
+      <div class="application__row">
+        <div class="application__group">
+          <label class="application__label" for="id_experience_years">Experience (years)</label>
+          <input type="number" name="experience_years" id="id_experience_years" class="application__input" min="0" />
+        </div>
+        <div class="application__group">
+          <label class="application__label" for="id_publications_count">Publications</label>
+          <input type="number" name="publications_count" id="id_publications_count" class="application__input" min="0" />
+        </div>
+      </div>
+      <div class="application__group">
+        <label class="application__label" for="id_affiliations">Affiliations</label>
+        <input type="text" name="affiliations" id="id_affiliations" class="application__input" />
+      </div>
+      <div class="application__group">
+        <label class="application__label" for="id_contact_email">Contact Email</label>
+        <input type="email" name="contact_email" id="id_contact_email" class="application__input" required />
+      </div>
+      <div class="application__group">
+        <label class="application__label" for="id_portfolio_url">Portfolio URL</label>
+        <input type="url" name="portfolio_url" id="id_portfolio_url" class="application__input" />
+      </div>
+      <button type="submit" class="application__submit">Submit Application</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

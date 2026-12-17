@@ -1,0 +1,126 @@
+---
+import Layout from '@/layouts/Layout.astro';
+import PageHeader from '@/components/blocks/PageHeader.astro';
+import CTA from '@/components/blocks/CTA.astro';
+import Toast from '@/components/ui/Toast.astro';
+import { cachedSiteSettings, cachedNavigation, fetchPublications } from '@/lib/api';
+import type { PublicationListData } from '@/lib/api';
+
+let siteSettings;
+let navData;
+let publications: PublicationListData | null = null;
+try {
+  [siteSettings, navData] = await Promise.all([cachedSiteSettings(), cachedNavigation()]);
+} catch {
+  /* The shell remains available while the API recovers. */
+}
+try {
+  publications = await fetchPublications();
+} catch {
+  publications = null;
+}
+
+const documents = publications?.documents ?? [];
+const guidance = publications?.guidance;
+const dateFormatter = new Intl.DateTimeFormat('en', { year: 'numeric', month: 'short', day: 'numeric' });
+const formatDate = (value: string | null) => {
+  if (!value) return '';
+  const parsed = new Date(value);
+  return Number.isNaN(parsed.getTime()) ? '' : dateFormatter.format(parsed);
+};
+---
+
+<Layout
+  title="Research library"
+  description="Publications, method notes, and evidence reviews from Operit Custom Platform Research — read the abstract first, then the source record."
+  navItems={navData?.nav_items}
+  siteSettings={siteSettings}
+  pageSlug="research"
+  pageVariant="research"
+>
+  <PageHeader
+    eyebrow="research · library"
+    title="Research library"
+    intro="Evidence reviews, method notes, and published work from the center. Each record states its question, its method, and its limits."
+    variant="research"
+    index="02"
+    primaryCta={{ label: 'Discuss a study', href: '/contact/' }}
+    secondaryCta={{ label: 'Our approach', href: '/about/research/' }}
+    breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Research' }]}
+  />
+
+  {guidance ? (
+    <section class="doc-sheet bg-fu-paper py-20 md:py-24">
+      <div class="container-fusion about-subpage__split">
+        <div>
+          <p class="tag-marker mb-4">how to read this</p>
+          <h2 class="page-section__title">{guidance.title}</h2>
+          <p class="text-fu-muted">{guidance.body}</p>
+        </div>
+        <ol class="about-subpage__list">
+          {guidance.steps.map((step, index) => (
+            <li><span class="about-subpage__index">{String(index + 1).padStart(2, '0')}</span> {step}</li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  ) : null}
+
+  <section class="doc-sheet bg-fu-card py-20 md:py-28">
+    <div class="container-fusion">
+      <div class="about-subpage__intro">
+        <p class="tag-marker mb-4">publications</p>
+        <h2 class="page-section__title">Published work</h2>
+        <p class="text-fu-muted">
+          {documents.length
+            ? `${documents.length} record${documents.length === 1 ? '' : 's'} in the library.`
+            : 'No publications are published in this language yet.'}
+        </p>
+      </div>
+
+      {documents.length ? (
+        <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {documents.map((document) => (
+            <article class="research-card">
+              <a class="research-card__link" href={document.external_url || '/contact/'} rel="noopener noreferrer" target={document.external_url ? '_blank' : undefined}>
+                <div class="research-card__media">
+                  <span class="research-card__placeholder" aria-hidden="true">§</span>
+                </div>
+                <div class="research-card__body">
+                  <span class="research-card__tag">{document.category || 'publication'}</span>
+                  <h3 class="research-card__title">{document.title}</h3>
+                  {document.abstract ? <p class="research-card__excerpt">{document.abstract}</p> : null}
+                  <div class="research-card__meta">
+                    <span>{document.authors}</span>
+                    <span>{formatDate(document.published_at)}</span>
+                  </div>
+                  <div class="research-card__actions">
+                    <span class="research-card__votes">{document.external_url ? 'Open source record →' : 'Ask for the record →'}</span>
+                  </div>
+                </div>
+              </a>
+            </article>
+          ))}
+        </div>
+      ) : (
+        <div class="about-subpage__card" role="status">
+          <span class="about-subpage__index">00</span>
+          <h3>The library is opening</h3>
+          <p>
+            Records are added as studies complete review. Ask the team for the method note or source record you need
+            in the meantime.
+          </p>
+          <p><a class="btn-outline" href="/contact/">Request a record</a></p>
+        </div>
+      )}
+    </div>
+  </section>
+
+  <CTA
+    heading="Need the evidence behind a decision?"
+    intro="Send the question, the population, and the decision you need to support — we will point you at the right record or method."
+    ctaLabel="Contact the center"
+    ctaHref="/contact/"
+  />
+  <Toast />
+</Layout>

@@ -1,0 +1,219 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   Variation: theme — tokens
+
+   Measured 2026-11-03 from the live reference
+   (https://kanakku.dreamstechnologies.com/html/, style.css v1.0 by Dreams
+   Technologies) — values only, no vendor CSS is copied. See the audit table in
+   POS/docs/plans/operit/theme-and-responsive-ui-plan.md §2.2.
+
+   Sources read: `assets/css/style.css` (`:root`, `[data-bs-theme=dark]`) and
+   `assets/css/bootstrap.min.css` (title block). The token names are ours; the
+   numbers below are the reference's, converted to HSL triplets.
+
+   Contrast (WCAG 2.1, computed): ink/paper 17.6:1 · muted/paper 5.4:1 ·
+   link/paper 9.8:1 · white/primary 5.6:1 · success/paper 4.7:1 ·
+   warning/paper 4.8:1 · error/paper 5.8:1 · info/paper 5.5:1 ·
+   dark ink/card 14.5:1 · dark muted/card 6.6:1 · dark link/card 8.4:1.
+   Every text-bearing token clears 4.5:1; the pure accents below are fill-only.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+:root {
+  /* ── Surfaces (measured: --light #F7F8F9, --white #fff, --border-color #E2E4E6) ── */
+  --op-theme-paper: 210 14% 97%;
+  --op-theme-ink: 210 74% 7%;              /* --gray-900 / --heading-color #051321 */
+  --op-theme-muted: 211 10% 41%;           /* --gray-500 / --body-color #5D6772 */
+  --op-theme-line: 210 7% 89%;             /* --border-color #E2E4E6 */
+  --op-theme-card: 0 0% 100%;
+  --op-theme-sidebar: 210 74% 7%;          /* measured sidebar3 --menu-bg #051321 */
+  --op-theme-sidebar-ink: 210 14% 97%;
+  --op-theme-link: 256 86% 40%;            /* measured --primary-hover #3D0EBF (text-safe) */
+  --op-theme-link-dark: 258 100% 61%;      /* dark mode: --primary #7539FF */
+  --op-theme-mark: 45 74% 56%;             /* measured --warning #E2B93B (fill) */
+  --op-theme-live: 146 62% 31%;            /* text-safe success */
+
+  /* ── Accents (measured: --primary #7539FF, --secondary #2E3B48, --primary-200/transparent) ── */
+  --op-theme-primary: 258 100% 61%;
+  --op-theme-primary-dark: 256 86% 40%;
+  --op-theme-primary-light: 258 100% 98%;  /* --primary-transparent #F8F5FF */
+  --op-theme-secondary: 210 22% 23%;
+  --op-theme-secondary-light: 210 7% 89%;  /* --secondary-transparent #E0E2E4 */
+  --op-theme-accent: 45 74% 56%;
+
+  /* ── Status: measured hues, darkened where they carry text (WCAG AA) ── */
+  --op-theme-success: 146 62% 31%;         /* #27AE60 measured → AA text variant */
+  --op-theme-warning: 45 89% 29%;          /* #E2B93B measured → AA text variant */
+  --op-theme-error: 0 78% 42%;             /* #EF1E1E measured → AA text variant */
+  --op-theme-info: 193 92% 28%;            /* #06AED4 measured → AA text variant */
+  --op-theme-status-paid: 146 62% 31%;
+  --op-theme-status-unpaid: 45 89% 29%;
+  --op-theme-status-overdue: 0 78% 42%;
+  --op-theme-status-cancelled: 211 10% 41%;
+
+  /* ── Spacing (measured rhythm: accordion 16/20px, alerts 12/16px) ── */
+  --op-theme-space-xs: 0.25rem;
+  --op-theme-space-sm: 0.5rem;
+  --op-theme-space-md: 0.75rem;
+  --op-theme-space-lg: 1rem;
+  --op-theme-space-xl: 1.25rem;
+  --op-theme-space-2xl: 1.75rem;
+  --op-theme-space-3xl: 2.5rem;
+  --op-theme-section-lg: 2.5rem;           /* authored: 2 × space-3xl */
+  --op-theme-section-xl: 3.5rem;           /* authored: page hero rhythm */
+
+  /* ── Shell metrics (measured: --sidenav-width 276px, -sm 70px, --topbar-height 55px) ── */
+  --op-theme-sidebar-w: 17.25rem;
+  --op-theme-sidebar-w-mini: 4.375rem;
+  --op-theme-topbar-h: 3.4375rem;
+  --op-theme-content-max: 96rem;
+
+  /* ── Radius (measured: avatar/accordion 0.3rem–5px; lg/xl authored for card hierarchy) ── */
+  --op-theme-radius-sm: 0.25rem;
+  --op-theme-radius-md: 0.315rem;
+  --op-theme-radius-lg: 0.625rem;
+  --op-theme-radius-xl: 0.875rem;
+  --op-theme-radius-full: 9999px;
+
+  /* ── Shadows (measured: --box-shadow, -sm, -lg from style.css) ── */
+  --op-theme-shadow-card: 0 4px 3px 0 hsl(0 0% 49% / 0.1);
+  --op-theme-shadow-card-hover: 0 0.125rem 0.25rem hsl(210 9% 41% / 0.15);
+  --op-theme-shadow-modal: 0 4px 20px 0 hsl(0 0% 36% / 0.07);
+  --op-theme-shadow-drawer: 0 0 48px 0 hsl(var(--op-theme-ink) / 0.18);
+  --op-theme-shadow-toast: 0 4px 20px 0 hsl(0 0% 36% / 0.12);
+
+  /* ── Motion ── */
+  --op-theme-transition-fast: 150ms ease;
+  --op-theme-transition-standard: 200ms ease;
+  --op-theme-transition-slow: 300ms ease;
+  --op-theme-transition-reveal: 400ms ease-out;
+
+  /* ── Typography (measured: Instrument Sans via Google Fonts; mono is ours) ── */
+  --op-theme-font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+  --op-theme-font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --op-theme-font-display: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+
+  /* ── Table sizing (authored against the measured 12–16px cell rhythm) ── */
+  --op-theme-table-row-height: 2.75rem;
+  --op-theme-table-header-height: 2.5rem;
+  --op-theme-table-cell-padding: 0.625rem;
+
+  /* ── Touch target floor (mobile/tablet shells) ── */
+  --op-theme-touch-target: 2.75rem;
+
+  /* ── Z-index scale ── */
+  --op-theme-z-dropdown: 100;
+  --op-theme-z-sticky: 200;
+  --op-theme-z-drawer: 300;
+  --op-theme-z-modal-backdrop: 400;
+  --op-theme-z-modal: 500;
+  --op-theme-z-toast: 600;
+  --op-theme-z-tooltip: 700;
+}
+
+/* ── Density modes — set with <html data-density="compact|cozy|comfortable"> ── */
+[data-density='compact'] {
+  --op-theme-table-row-height: 2.25rem;
+  --op-theme-table-cell-padding: 0.4rem;
+  --op-theme-space-md: 0.625rem;
+  --op-theme-space-lg: 0.875rem;
+}
+
+[data-density='comfortable'] {
+  --op-theme-table-row-height: 3.25rem;
+  --op-theme-table-cell-padding: 0.875rem;
+  --op-theme-space-md: 1rem;
+  --op-theme-space-lg: 1.5rem;
+}
+
+/* ── Dark mode (measured from :root[data-bs-theme=dark]) ── */
+.dark {
+  --op-theme-paper: 256 71% 4%;            /* --white (page canvas) #070312 */
+  --op-theme-ink: 255 19% 92%;             /* --gray-900 #E8E6EE */
+  --op-theme-muted: 256 12% 65%;           /* --gray-600 #A09AB0 */
+  --op-theme-line: 235 17% 26%;            /* --border-color #37394D */
+  --op-theme-card: 259 45% 13%;            /* --light #1B122F */
+  --op-theme-sidebar: 256 71% 4%;
+  --op-theme-sidebar-ink: 255 19% 92%;
+  --op-theme-link: 248 100% 83%;           /* --primary-500 #B2A7FF */
+  --op-theme-link-dark: 258 100% 61%;
+  --op-theme-mark: 45 74% 56%;
+  --op-theme-live: 146 62% 45%;
+  --op-theme-primary-light: 258 78% 12%;   /* --primary-transparent #140635 */
+  --op-theme-secondary-light: 214 78% 12%;
+  --op-theme-shadow-card: 0 0 35px 0 rgba(26, 27, 34, 0.5);
+  --op-theme-shadow-modal: 0 4px 12px -1px rgba(0, 0, 0, 0.75);
+}
+
+/* ── RTL — mounted by <html dir="rtl">; logical properties do the rest ── */
+[dir='rtl'] {
+  --op-theme-sidebar-w: 18rem;             /* Arabic labels run longer */
+}
+
+/* ── Legacy aliases for product bridge (globals.css) ── */
+:root {
+  --op-theme-paper: var(--op-theme-paper);
+  --op-theme-ink: var(--op-theme-ink);
+  --op-theme-muted: var(--op-theme-muted);
+  --op-theme-line: var(--op-theme-line);
+  --op-theme-card: var(--op-theme-card);
+  --op-theme-sidebar: var(--op-theme-sidebar);
+  --op-theme-sidebar-ink: var(--op-theme-sidebar-ink);
+  --op-theme-link: var(--op-theme-link);
+  --op-theme-link-dark: var(--op-theme-link-dark);
+  --op-theme-mark: var(--op-theme-mark);
+  --op-theme-live: var(--op-theme-live);
+  --op-theme-primary: var(--op-theme-primary);
+  --op-theme-primary-dark: var(--op-theme-primary-dark);
+  --op-theme-primary-light: var(--op-theme-primary-light);
+  --op-theme-secondary: var(--op-theme-secondary);
+  --op-theme-secondary-light: var(--op-theme-secondary-light);
+  --op-theme-accent: var(--op-theme-accent);
+  --op-theme-success: var(--op-theme-success);
+  --op-theme-warning: var(--op-theme-warning);
+  --op-theme-error: var(--op-theme-error);
+  --op-theme-info: var(--op-theme-info);
+  --op-theme-status-paid: var(--op-theme-status-paid);
+  --op-theme-status-unpaid: var(--op-theme-status-unpaid);
+  --op-theme-status-overdue: var(--op-theme-status-overdue);
+  --op-theme-status-cancelled: var(--op-theme-status-cancelled);
+  --op-theme-space-xs: var(--op-theme-space-xs);
+  --op-theme-space-sm: var(--op-theme-space-sm);
+  --op-theme-space-md: var(--op-theme-space-md);
+  --op-theme-space-lg: var(--op-theme-space-lg);
+  --op-theme-space-xl: var(--op-theme-space-xl);
+  --op-theme-space-2xl: var(--op-theme-space-2xl);
+  --op-theme-space-3xl: var(--op-theme-space-3xl);
+  --op-theme-section-lg: var(--op-theme-section-lg);
+  --op-theme-section-xl: var(--op-theme-section-xl);
+  --op-theme-sidebar-w: var(--op-theme-sidebar-w);
+  --op-theme-sidebar-w-mini: var(--op-theme-sidebar-w-mini);
+  --op-theme-topbar-h: var(--op-theme-topbar-h);
+  --op-theme-content-max: var(--op-theme-content-max);
+  --op-theme-radius-sm: var(--op-theme-radius-sm);
+  --op-theme-radius-md: var(--op-theme-radius-md);
+  --op-theme-radius-lg: var(--op-theme-radius-lg);
+  --op-theme-radius-xl: var(--op-theme-radius-xl);
+  --op-theme-radius-full: var(--op-theme-radius-full);
+  --op-theme-shadow-card: var(--op-theme-shadow-card);
+  --op-theme-shadow-card-hover: var(--op-theme-shadow-card-hover);
+  --op-theme-shadow-modal: var(--op-theme-shadow-modal);
+  --op-theme-shadow-drawer: var(--op-theme-shadow-drawer);
+  --op-theme-shadow-toast: var(--op-theme-shadow-toast);
+  --op-theme-transition-fast: var(--op-theme-transition-fast);
+  --op-theme-transition-standard: var(--op-theme-transition-standard);
+  --op-theme-transition-slow: var(--op-theme-transition-slow);
+  --op-theme-transition-reveal: var(--op-theme-transition-reveal);
+  --op-theme-font-sans: var(--op-theme-font-sans);
+  --op-theme-font-mono: var(--op-theme-font-mono);
+  --op-theme-font-display: var(--op-theme-font-display);
+  --op-theme-table-row-height: var(--op-theme-table-row-height);
+  --op-theme-table-header-height: var(--op-theme-table-header-height);
+  --op-theme-table-cell-padding: var(--op-theme-table-cell-padding);
+  --op-theme-touch-target: var(--op-theme-touch-target);
+  --op-theme-z-dropdown: var(--op-theme-z-dropdown);
+  --op-theme-z-sticky: var(--op-theme-z-sticky);
+  --op-theme-z-drawer: var(--op-theme-z-drawer);
+  --op-theme-z-modal-backdrop: var(--op-theme-z-modal-backdrop);
+  --op-theme-z-modal: var(--op-theme-z-modal);
+  --op-theme-z-toast: var(--op-theme-z-toast);
+  --op-theme-z-tooltip: var(--op-theme-z-tooltip);
+}

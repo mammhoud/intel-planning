@@ -1,0 +1,144 @@
+{% load wagtailcore_tags %}
+{# Outcome framework — the home conversion layer (metrics, problems, outcomes, #}
+{# delivery path, journey, ROI copy, mini-FAQ, closing band). Same Wagtail    #}
+{# source the Astro OutcomeFramework section renders from /apis/pages/home/. #}
+<section id="outcomes" class="doc-sheet bg-op-card py-20 md:py-28">
+  <div class="container-fusion">
+  <div class="mx-auto max-w-3xl text-center">
+    {% if value.eyebrow %}<p class="tag-marker mb-4">{{ value.eyebrow }}</p>{% endif %}
+    <h2 class="font-display text-3xl font-bold tracking-tight text-op-ink md:text-5xl">{{ value.heading }}</h2>
+    {% if value.intro %}<p class="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-op-muted md:text-lg">{{ value.intro }}</p>{% endif %}
+  </div>
+
+  {% if value.metrics %}
+  <div class="mt-12 grid gap-px overflow-hidden rounded-xl border border-op-line bg-op-line sm:grid-cols-2 lg:grid-cols-4" aria-label="Engineering signals">
+    {% for metric in value.metrics %}
+    <div class="bg-op-card p-6">
+      <p class="font-mono text-3xl font-semibold tracking-tight text-op-link md:text-4xl">{{ metric.value }}</p>
+      <p class="mt-3 font-display text-base font-semibold text-op-ink">{{ metric.label }}</p>
+      {% if metric.detail %}<p class="mt-1 text-sm leading-relaxed text-op-muted">{{ metric.detail }}</p>{% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {% if value.problems %}
+  <div class="mt-20 grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:items-start">
+    <div class="lg:sticky lg:top-28">
+      {% if value.switch_eyebrow %}<p class="tag-marker mb-4">{{ value.switch_eyebrow }}</p>{% endif %}
+      {% if value.switch_title %}<h3 class="font-display text-2xl font-bold tracking-tight text-op-ink md:text-3xl">{{ value.switch_title }}</h3>{% endif %}
+      {% if value.switch_intro %}<p class="mt-4 text-sm leading-relaxed text-op-muted">{{ value.switch_intro }}</p>{% endif %}
+      {% if value.switch_cta_label %}<a href="{{ value.switch_cta_href|default:'/contact/' }}" class="btn-secondary mt-7 inline-flex">{{ value.switch_cta_label }} <span aria-hidden="true">→</span></a>{% endif %}
+    </div>
+    <ul class="grid gap-3" aria-label="Common engineering constraints">
+      {% for problem in value.problems %}
+      <li class="card flex items-start gap-4 p-5 md:p-6">
+        <span class="font-mono text-xs text-op-link">0{{ forloop.counter }}</span>
+        <span class="text-sm leading-relaxed text-op-ink md:text-base">{{ problem }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+
+  {% if value.outcomes %}
+  <div class="mt-24" aria-labelledby="services-heading">
+    <div class="mb-8 max-w-2xl">
+      {% if value.benefits_eyebrow %}<p class="tag-marker mb-4">{{ value.benefits_eyebrow }}</p>{% endif %}
+      {% if value.benefits_title %}<h3 id="services-heading" class="font-display text-2xl font-bold tracking-tight text-op-ink md:text-3xl">{{ value.benefits_title }}</h3>{% endif %}
+    </div>
+    <div class="grid gap-5 lg:grid-cols-3">
+      {% for item in value.outcomes %}
+      <article class="card flex flex-col p-6 md:p-7">
+        <span class="font-mono text-xs text-op-link">0{{ forloop.counter }} · {{ item.title }}</span>
+        <div class="mt-7 space-y-4 text-sm leading-relaxed">
+          <p><strong class="text-op-ink">Problem.</strong> <span class="text-op-muted">{{ item.problem }}</span></p>
+          <p><strong class="text-op-ink">Approach.</strong> <span class="text-op-muted">{{ item.solution }}</span></p>
+          <p class="border-t border-op-line pt-4"><strong class="text-op-link">Outcome.</strong> <span class="text-op-ink">{{ item.outcome }}</span></p>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  {% if value.steps %}
+  <div class="mt-24" aria-labelledby="delivery-heading">
+    <div class="mb-8 max-w-2xl">
+      {% if value.delivery_eyebrow %}<p class="tag-marker mb-4">{{ value.delivery_eyebrow }}</p>{% endif %}
+      {% if value.delivery_title %}<h3 id="delivery-heading" class="font-display text-2xl font-bold tracking-tight text-op-ink md:text-3xl">{{ value.delivery_title }}</h3>{% endif %}
+    </div>
+    <ol class="grid gap-3 md:grid-cols-5">
+      {% for step in value.steps %}
+      <li class="relative border border-op-line bg-op-paper p-5 md:min-h-36">
+        <span class="font-mono text-xs text-op-link">0{{ forloop.counter }}</span>
+        <h4 class="mt-8 font-display text-lg font-semibold text-op-ink">{{ step }}</h4>
+      </li>
+      {% endfor %}
+    </ol>
+  </div>
+  {% endif %}
+
+  {% if value.journey_nodes %}
+  <div class="mt-24 grid gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
+    <div>
+      {% if value.journey_eyebrow %}<p class="tag-marker mb-4">{{ value.journey_eyebrow }}</p>{% endif %}
+      {% if value.journey_title %}<h3 class="font-display text-2xl font-bold tracking-tight text-op-ink md:text-3xl">{{ value.journey_title }}</h3>{% endif %}
+      {% if value.journey_intro %}<p class="mt-4 max-w-xl text-sm leading-relaxed text-op-muted">{{ value.journey_intro }}</p>{% endif %}
+    </div>
+    <div class="rounded-xl border border-op-line bg-op-ink p-5 text-op-paper md:p-6" aria-label="Customer journey">
+      <div class="grid grid-cols-2 gap-2 text-center font-mono text-[0.65rem] uppercase tracking-[0.12em] sm:grid-cols-4">
+        {% for node in value.journey_nodes %}
+        <span class="flex-1 rounded-md border border-op-paper/20 px-2 py-3 text-op-paper/90">{{ node }}</span>
+        {% endfor %}
+      </div>
+      {% if value.journey_caption %}<p class="mt-5 border-t border-op-paper/15 pt-4 text-center text-xs leading-relaxed text-op-paper/65">{{ value.journey_caption }}</p>{% endif %}
+    </div>
+  </div>
+  {% endif %}
+
+  {% if value.roi_title %}
+  <div class="mt-24 grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-start" x-data="{ engineers: 8, hours: 4, rate: 85, get annual() { return Math.round(this.engineers * this.hours * this.rate * 52); } }">
+    <div>
+      {% if value.roi_eyebrow %}<p class="tag-marker mb-4">{{ value.roi_eyebrow }}</p>{% endif %}
+      <h3 class="font-display text-2xl font-bold tracking-tight text-op-ink md:text-3xl">{{ value.roi_title }}</h3>
+      {% if value.roi_intro %}<p class="mt-4 text-sm leading-relaxed text-op-muted">{{ value.roi_intro }}</p>{% endif %}
+    </div>
+    <div class="card p-6 md:p-8">
+      <div class="grid gap-5 sm:grid-cols-3">
+        <label class="text-sm text-op-muted">{{ value.roi_people_label|default:'People affected' }}<input class="input-field mt-2" type="number" min="1" max="500" x-model.number="engineers" /></label>
+        <label class="text-sm text-op-muted">{{ value.roi_hours_label|default:'Hours lost / week' }}<input class="input-field mt-2" type="number" min="1" max="80" x-model.number="hours" /></label>
+        <label class="text-sm text-op-muted">{{ value.roi_rate_label|default:'Hourly rate (USD)' }}<input class="input-field mt-2" type="number" min="1" max="1000" x-model.number="rate" /></label>
+      </div>
+      <div class="mt-7 border-t border-op-line pt-6">
+        <p class="font-mono text-xs uppercase tracking-[0.14em] text-op-muted">{{ value.roi_output_label }}</p>
+        <p class="mt-2 font-display text-4xl font-bold text-op-link" x-text="`$${annual.toLocaleString()}`"></p>
+        {% if value.roi_note %}<p class="mt-2 text-xs text-op-muted">{{ value.roi_note }}</p>{% endif %}
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  {% if value.faqs %}
+  <div class="mt-24 grid gap-3 md:grid-cols-2" aria-label="Common questions">
+    {% for item in value.faqs %}
+    <details class="group rounded-lg border border-op-line bg-op-card p-5">
+      <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-display font-semibold text-op-ink">{{ item.question }}<span class="text-op-link transition-transform group-open:rotate-45" aria-hidden="true">+</span></summary>
+      <p class="mt-4 max-w-xl text-sm leading-relaxed text-op-muted">{{ item.answer }}</p>
+    </details>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {% if value.band_title %}
+  <div class="mt-16 flex flex-col items-start justify-between gap-5 rounded-xl border border-op-link/30 bg-op-link/5 p-6 md:flex-row md:items-center md:p-8">
+    <div>
+      {% if value.band_eyebrow %}<p class="tag-marker mb-2">{{ value.band_eyebrow }}</p>{% endif %}
+      <h3 class="font-display text-xl font-semibold text-op-ink">{{ value.band_title }}</h3>
+      {% if value.band_intro %}<p class="mt-2 text-sm text-op-muted">{{ value.band_intro }}</p>{% endif %}
+    </div>
+    {% if value.band_cta_label %}<a href="{{ value.band_cta_href|default:'/contact/' }}" class="btn-primary shrink-0">{{ value.band_cta_label }} <span aria-hidden="true">→</span></a>{% endif %}
+  </div>
+  {% endif %}
+  </div>
+</section>

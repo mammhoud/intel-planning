@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{% block title %}Kanakku Admin{% endblock %} — Operit POS</title>
+
+    <!-- In the real integration this becomes a webpack-compiled CSS bundle.
+         For now it points at the clone's entry point so the page tree is
+         reviewable without running a build first. -->
+    <link rel="stylesheet" href="../assets/css/main.css" />
+
+    <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg" />
+  </head>
+  <body>
+    <div class="kk-layout">
+      <!-- Top bar -->
+      <header class="kk-topbar">
+        <div class="kk-topbar__brand">
+          <img
+            src="../assets/img/logo.svg"
+            alt="Operit POS"
+            width="28"
+            height="28"
+          />
+          <span>Operit POS</span>
+        </div>
+
+        <div class="kk-topbar__actions">
+          <!-- Language switcher -->
+          <div class="kk-language-switcher dropdown" data-kk-language-switcher>
+            <button
+              class="btn btn-sm btn-secondary"
+              data-kk-language-toggle
+              aria-haspopup="true"
+              aria-expanded="false"
+            >
+              <span data-kk-current-language>English</span>
+              <svg
+                width="12"
+                height="12"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path d="M6 9l6 6 6-6" />
+              </svg>
+            </button>
+            <div class="dropdown-menu kk-dropdown-menu" data-kk-language-menu>
+              <button class="dropdown-item" data-kk-language="en" data-kk-language>English</button>
+              <button class="dropdown-item" data-kk-language="de" data-kk-language>Deutsch</button>
+              <button class="dropdown-item" data-kk-language="fr" data-kk-language>Français</button>
+              <button class="dropdown-item" data-kk-language="ar" data-kk-language>العربية</button>
+            </div>
+          </div>
+
+          <!-- Notifications bell -->
+          <div class="kk-notifications dropdown" data-kk-notification-container>
+            <button
+              class="btn btn-sm btn-secondary position-relative"
+              data-kk-notification-toggle
+              aria-haspopup="true"
+              aria-expanded="false"
+            >
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+              </svg>
+              <span
+                class="kk-notifications__badge"
+                data-kk-notification-count
+              >3</span>
+            </button>
+            <div
+              class="dropdown-menu kk-notifications__panel"
+              data-kk-notification-popover
+              style="min-width: 320px"
+            >
+              <div class="kk-notifications__header">
+                <span class="kk-notifications__title">Notifications</span>
+                <div class="kk-notifications__actions">
+                  <button
+                    class="btn btn-link btn-sm"
+                    data-kk-notification-delete-all
+                  >
+                    Delete All
+                  </button>
+                  <a class="btn btn-link btn-sm" href="notifications.html" data-kk-notification-view-all>
+                    View All
+                  </a>
+                </div>
+              </div>
+              <div data-kk-notification-list>
+                <div class="kk-notification-item" data-kk-notification-item>
+                  <div class="kk-notification-item__avatar">JS</div>
+                  <div class="kk-notification-item__body">
+                    <div class="kk-notification-item__text">
+                      A new sale has been recorded.
+                    </div>
+                    <div class="kk-notification-item__meta">John Smith · 4 min ago</div>
+                  </div>
+                  <button
+                    class="btn btn-link btn-sm text-decoration-none"
+                    data-kk-notification-mark-read
+                  >
+                    Mark as read
+                  </button>
+                </div>
+                <div class="kk-notification-item" data-kk-notification-item>
+                  <div class="kk-notification-item__avatar">DS</div>
+                  <div class="kk-notification-item__body">
+                    <div class="kk-notification-item__text">
+                      Switched to a lower-tier package
+                    </div>
+                    <div class="kk-notification-item__meta">Donoghue Susan · 4 min ago</div>
+                  </div>
+                  <button
+                    class="btn btn-link btn-sm text-decoration-none"
+                    data-kk-notification-mark-read
+                  >
+                    Mark as read
+                  </button>
+                </div>
+                <div class="kk-notification-item" data-kk-notification-item>
+                  <div class="kk-notification-item__avatar">RF</div>
+                  <div class="kk-notification-item__body">
+                    <div class="kk-notification-item__text">
+                      Completed payment for #INV00025
+                    </div>
+                    <div class="kk-notification-item__meta">Robert Fox · 4 min ago</div>
+                  </div>
+                  <button
+                    class="btn btn-link btn-sm text-decoration-none"
+                    data-kk-notification-mark-read
+                  >
+                    Mark as read
+                  </button>
+                </div>
+                <div class="kk-notification-item" data-kk-notification-item>
+                  <div class="kk-notification-item__avatar">CB</div>
+                  <div class="kk-notification-item__body">
+                    <div class="kk-notification-item__text">
+                      New invoice generated #INV00028
+                    </div>
+                    <div class="kk-notification-item__meta">Charlotte Brown · 45 min ago</div>
+                  </div>
+                  <div class="kk-notification-item__actions">
+                    <button class="btn btn-sm btn-outline-success">Approve</button>
+                    <button class="btn btn-sm btn-outline-danger">Deny</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- User menu -->
+          <div class="dropdown">
+            <button
+              class="btn btn-sm btn-secondary dropdown-toggle d-flex align-items-center gap-2"
+              data-bs-toggle="dropdown"
+              aria-expanded="false"
+            >
+              <span class="position-absolute rounded-circle overflow-hidden bg-tertiary d-flex align-items-center justify-content-center me-2" style="width:28px;height:28px;font-size:0.7rem;font-weight:600">
+                JS
+              </span>
+              <span>
+                <span class="d-none d-sm-inline">John Smith</span>
+                <span class="badge bg-success ms-auto">Admin</span>
+              </span>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li><a class="dropdown-item" href="profile.html">Profile Settings</a></li>
+              <li><a class="dropdown-item" href="reports.html">Reports</a></li>
+              <li><a class="dropdown-item" href="notifications.html">Notifications</a></li>
+              <li><hr class="dropdown-divider" /></li>
+              <li><a class="dropdown-item text-danger" href="logout.html">Sign Out</a></li>
+            </ul>
+          </div>
+        </div>
+      </header>
+
+      <div class="kk-body">
+        <!-- Sidebar -->
+        <aside class="kk-sidebar">
+          <nav class="kk-sidebar__nav">
+            <div class="kk-sidebar__section">Main</div>
+            <ul class="kk-sidebar__nav-list">
+              <li class="kk-sidebar__item active">
+                <a href="dashboard.html">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" /><rect x="14" y="14" width="7" height="7" /><rect x="3" y="14" width="7" height="7" /></svg>
+                  Dashboard
+                </a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="admin-dashboard-2.html">Admin Dashboard 2</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="admin-dashboard-3.html">Admin Dashboard 3</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="financial-overview.html">Financial Overview</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="sales-analytics.html">Sales Analytics</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="customer-dashboard.html">Customer Dashboard</a>
+              </li>
+
+              <div class="kk-sidebar__section">Super Admin</div>
+              <li class="kk-sidebar__item">
+                <a href="super-admin.html">Super Admin</a>
+              </li>
+
+              <div class="kk-sidebar__section">Layout</div>
+              <li class="kk-sidebar__item">
+                <a href="layout-default.html">Default</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="layout-single.html">Single</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="layout-mini.html">Mini</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="layout-horizontal.html">Horizontal</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="layout-transparent.html">Transparent</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="layout-without-header.html">Without Header</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="layout-rtl.html">RTL</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="layout-dark.html">Dark</a>
+              </li>
+
+              <div class="kk-sidebar__section">Sales &amp; Invoicing</div>
+              <li class="kk-sidebar__item">
+                <a href="customers.html">Customers</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="customer-details.html">Customer Details</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="customer-statements.html">Customer Statements</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="quotations.html">Quotations</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="proforma-invoices.html">Proforma Invoices</a>
+              </li>
+              <li class="kk-sidebar__item active">
+                <a href="invoices.html">Invoices</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="create-invoice.html">Create Invoice</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="invoice-details.html">Invoice Details</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="invoice-templates.html">Invoice Templates</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="recurring-invoices.html">Recurring Invoices</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="delivery-challans.html">Delivery Challans</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="credit-notes.html">Credit Notes</a>
+              </li>
+
+              <div class="kk-sidebar__section">Inventory &amp; Purchases</div>
+              <li class="kk-sidebar__item">
+                <a href="products.html">Products</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="services.html">Services</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="categories.html">Categories</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="units.html">Units</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="inventory.html">Inventory</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="vendors.html">Vendors</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="suppliers.html">Suppliers</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="bills.html">Bills</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="bill-payments.html">Bill Payments</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="purchases.html">Purchases</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="purchase-orders.html">Purchase Orders</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="debit-notes.html">Debit Notes</a>
+              </li>
+
+              <div class="kk-sidebar__section">Finance &amp; Accounts</div>
+              <li class="kk-sidebar__item">
+                <a href="expenses.html">All Expenses</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="expense-categories.html">Expense Categories</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="recurring-expenses.html">Recurring Expenses</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="vendor-expenses.html">Vendor Expenses</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="incomes.html">Incomes</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="payments.html">Payments</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="payments-received.html">Payments Received</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="online-payments.html">Online Payments</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="refunds.html">Refunds</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="bank-accounts.html">Bank Accounts</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="bank-transactions.html">Bank Transactions</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="bank-reconciliation.html">Bank Reconciliation</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="money-transfer.html">Money Transfer</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="transactions.html">Transactions</a>
+              </li>
+
+              <div class="kk-sidebar__section">Manage &amp; Operations</div>
+              <li class="kk-sidebar__item">
+                <a href="users.html">Users</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="roles-permissions.html">Roles &amp; Permissions</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="delete-account-requests.html">Delete Account Request</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="contact-messages.html">Contact Messages</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="tickets.html">Tickets</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="ticket-lists.html">Ticket Lists</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="ticket-kanban.html">Ticket Kanban</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="ticket-details.html">Ticket Details</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="audit-logs.html">Audit Logs</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="membership.html">Membership</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="membership-plans.html">Membership Plans</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="membership-addons.html">Membership Addons</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="subscribers.html">Subscribers</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="transactions-admin.html">Transactions</a>
+              </li>
+
+              <div class="kk-sidebar__section">Administration</div>
+              <li class="kk-sidebar__item">
+                <a href="reports-admin.html">Reports</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="sales-reports.html">Sales Reports</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="sales-orders.html">Sales Orders</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="sales-return.html">Sales Return</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="purchase-reports.html">Purchases</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="purchase-orders-report.html">Purchase Orders</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="purchase-returns.html">Purchase Returns</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="quotations-report.html">Quotation</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="inventory-reports.html">Inventory Reports</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="low-stock.html">Low Stock</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="stock-history.html">Stock History</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="stock-summary.html">Stock Summary</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="best-seller.html">Best Seller</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="sold-stock.html">Sold Stock</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="payment-summary.html">Payment Summary</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="taxes.html">Taxes</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="expense-reports.html">Expense Reports</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="income-reports.html">Income Reports</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="profit-loss.html">Profit &amp; Loss</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="balance-sheet.html">Balance Sheet</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="trial-balance.html">Trial Balance</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="cash-flow.html">Cash Flow</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="account-statement.html">Account Statement</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="annual-report.html">Annual Report</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="user-reports.html">User Reports</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="customer-due-report.html">Customer Due Report</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="supplier-report.html">Supplier</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="customer-reports.html">Customer Reports</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="report-builder.html">Report Builder</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="saved-reports.html">Saved Reports</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="settings.html">Settings</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="general-settings.html">General Settings</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="company-settings.html">Company Settings</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="account-settings.html">Account Settings</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="plans-billing.html">Plans &amp; Billing</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="notifications-settings.html">Notifications</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="integrations.html">Integrations</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="website-settings.html">Website Settings</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="localization.html">Localization</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="prefixes.html">Prefixes</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="preference.html">Preference</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="seo-setup.html">SEO Setup</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="language.html">Language</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="maintenance-mode.html">Maintenance Mode</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="authentication-settings.html">Authentication</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="ai-configuration.html">AI Configuration</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="appearance.html">Appearance</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="plugin-manager.html">Plugin Manager</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="app-settings.html">App Settings</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="invoice-settings.html">Invoice Settings</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="invoice-templates-settings.html">Invoice Templates</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="esignatures.html">eSignatures</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="barcode.html">Barcode</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="thermal-printer.html">Thermal Printer</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="custom-fields.html">Custom Fields</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="saas-settings.html">SaaS Settings</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="system-settings.html">System Settings</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="email-settings.html">Email Settings</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="email-templates.html">Email Templates</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="sms-gateways.html">SMS Gateways</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="gdpr-cookies.html">GDPR Cookies</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="finance-settings.html">Finance Settings</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="payment-methods.html">Payment Methods</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="bank-accounts-settings.html">Bank Accounts</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="tax-rates.html">Tax Rates</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="tax-groups.html">Tax Groups</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="currencies.html">Currencies</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="other-settings.html">Other Settings</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="custom-css.html">Custom CSS</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="custom-js.html">Custom JS</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="sitemap.html">Sitemap</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="api-keys.html">API Keys</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="webhooks.html">Webhooks</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="storage.html">Storage</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="cronjob.html">Cronjob</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="clear-cache.html">Clear Cache</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="system-backup.html">System Backup</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="database-backup.html">Database Backup</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="system-update.html">System Update</a>
+              </li>
+
+              <div class="kk-sidebar__section">CMS</div>
+              <li class="kk-sidebar__item">
+                <a href="cms-pages.html">Pages</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="blog-list.html">Blog List</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="blog-grid.html">Blog Grid</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="categories-cms.html">Categories</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="tags-cms.html">Tags</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="comments.html">Comments</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="locations.html">Locations</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="countries.html">Countries</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="states.html">States</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="cities.html">Cities</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="profile-cms.html">Profile</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="starter-page.html">Starter Page</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="gallery.html">Gallery</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="testimonials.html">Testimonials</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="faqs.html">FAQ's</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="pricing.html">Pricing</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="timeline.html">Timeline</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="coming-soon.html">Coming Soon</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="under-maintenance.html">Under Maintenance</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="under-construction.html">Under Construction</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="legal-pages.html">Legal Pages</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="privacy-policy.html">Privacy Policy</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="terms-conditions.html">Terms &amp; Conditions</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="refund-policy.html">Refund Policy</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="cookie-policy.html">Cookie Policy</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="license-agreement.html">License Agreement</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="compliance-notices.html">Compliance Notices</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="error-404.html">Error 404</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="error-500.html">Error 500</a>
+              </li>
+
+              <div class="kk-sidebar__section">Authentication</div>
+              <li class="kk-sidebar__item">
+                <a href="login.html">Login</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="register.html">Register</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="forgot-password.html">Forgot Password</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="reset-password.html">Reset Password</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="email-verification.html">Email Verification</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="two-step-verification.html">2 Step Verification</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="lock-screen.html">Lock Screen</a>
+              </li>
+
+              <div class="kk-sidebar__section">UI Pages</div>
+              <li class="kk-sidebar__item">
+                <a href="ui-base.html">Base UI</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="ui-advanced.html">Advanced UI</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="forms.html">Forms</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="tables.html">Tables</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="charts.html">Charts</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="icons.html">Icons</a>
+              </li>
+              <li class="kk-sidebar__item">
+                <a href="help.html">Help</a>
+              </li>
+            </ul>
+          </nav>
+        </aside>
+
+        <!-- Main content slot for child pages -->
+        <main class="kk-main">
+          <div class="kk-content">
+            {% block content %}
+            {% endblock %}
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <script src="../assets/js/app.js" defer></script>
+    {% block extra_scripts %}{% endblock %}
+  </body>
+</html>

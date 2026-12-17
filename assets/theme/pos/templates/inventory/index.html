@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="pos" data-brand="formint">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inventory — Operit POS</title>
+  <style>
+    @import '../../../assets/theme/pos/_index.scss';
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      display: flex;
+      flex-direction: column;
+      font-family: var(--op-pos-font-sans, 'Outfit', sans-serif);
+      background: hsl(var(--op-pos-paper));
+      min-height: 100vh;
+    }
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.75rem 1rem;
+      background: hsl(var(--op-pos-card));
+      border-bottom: 1px solid hsl(var(--op-pos-line));
+      flex-shrink: 0;
+    }
+    .page-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: var(--op-pos-space-lg);
+    }
+    .inventory-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+      gap: var(--op-pos-space-md);
+    }
+    .inventory-card {
+      background: hsl(var(--op-pos-card));
+      border-radius: var(--op-pos-radius-lg);
+      border: 1px solid hsl(var(--op-pos-line));
+      padding: var(--op-pos-space-md);
+      box-shadow: var(--op-pos-shadow-card);
+      transition: var(--op-pos-transition-standard);
+    }
+    .inventory-card:hover {
+      border-color: hsl(var(--op-pos-primary) / 0.3);
+      box-shadow: var(--op-pos-shadow-card-hover);
+    }
+    .inventory-card__top {
+      display: flex;
+      align-items: start;
+      gap: 0.75rem;
+      margin-bottom: var(--op-pos-space-sm);
+    }
+    .inventory-card__img {
+      width: 3rem;
+      height: 3rem;
+      border-radius: var(--op-pos-radius-md);
+      background: hsl(var(--op-pos-till-amber));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      flex-shrink: 0;
+    }
+    .inventory-card__info { flex: 1; min-width: 0; }
+    .inventory-card__name {
+      font-size: 0.875rem;
+      font-weight: 700;
+      color: hsl(var(--op-pos-ink));
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .inventory-card__sku {
+      font-family: var(--op-pos-font-mono);
+      font-size: 0.625rem;
+      color: hsl(var(--op-pos-muted));
+      margin-top: 0.125rem;
+    }
+    .inventory-card__stock {
+      display: flex;
+      align-items: center;
+      gap: 0.375rem;
+      margin-top: 0.75rem;
+      padding: 0.5rem;
+      border-radius: var(--op-pos-radius-md);
+      background: hsl(var(--op-pos-paper));
+      border: 1px solid hsl(var(--op-pos-line));
+    }
+    .inventory-card__stock-value {
+      font-size: 1rem;
+      font-weight: 800;
+      font-family: var(--op-pos-font-mono);
+      color: hsl(var(--op-pos-ink));
+    }
+    .inventory-card__reorder {
+      margin-top: var(--op-pos-space-sm);
+      display: flex;
+      gap: 0.375rem;
+    }
+    .inventory-card__reorder button {
+      flex: 1;
+      padding: 0.375rem;
+      border-radius: var(--op-pos-radius-md);
+      border: 1px solid hsl(var(--op-pos-line));
+      background: hsl(var(--op-pos-card));
+      color: hsl(var(--op-pos-ink));
+      cursor: pointer;
+      font-size: 0.6875rem;
+      font-weight: 600;
+      transition: var(--op-pos-transition-fast);
+      font-family: var(--op-pos-font-mono);
+      min-height: var(--op-pos-touch-min);
+    }
+    .inventory-card__reorder button:hover {
+      border-color: hsl(var(--op-pos-primary));
+      color: hsl(var(--op-pos-primary));
+    }
+    .inventory-card__reorder button--alert {
+      background: hsl(var(--op-pos-warning) / 0.1);
+      color: hsl(var(--op-pos-warning));
+      border-color: hsl(var(--op-pos-warning) / 0.3);
+    }
+    .progress-bar {
+      height: 0.375rem;
+      border-radius: 9999px;
+      background: hsl(var(--op-pos-line));
+      overflow: hidden;
+      margin-top: var(--op-pos-space-sm);
+    }
+    .progress-bar__fill {
+      height: 100%;
+      border-radius: 9999px;
+      transition: width 400ms ease;
+    }
+    .progress-bar__fill--safe { background: hsl(var(--op-pos-success)); }
+    .progress-bar__fill--low { background: hsl(var(--op-pos-warning)); }
+    .progress-bar__fill--critical { background: hsl(var(--op-pos-error)); }
+    .summary-bar {
+      display: flex;
+      gap: var(--op-pos-space-md);
+      padding: var(--op-pos-space-md);
+      background: hsl(var(--op-pos-card));
+      border-radius: var(--op-pos-radius-lg);
+      border: 1px solid hsl(var(--op-pos-line));
+      margin-bottom: var(--op-pos-space-lg);
+      box-shadow: var(--op-pos-shadow-card);
+      flex-wrap: wrap;
+    }
+    .summary-item {
+      flex: 1;
+      min-width: 8rem;
+    }
+    .summary-item__label {
+      font-size: 0.5625rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: hsl(var(--op-pos-muted));
+      font-family: var(--op-pos-font-mono);
+      margin-bottom: 0.25rem;
+    }
+    .summary-item__value {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: hsl(var(--op-pos-ink));
+      font-family: var(--op-pos-font-mono);
+    }
+    .summary-item__sub {
+      font-size: 0.625rem;
+      color: hsl(var(--op-pos-muted));
+      font-family: var(--op-pos-font-mono);
+    }
+  </style>
+</head>
+<body>
+  <div class="op-pos-sidebar">
+    <div class="op-pos-sidebar__item" title="Register">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+      <span class="op-pos-sidebar__label">Register</span>
+    </div>
+    <div class="op-pos-sidebar__item" title="Products">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+      <span class="op-pos-sidebar__label">Products</span>
+    </div>
+    <div class="op-pos-sidebar__item op-pos-sidebar__item--active" title="Inventory">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.5 12 12 12 12 12 20.5 12"/><line x1="12" y1="22" x2="12" y2="12"/></svg>
+      <span class="op-pos-sidebar__label">Inventory</span>
+    </div>
+    <div class="op-pos-sidebar__item" title="Customers">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      <span class="op-pos-sidebar__label">Customers</span>
+    </div>
+    <div class="op-pos-sidebar__item" title="Reports">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      <span class="op-pos-sidebar__label">Reports</span>
+    </div>
+    <div class="op-pos-sidebar__item" title="Settings">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H9a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 12.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H15a1.65 1.65 0 0 0 1-1.51V9a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V15a1.65 1.65 0 0 0 1.51 1H15"/></svg>
+      <span class="op-pos-sidebar__label">Settings</span>
+    </div>
+  </div>
+
+  <div class="page-header">
+    <div>
+      <div class="op-pos-topbar__brand" style="gap:0.75rem">
+        <div class="op-pos-topbar__logo">F</div>
+        <span>Operit POS</span>
+        <span style="font-size:0.6875rem;color:hsl(var(--op-pos-muted));font-family:var(--op-pos-font-mono)">/ Inventory</span>
+      </div>
+    </div>
+    <div style="display:flex;gap:0.5rem">
+      <button class="btn btn--outline" style="font-size:0.8125rem;padding:0.5rem 0.875rem;min-height:var(--op-pos-touch-min)">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Export
+      </button>
+      <button class="btn btn--primary" style="font-size:0.8125rem;padding:0.5rem 0.875rem;min-height:var(--op-pos-touch-min)">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Stock Count
+      </button>
+    </div>
+  </div>
+
+  <div class="page-body">
+    <div class="summary-bar">
+      <div class="summary-item">
+        <div class="summary-item__label">Total Items</div>
+        <div class="summary-item__value">186</div>
+        <div class="summary-item__sub">Across 42 products</div>
+      </div>
+      <div class="summary-item">
+        <div class="summary-item__label">Low Stock</div>
+        <div class="summary-item__value" style="color:hsl(var(--op-pos-warning))">8</div>
+        <div class="summary-item__sub">Need reorder</div>
+      </div>
+      <div class="summary-item">
+        <div class="summary-item__label">Out of Stock</div>
+        <div class="summary-item__value" style="color:hsl(var(--op-pos-error))">3</div>
+        <div class="summary-item__sub">Unavailable</div>
+      </div>
+      <div class="summary-item">
+        <div class="summary-item__label">Total Value</div>
+        <div class="summary-item__value">$4,280</div>
+        <div class="summary-item__sub">At cost price</div>
+      </div>
+    </div>
+
+    <div class="inventory-grid" id="inventory-grid"></div>
+  </div>
+
+  <script>
+    const inventory = [
+      { name: 'Espresso Beans', sku: 'INV-001', emoji: '🫘', qty: 250, reorderAt: 50, cost: 18.50 },
+      { name: 'Milk (Whole)', sku: 'INV-002', emoji: '🥛', qty: 30, reorderAt: 20, cost: 4.20 },
+      { name: 'Oat Milk', sku: 'INV-003', emoji: '🌾', qty: 15, reorderAt: 10, cost: 5.00 },
+      { name: 'Croissants', sku: 'INV-004', emoji: '🥐', qty: 40, reorderAt: 25, cost: 2.80 },
+      { name: 'Espresso Cups 12oz', sku: 'INV-005', emoji: '☕', qty: 100, reorderAt: 50, cost: 0.45 },
+      { name: 'Paper Napkins', sku: 'INV-006', emoji: '📄', qty: 500, reorderAt: 200, cost: 0.05 },
+      { name: 'Sugar Packets', sku: 'INV-007', emoji: '🍬', qty: 80, reorderAt: 50, cost: 0.02 },
+      { name: 'Chocolate Syrup', sku: 'INV-008', emoji: '🍫', qty: 8, reorderAt: 5, cost: 6.50 },
+      { name: 'Vanilla Syrup', sku: 'INV-009', emoji: '🌿', qty: 12, reorderAt: 5, cost: 6.50 },
+      { name: 'Plastic Lids 12oz', sku: 'INV-010', emoji: '🫙', qty: 200, reorderAt: 100, cost: 0.10 },
+      { name: 'Stirrers', sku: 'INV-011', emoji: '🥢', qty: 150, reorderAt: 100, cost: 0.01 },
+      { name: 'Takeout Bags', sku: 'INV-012', emoji: '🛍️', qty: 0, reorderAt: 50, cost: 0.20 },
+    ];
+
+    function stockPercent(item) {
+      return Math.min(100, (item.qty / (item.reorderAt * 4)) * 100);
+    }
+
+    function stockClass(item) {
+      if (item.qty <= 0) return 'critical';
+      if (item.qty <= item.reorderAt) return 'low';
+      return 'safe';
+    }
+
+    function renderInventory() {
+      const grid = document.getElementById('inventory-grid');
+      grid.innerHTML = '';
+      inventory.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'inventory-card';
+        const pct = stockPercent(item);
+        const cls = stockClass(item);
+        card.innerHTML = `
+          <div class="inventory-card__top">
+            <div class="inventory-card__img">${item.emoji}</div>
+            <div class="inventory-card__info">
+              <div class="inventory-card__name">${item.name}</div>
+              <div class="inventory-card__sku">SKU: ${item.sku} · Cost: $${item.cost.toFixed(2)}</div>
+            </div>
+          </div>
+          <div class="inventory-card__stock">
+            <span style="font-size:0.625rem;color:hsl(var(--op-pos-muted));font-family:var(--op-pos-font-mono);text-transform:uppercase;letter-spacing:0.06em">In Stock</span>
+            <span class="inventory-card__stock-value">${item.qty}</span>
+            <span style="font-size:0.5625rem;color:hsl(var(--op-pos-muted));font-family:var(--op-pos-font-mono)">units</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-bar__fill progress-bar__fill--${cls}" style="width:${pct}%"></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;margin-top:0.25rem">
+            <span style="font-size:0.5625rem;color:hsl(var(--op-pos-muted));font-family:var(--op-pos-font-mono)">Reorder at ${item.reorderAt}</span>
+            <span style="font-size:0.5625rem;font-weight:700;font-family:var(--op-pos-font-mono);color:hsl(var(--op-pos-${cls === 'safe' ? 'success' : cls === 'low' ? 'warning' : 'error'}))">${cls === 'safe' ? 'OK' : cls === 'low' ? 'LOW' : 'OUT'}</span>
+          </div>
+          ${item.qty <= item.reorderAt && item.qty > 0 ? `
+            <div class="inventory-card__reorder" style="margin-top:0.75rem">
+              <button class="inventory-card__reorder button--alert" style="border-color:hsl(var(--op-pos-warning));color:hsl(var(--op-pos-warning))">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:0.25rem"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                Reorder
+              </button>
+            </div>
+          ` : ''}
+          ${item.qty <= 0 ? `
+            <div class="inventory-card__reorder" style="margin-top:0.75rem">
+              <button style="flex:1;background:hsl(var(--op-pos-error) / 0.1);color:hsl(var(--op-pos-error));border-color:hsl(var(--op-pos-error) / 0.3)">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:0.25rem"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                Out of Stock — Order Now
+              </button>
+            </div>
+          ` : ''}
+        `;
+        grid.appendChild(card);
+      });
+    }
+    renderInventory();
+  </script>
+</body>
+</html>

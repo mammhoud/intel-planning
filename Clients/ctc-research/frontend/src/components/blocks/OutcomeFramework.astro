@@ -1,0 +1,33 @@
+---
+import { cachedSiteSettings } from '../../lib/api';
+import Card from '../ui/Card.astro';
+
+interface OutcomeItem {
+  title: string;
+  description: string;
+}
+
+let settings: unknown = {};
+try {
+  settings = await cachedSiteSettings();
+} catch { /* backend unreachable — default framework copy */ }
+const outcomeFramework =
+  (settings as unknown as {
+    outcome_framework?: { title?: string; subtitle?: string; outcomes?: OutcomeItem[] };
+  }).outcome_framework ?? {};
+const outcomes = outcomeFramework.outcomes ?? [];
+---
+
+<section class="outcome-framework" id="framework">
+  <h2>{outcomeFramework.title ?? 'Our Outcome Framework'}</h2>
+  <p>{outcomeFramework.subtitle ?? 'How we measure what matters.'}</p>
+  <div class="outcome-framework__grid">
+    {outcomes.map((item) => (
+      <Card
+        class="outcome-framework__card"
+        title={item.title}
+        subtitle={item.description}
+      />
+    ))}
+  </div>
+</section>

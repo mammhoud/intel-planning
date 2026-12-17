@@ -1,0 +1,22 @@
+---
+/**
+ * EventCard — one event in the calendar grid.
+ *
+ * The markup comes from `lib/event-markup.ts` so the static (SSR) card and the
+ * cards the filter island re-renders are byte-identical: same classes, same
+ * icons, no layout jump when the visitor searches.
+ */
+import { eventCardMarkup, type EventCardInput } from '@/lib/event-markup';
+
+interface Props {
+  event: EventCardInput;
+  index?: number;
+  /** Opt into the scroll-reveal animation (on for the SSR grid). */
+  reveal?: boolean;
+}
+
+const { event, index = 0, reveal = true } = Astro.props;
+const markup = eventCardMarkup(event, index, { reveal });
+---
+
+<Fragment set:html={markup} />

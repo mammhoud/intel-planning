@@ -1,0 +1,99 @@
+/* ═══════════════════════════════════════════════════════════════════
+   Component Standard: op-table — theme-agnostic BEM data table.
+   Consumes --op-token-* semantic aliases. Includes responsive wrapper.
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* ── Responsive wrapper ── */
+.op-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: var(--op-token-radius-lg);
+  box-shadow: var(--op-token-shadow-card);
+}
+
+/* ── Table ── */
+.op-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--op-token-card);
+  font-size: var(--op-token-text-sm);
+
+  thead th {
+    padding: var(--op-token-space-sm) var(--op-token-space-md);
+    text-align: left;
+    background: var(--op-token-neutral-1);
+    color: var(--op-token-ink);
+    font-weight: var(--op-token-weight-semibold);
+    font-size: var(--op-token-text-xs);
+    text-transform: uppercase;
+    letter-spacing: var(--op-token-tracking-wide);
+    white-space: nowrap;
+    border-bottom: 1px solid var(--op-token-line);
+  }
+
+  tbody td {
+    padding: var(--op-token-space-sm) var(--op-token-space-md);
+    color: var(--op-token-muted);
+    border-bottom: 1px solid var(--op-token-line);
+    vertical-align: middle;
+  }
+
+  tbody tr {
+    transition: background var(--op-token-transition-fast);
+    &:hover { background: hsl(var(--op-default-primary) / 0.04); }
+    &:last-child td { border-bottom: 0; }
+  }
+
+  tfoot th,
+  tfoot td {
+    padding: var(--op-token-space-sm) var(--op-token-space-md);
+    background: var(--op-token-neutral-1);
+    color: var(--op-token-ink);
+    font-weight: var(--op-token-weight-semibold);
+    border-top: 2px solid var(--op-token-line);
+  }
+
+  /* ── Variations ── */
+  &--striped tbody tr:nth-child(even) {
+    background: var(--op-token-neutral-1);
+  }
+
+  &--bordered {
+    th, td { border: 1px solid var(--op-token-line); }
+  }
+
+  &--compact {
+    thead th,
+    tbody td { padding: var(--op-token-space-xs) var(--op-token-space-sm); }
+    font-size: var(--op-token-text-xs);
+  }
+
+  &--hover tbody tr { cursor: pointer; }
+}
+
+/* ── Cell modifiers ── */
+.op-table__cell {
+  &--numeric {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    font-family: var(--op-token-font-mono);
+  }
+
+  &--mono {
+    font-family: var(--op-token-font-mono);
+    font-size: var(--op-token-text-xs);
+  }
+
+  &--truncate {
+    max-width: 12rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &--actions {
+    display: flex;
+    gap: 0.25rem;
+    white-space: nowrap;
+  }
+}

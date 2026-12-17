@@ -1,0 +1,190 @@
+/* ═══════════════════════════════════════════════════════════════════
+   Variation: theme — page + card rhythm
+     BEM blocks: .op-theme-page · .op-theme-page__head · .op-theme-card
+     Measured from the reference's dashboard/invoice screens (2026-11-03):
+     cards sit on the canvas with a 16–20px body inset and the three-value
+     shadow scale; section spacing follows the 12/16/20px rhythm.
+     Tokens only — no hex, logical properties only.
+   ═══════════════════════════════════════════════════════════════════ */
+
+.op-theme-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--op-theme-space-xl);
+  padding: var(--op-theme-space-xl);
+  max-inline-size: var(--op-theme-content-max);
+
+  @include op-theme-up('lg') {
+    padding: var(--op-theme-space-2xl);
+  }
+
+  &__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--op-theme-space-md);
+
+    &-text {
+      display: flex;
+      flex-direction: column;
+      gap: var(--op-theme-space-xs);
+      min-inline-size: 0;
+    }
+  }
+
+  &__title {
+    margin: 0;
+    font-family: var(--op-theme-font-display);
+    font-size: 1.375rem;
+    line-height: 1.25;
+    font-weight: 700;
+    color: hsl(var(--op-theme-ink));
+    overflow-wrap: anywhere;
+
+    @include op-theme-up('lg') {
+      font-size: 1.5rem;
+    }
+  }
+
+  &__lede {
+    margin: 0;
+    max-inline-size: 62ch;
+    color: hsl(var(--op-theme-muted));
+    font-size: 0.9375rem;
+    line-height: 1.55;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--op-theme-space-sm);
+  }
+
+  &__grid {
+    display: grid;
+    gap: var(--op-theme-space-lg);
+    grid-template-columns: minmax(0, 1fr);
+
+    @include op-theme-up('md') {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    @include op-theme-up('laptop') {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+}
+
+.op-theme-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--op-theme-space-md);
+  padding: var(--op-theme-space-lg);
+  background: hsl(var(--op-theme-card));
+  color: hsl(var(--op-theme-ink));
+  border: 1px solid hsl(var(--op-theme-line));
+  border-radius: var(--op-theme-radius-lg);
+  box-shadow: var(--op-theme-shadow-card);
+  min-inline-size: 0;
+
+  &--flush {
+    padding: 0;
+    overflow: hidden;
+  }
+
+  &--interactive {
+    transition: box-shadow var(--op-theme-transition-standard),
+      transform var(--op-theme-transition-standard);
+
+    @media (hover: hover) {
+      &:hover {
+        box-shadow: var(--op-theme-shadow-modal);
+        transform: translateY(-1px);
+      }
+    }
+  }
+
+  &__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--op-theme-space-sm);
+    padding-block-end: var(--op-theme-space-md);
+    border-block-end: 1px solid hsl(var(--op-theme-line));
+
+    &--flush {
+      padding: var(--op-theme-space-lg) var(--op-theme-space-lg) var(--op-theme-space-md);
+      border-block-end: 0;
+    }
+  }
+
+  &__title {
+    margin: 0;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: hsl(var(--op-theme-ink));
+  }
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--op-theme-space-sm);
+    min-inline-size: 0;
+  }
+
+  /* KPI value + delta, the reference's stat-card shape */
+  &__metric {
+    display: flex;
+    align-items: baseline;
+    gap: var(--op-theme-space-sm);
+    font-family: var(--op-theme-font-sans);
+    font-size: 1.625rem;
+    font-weight: 700;
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+    color: hsl(var(--op-theme-ink));
+  }
+
+  &__delta {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: hsl(var(--op-theme-success));
+
+    &--down {
+      color: hsl(var(--op-theme-error));
+    }
+
+    &--flat {
+      color: hsl(var(--op-theme-muted));
+    }
+  }
+
+  &__foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--op-theme-space-sm);
+    padding-block-start: var(--op-theme-space-md);
+    border-block-start: 1px solid hsl(var(--op-theme-line));
+    color: hsl(var(--op-theme-muted));
+    font-size: 0.8125rem;
+  }
+}
+
+/* Section wrapper: the report/dashboard bands between cards */
+.op-theme-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--op-theme-space-md);
+  padding-block: var(--op-theme-section-lg);
+
+  &__title {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    color: hsl(var(--op-theme-ink));
+  }
+}

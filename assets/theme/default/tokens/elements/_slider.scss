@@ -1,0 +1,16 @@
+.op-slider__area{
+    flex-wrap: nowrap;
+    .single-slider{
+        margin: 0 15px;
+    }
+    &.op-card--slider-1{
+        .single-slider{
+            
+        }
+    }
+    &.op-card--slider-2{
+        .single-slider{
+
+        }
+    }
+}

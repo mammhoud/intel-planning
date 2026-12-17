@@ -1,0 +1,94 @@
+/* ═══════════════════════════════════════════════════════════════════
+   Design System: Glassmorphism — frosted translucent surfaces, blur,
+   subtle borders, floating depth. Extends op-default-* tokens.
+   ═══════════════════════════════════════════════════════════════════ */
+
+:root {
+  --op-default-glass-blur: 16px;
+  --op-default-glass-bg: hsl(var(--op-default-card) / 0.6);
+  --op-default-glass-border: hsl(var(--op-default-card) / 0.2);
+  --op-default-glass-shadow: 0 8px 32px 0 hsl(var(--op-default-ink) / 0.15);
+}
+
+.op-default-glass {
+  &__panel {
+    background: var(--op-default-glass-bg);
+    backdrop-filter: blur(var(--op-default-glass-blur));
+    -webkit-backdrop-filter: blur(var(--op-default-glass-blur));
+    border: 1px solid var(--op-default-glass-border);
+    border-radius: var(--op-default-radius-xl);
+    box-shadow: var(--op-default-glass-shadow);
+    padding: 1.5rem;
+    transition: var(--op-default-transition-standard);
+
+    &:hover {
+      background: hsl(var(--op-default-card) / 0.7);
+      border-color: hsl(var(--op-default-primary) / 0.3);
+    }
+  }
+
+  &__card {
+    background: hsl(var(--op-default-card) / 0.4);
+    backdrop-filter: blur(12px);
+    border: 1px solid hsl(var(--op-default-card) / 0.15);
+    border-radius: var(--op-default-radius-lg);
+    box-shadow: 0 4px 16px 0 hsl(var(--op-default-ink) / 0.08);
+    padding: 1.25rem;
+    transition: var(--op-default-transition-slow);
+
+    &:hover {
+      transform: translateY(-0.25rem);
+      box-shadow: 0 8px 32px 0 hsl(var(--op-default-ink) / 0.12);
+    }
+  }
+
+  &__nav {
+    background: hsl(var(--op-default-card) / 0.7);
+    backdrop-filter: blur(20px);
+    border: 1px solid hsl(var(--op-default-card) / 0.2);
+    border-radius: var(--op-default-radius-full);
+    padding: 0.5rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    box-shadow: 0 4px 24px 0 hsl(var(--op-default-ink) / 0.1);
+
+    a {
+      padding: 0.5rem 1rem;
+      border-radius: var(--op-default-radius-full);
+      font-size: 0.875rem;
+      color: hsl(var(--op-default-muted));
+      transition: var(--op-default-transition-standard);
+      &:hover {
+        background: hsl(var(--op-default-primary) / 0.1);
+        color: hsl(var(--op-default-primary));
+      }
+      &.active {
+        background: hsl(var(--op-default-primary));
+        color: hsl(var(--op-default-card));
+      }
+    }
+  }
+
+  &__hero {
+    position: relative;
+    overflow: hidden;
+    background: var(--op-default-gradient-primary, hsl(var(--op-default-ink)));
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+        circle at 30% 50%,
+        hsl(var(--op-default-primary) / 0.3),
+        transparent 60%
+      );
+    }
+
+    .op-default-glass__panel {
+      position: relative;
+      z-index: 1;
+    }
+  }
+}

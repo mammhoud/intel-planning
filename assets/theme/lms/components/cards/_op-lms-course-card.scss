@@ -1,0 +1,164 @@
+/* ═══════════════════════════════════════════════════════════════════
+   LMS Component: op-lms-course-card — BEM course card for LMS theme.
+   Uses op-lms-* tokens. Soft pastel surfaces with elevated shadows.
+   ═══════════════════════════════════════════════════════════════════ */
+
+.op-lms-course-card {
+  overflow: hidden;
+  box-shadow: var(--op-lms-shadow-card);
+  border-radius: var(--op-lms-radius-lg);
+  background: hsl(var(--op-lms-card));
+  position: relative;
+  height: 100%;
+  transition: all var(--op-lms-transition-slow);
+
+  &:hover {
+    box-shadow: var(--op-lms-shadow-card-hover);
+    transform: translateY(-0.25rem);
+
+    .op-lms-course-card__img a img {
+      transform: scale(1.05);
+    }
+  }
+
+  &__img {
+    position: relative;
+    overflow: hidden;
+
+    a {
+      display: block;
+      img {
+        width: 100%;
+        height: 12.5rem;
+        object-fit: cover;
+        border-radius: var(--op-lms-radius-lg) var(--op-lms-radius-lg) 0 0;
+        transition: var(--op-lms-transition-slow);
+      }
+    }
+  }
+
+  &__badge {
+    position: absolute;
+    top: 0.75rem;
+    left: 0.75rem;
+    z-index: 1;
+  }
+
+  &__body {
+    padding: 1.5rem;
+  }
+
+  &__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.5rem;
+  }
+
+  &__rating {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    color: hsl(var(--op-lms-mark));
+    font-size: 0.875rem;
+  }
+
+  &__bookmark {
+    a {
+      width: 2rem;
+      height: 2rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--op-lms-radius-full);
+      background: hsl(var(--op-lms-primary-light));
+      color: hsl(var(--op-lms-primary));
+      transition: var(--op-lms-transition-standard);
+      &:hover {
+        background: hsl(var(--op-lms-primary));
+        color: hsl(var(--op-lms-card));
+      }
+    }
+  }
+
+  &__title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin-bottom: 0.625rem;
+    line-height: 1.4;
+
+    a {
+      color: hsl(var(--op-lms-ink));
+      transition: var(--op-lms-transition-standard);
+      &:hover { color: hsl(var(--op-lms-primary)); }
+    }
+  }
+
+  &__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    list-style: none;
+    margin: 0 0 1rem;
+    padding: 0;
+
+    li {
+      display: flex;
+      align-items: center;
+      gap: 0.375rem;
+      font-size: 0.8125rem;
+      color: hsl(var(--op-lms-muted));
+    }
+  }
+
+  &__bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 0.75rem;
+    border-top: 1px solid hsl(var(--op-lms-line));
+  }
+
+  &__price {
+    display: flex;
+    align-items: baseline;
+    gap: 0.375rem;
+
+    .current {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: hsl(var(--op-lms-primary));
+    }
+    .original {
+      font-size: 0.875rem;
+      text-decoration: line-through;
+      color: hsl(var(--op-lms-muted));
+    }
+    .free {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: hsl(var(--op-lms-success));
+    }
+  }
+
+  /* ── Variations ── */
+  &--list {
+    display: flex;
+    .op-lms-course-card__img {
+      flex: 0 0 40%;
+      a img {
+        height: 100%;
+        border-radius: var(--op-lms-radius-lg) 0 0 var(--op-lms-radius-lg);
+      }
+    }
+    .op-lms-course-card__body {
+      flex: 1;
+    }
+  }
+
+  &--minimal {
+    background: transparent;
+    box-shadow: none;
+    border: 1px solid hsl(var(--op-lms-line));
+  }
+}

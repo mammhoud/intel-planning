@@ -1,0 +1,57 @@
+// Operit Custom Platform Research — Design Token Bridge
+// Calm Blue/Teal — the one locked palette.
+//
+// This file must mirror frontend/src/styles/globals.css :root exactly.
+// globals.css is canonical; nothing here may introduce a second hue.
+// Surfaces that cannot load the site bundle (Wagtail admin, emails,
+// standalone fragments) read these tokens through the ctc-* namespace.
+//
+// Palette: teal primary, violet accent, cool slate neutrals.
+
+:root {
+  // ── Neutrals ──
+  --fu-paper: 210 30% 98%;        // #F8FAFB — cool slate sheet
+  --fu-ink: 222 16% 15%;          // #20242C — deep navy ink
+  --fu-muted: 222 10% 45%;        // #676E7E — body grey-blue
+  --fu-line: 213 16% 87%;         // #D9DDE3 — structural rule
+  --fu-card: 0 0% 100%;           // #FFFFFF — surface
+
+  // ── Accents ──
+  --fu-link: 187 55% 32%;         // #25747E — calm teal (primary)
+  --fu-link-dark: 187 48% 25%;    // #21575E — teal pressed/hover
+  --fu-mark: 244 48% 57%;         // #645DC6 — soft periwinkle (accent)
+  --fu-live: 180 42% 26%;         // #265E5E — secondary teal / status
+
+  // ── Mechanical furniture ──
+  --fu-frame: 2px;
+  --fu-offset: 4px;
+  --fu-transition: 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+
+  --font-display: 'Archivo Black', 'Arial Black', sans-serif;
+  --font-sans: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', 'Courier New', monospace;
+}
+
+:root,
+.ctc-theme {
+  --ctc-primary: hsl(var(--fu-link));
+  --ctc-primary-dark: hsl(var(--fu-link-dark));
+  --ctc-secondary: hsl(var(--fu-ink));
+  --ctc-accent: hsl(var(--fu-mark));
+  --ctc-paper: hsl(var(--fu-paper));
+  --ctc-surface: hsl(var(--fu-card));
+  --ctc-ink: hsl(var(--fu-ink));
+  --ctc-muted: hsl(var(--fu-muted));
+  --ctc-line: hsl(var(--fu-line));
+  --ctc-shadow: 4px 4px 0 0 hsl(var(--fu-ink));
+}
+
+.ctc-theme {
+  color: var(--ctc-ink);
+  background: var(--ctc-paper);
+}
+
+.ctc-theme__link {
+  color: hsl(var(--fu-link));
+  &:hover, &:focus-visible { color: hsl(var(--fu-link-dark)); }
+}

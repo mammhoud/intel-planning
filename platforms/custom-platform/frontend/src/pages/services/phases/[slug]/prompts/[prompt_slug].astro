@@ -1,0 +1,34 @@
+---
+// Implementation prompt page — backend-rendered.
+//
+// The Django road serves /services/phases/<slug>/prompts/<prompt_slug>/ as a
+// real Wagtail page (`service_prompt`), so the Astro road renders the prompt
+// fragment (keyed by `prompt_slug`) through the same endpoint. The pre-2026-12-05
+// behaviour (301 → /about/services/ → /services/) dropped these documents on
+// one road and added a two-hop chain on the other.
+import { cachedPageData, fetchPageList } from '@/lib/api';
+import BackendPage from '@/components/BackendPage.astro';
+
+export async function getStaticPaths() {
+  let list;
+  try {
+    list = await fetchPageList();
+  } catch {
+    return [];
+  }
+  const promptPages = list.pages.filter((page) => page.type === 'PromptPage');
+  const paths: { params: { slug: string; prompt_slug: string } }[] = [];
+  for (const prompt of promptPages) {
+    try {
+      const promptData = await cachedPageData(prompt.slug);
+      const phase = promptData.phase;
+      if (phase?.slug) paths.push({ params: { slug: phase.slug, prompt_slug: prompt.slug } });
+    } catch { /* skip incomplete content */ }
+  }
+  return paths;
+}
+
+const { prompt_slug: promptSlug } = Astro.params;
+---
+
+<BackendPage slug={promptSlug!} />

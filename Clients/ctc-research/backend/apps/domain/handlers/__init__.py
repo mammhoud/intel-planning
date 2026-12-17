@@ -1,0 +1,1 @@
+"""Domain handlers namespace — reconstructed."""

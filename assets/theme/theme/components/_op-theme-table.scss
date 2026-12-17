@@ -1,0 +1,193 @@
+/* ═══════════════════════════════════════════════════════════════════
+   Variation: theme — table-first data surface
+     BEM blocks: .op-theme-table · .op-theme-table-toolbar
+     Measured rhythm (2026-11-03): 12–16px cell padding, header uppercase
+     12px/600, status chips inline in the row, totals row at the foot.
+     Below 992px the table switches to card mode (G5) — one card per row,
+     labelled by `data-label` on each cell.
+   ═══════════════════════════════════════════════════════════════════ */
+
+.op-theme-table-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--op-theme-space-sm);
+  padding: var(--op-theme-space-md) var(--op-theme-space-lg);
+  border-block-end: 1px solid hsl(var(--op-theme-line));
+  background: hsl(var(--op-theme-card));
+
+  &__search {
+    flex: 1 1 14rem;
+    min-inline-size: 0;
+  }
+
+  &__filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--op-theme-space-xs);
+  }
+}
+
+.op-theme-table-wrap {
+  inline-size: 100%;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  container-type: inline-size;
+  container-name: theme-table;
+}
+
+.op-theme-table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  color: hsl(var(--op-theme-ink));
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+
+  &__caption {
+    caption-side: top;
+    padding: var(--op-theme-space-sm) var(--op-theme-space-lg);
+    text-align: start;
+    color: hsl(var(--op-theme-muted));
+    font-size: 0.8125rem;
+  }
+
+  thead th {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 1;
+    padding: var(--op-theme-space-sm) var(--op-theme-table-cell-padding);
+    background: hsl(var(--op-theme-card));
+    color: hsl(var(--op-theme-muted));
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-align: start;
+    white-space: nowrap;
+    border-block-end: 1px solid hsl(var(--op-theme-line));
+
+    &[data-align='end'] {
+      text-align: end;
+    }
+  }
+
+  tbody td {
+    padding: var(--op-theme-table-cell-padding);
+    block-size: var(--op-theme-table-row-height);
+    border-block-end: 1px solid hsl(var(--op-theme-line));
+    vertical-align: middle;
+    text-align: start;
+
+    &[data-align='end'],
+    &[data-type='money'],
+    &[data-type='number'] {
+      text-align: end;
+      white-space: nowrap;
+    }
+
+    &[data-type='date'] {
+      white-space: nowrap;
+    }
+  }
+
+  tbody tr:last-child td {
+    border-block-end: 0;
+  }
+
+  @media (hover: hover) {
+    tbody tr:hover td {
+      background: hsl(var(--op-theme-paper));
+    }
+  }
+
+  tfoot td {
+    padding: var(--op-theme-space-md) var(--op-theme-table-cell-padding);
+    font-weight: 700;
+    border-block-start: 1px solid hsl(var(--op-theme-line));
+    text-align: start;
+
+    &[data-align='end'] {
+      text-align: end;
+    }
+  }
+
+  &--compact {
+    tbody td {
+      block-size: 2.25rem;
+      padding-block: 0.4rem;
+    }
+  }
+
+  /* Selection + primary column emphasis */
+  tbody tr[aria-selected='true'] td {
+    background: hsl(var(--op-theme-primary-light));
+  }
+
+  td[data-primary] {
+    font-weight: 600;
+    color: hsl(var(--op-theme-ink));
+  }
+
+  /* ── Card mode: below the tablet breakpoint, one card per row (G5) ── */
+  @include op-theme-down('tab') {
+    thead {
+      /* Header stays available to assistive tech, not painted. */
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    tbody tr {
+      display: grid;
+      gap: var(--op-theme-space-xs);
+      padding: var(--op-theme-space-md);
+      margin-block-end: var(--op-theme-space-sm);
+      background: hsl(var(--op-theme-card));
+      border: 1px solid hsl(var(--op-theme-line));
+      border-radius: var(--op-theme-radius-lg);
+      box-shadow: var(--op-theme-shadow-card);
+    }
+
+    tbody td {
+      display: grid;
+      grid-template-columns: minmax(6.5rem, 40%) minmax(0, 1fr);
+      gap: var(--op-theme-space-sm);
+      align-items: baseline;
+      block-size: auto;
+      padding: var(--op-theme-space-xs) 0;
+      border-block-end: 1px dashed hsl(var(--op-theme-line));
+      text-align: end;
+
+      &::before {
+        content: attr(data-label);
+        text-align: start;
+        color: hsl(var(--op-theme-muted));
+        font-size: 0.6875rem;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+
+      &:last-child {
+        border-block-end: 0;
+      }
+    }
+
+    tfoot {
+      display: block;
+      padding: var(--op-theme-space-md);
+      border: 1px solid hsl(var(--op-theme-line));
+      border-radius: var(--op-theme-radius-lg);
+
+      tr,
+      td {
+        display: block;
+        border: 0;
+        text-align: start;
+      }
+    }
+  }
+}

@@ -1,0 +1,11 @@
+/* ═══════════════════════════════════════════════════════════════════
+   CRM Theme Index — imports all tokens and BEM components.
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* ── Tokens ── */
+@import 'tokens/op-crm-theme';
+
+/* ── BEM Components ── */
+@import 'components/tables/op-crm-table';
+@import 'components/pipeline/op-crm-pipeline';
+@import 'components/cards/op-crm-contact-card';

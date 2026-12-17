@@ -1,0 +1,26 @@
+---
+const { research } = Astro.props;
+---
+<div class="research-actions">
+  <div class="research-actions__vote">
+    <button class="vote-btn vote-btn--up" data-vote="up">▲ Up</button>
+    <span class="vote-count">{research.total_votes}</span>
+    <button class="vote-btn vote-btn--down" data-vote="down">▼ Down</button>
+  </div>
+  <div class="research-actions__share">
+    <button class="share-btn" data-platform="twitter">𝕏</button>
+    <button class="share-btn" data-platform="linkedin">in</button>
+    <button class="share-btn" data-platform="copy">📋</button>
+  </div>
+</div>
+
+<style>
+  .research-actions { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; padding: 1rem 0; border-top: 1px solid hsl(var(--fu-line)); }
+  .research-actions__vote { display: flex; align-items: center; gap: 0.5rem; }
+  .vote-btn { background: hsl(var(--fu-paper)); border: 2px solid hsl(var(--fu-ink)); cursor: pointer; padding: 0.4rem 0.75rem; font-family: var(--font-mono); font-size: 0.8rem; transition: all 0.15s; color: hsl(var(--fu-ink)); }
+  .vote-btn:hover { background: hsl(var(--fu-link)); color: hsl(var(--fu-paper)); border-color: hsl(var(--fu-link)); }
+  .vote-count { font-family: var(--font-mono); font-weight: 700; color: hsl(var(--fu-link)); font-size: 1.25rem; min-width: 2rem; text-align: center; }
+  .research-actions__share { display: flex; gap: 0.5rem; }
+  .share-btn { background: hsl(var(--fu-paper)); border: 2px solid hsl(var(--fu-line)); cursor: pointer; padding: 0.4rem 0.75rem; font-family: var(--font-mono); font-size: 0.8rem; transition: all 0.15s; color: hsl(var(--fu-ink)); }
+  .share-btn:hover { background: hsl(var(--fu-link)); color: hsl(var(--fu-paper)); border-color: hsl(var(--fu-link)); }
+</style>

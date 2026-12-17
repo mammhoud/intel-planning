@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center" style="min-height: calc(100vh - 56px)">
+  <div class="col-md-5 col-xl-4">
+    <div class="text-center mb-4">
+      <img class="mb-3" src="../assets/img/logo.svg" alt="Operit POS" width="48" height="48" />
+      <h1 class="h2 mb-1">Kanakku</h1>
+      <p class="text-secondary mb-0">Invoice and Billing Management</p>
+      <hr class="my-4" />
+    </div>
+
+    <div class="card border-0 shadow-sm">
+      <div class="card-body p-4">
+        <h4 class="mb-3">Sign in to your account</h4>
+
+        <form action="dashboard.html" method="get">
+          <div class="mb-3">
+            <label class="form-label" for="login-email">Email Address</label>
+            <input
+              type="email"
+              id="login-email"
+              class="form-control"
+              placeholder="admin@example.com"
+              value="john.smith@example.com"
+              required
+            />
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label" for="login-password">Password</label>
+            <input
+              type="password"
+              id="login-password"
+              class="form-control"
+              placeholder="Enter your password"
+              value="demo"
+              required
+            />
+          </div>
+
+          <div class="d-flex justify-content-between align-items-center mb-4">
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" id="login-remember" checked />
+              <label class="form-check-label" for="login-remember">Remember me</label>
+            </div>
+            <a href="forgot-password.html" class="text-primary text-decoration-none small">Forgot Password?</a>
+          </div>
+
+          <button type="submit" class="btn btn-primary w-100 mb-3">Sign In</button>
+
+          <div class="text-center">
+            <span class="text-secondary">Do not have an account? </span>
+            <a href="register.html" class="text-primary text-decoration-none">Sign Up</a>
+          </div>
+        </form>
+
+        <hr class="my-4" />
+
+        <div class="row justify-content-center">
+          <div class="col-12 text-center text-secondary small">
+            Demo credentials: <strong>admin@example.com</strong> / <strong>demo</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="text-center mt-4 mb-2 text-secondary">
+  (c) 2026 Kanakku, All Rights Reserved · Version : v2.1.8
+</div>
+{% endblock %}

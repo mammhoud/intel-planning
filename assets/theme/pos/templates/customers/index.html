@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="pos" data-brand="formint">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Customers — Operit POS</title>
+  <style>
+    @import '../../../assets/theme/pos/_index.scss';
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      display: flex;
+      flex-direction: column;
+      font-family: var(--op-pos-font-sans, 'Outfit', sans-serif);
+      background: hsl(var(--op-pos-paper));
+      min-height: 100vh;
+    }
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.75rem 1rem;
+      background: hsl(var(--op-pos-card));
+      border-bottom: 1px solid hsl(var(--op-pos-line));
+      flex-shrink: 0;
+    }
+    .page-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: var(--op-pos-space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--op-pos-space-lg);
+    }
+    .customers-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+      gap: var(--op-pos-space-md);
+    }
+    .customer-card {
+      background: hsl(var(--op-pos-card));
+      border-radius: var(--op-pos-radius-lg);
+      border: 1px solid hsl(var(--op-pos-line));
+      padding: var(--op-pos-space-md);
+      box-shadow: var(--op-pos-shadow-card);
+      transition: var(--op-pos-transition-standard);
+      cursor: pointer;
+    }
+    .customer-card:hover {
+      border-color: hsl(var(--op-pos-primary) / 0.3);
+      box-shadow: var(--op-pos-shadow-card-hover);
+    }
+    .customer-card__avatar {
+      width: 2.5rem;
+      height: 2.5rem;
+      border-radius: 50%;
+      background: hsl(var(--op-pos-primary-light));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      font-weight: 700;
+      color: hsl(var(--op-pos-primary));
+      margin-bottom: var(--op-pos-space-sm);
+      flex-shrink: 0;
+    }
+    .customer-card__name {
+      font-size: 0.875rem;
+      font-weight: 700;
+      color: hsl(var(--op-pos-ink));
+      margin-bottom: 0.125rem;
+    }
+    .customer-card__email {
+      font-size: 0.625rem;
+      color: hsl(var(--op-pos-muted));
+      font-family: var(--op-pos-font-mono);
+      margin-bottom: 0.5rem;
+      line-height: 1.4;
+    }
+    .customer-card__meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.625rem;
+      color: hsl(var(--op-pos-muted));
+      font-family: var(--op-pos-font-mono);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding-top: 0.5rem;
+      border-top: 1px solid hsl(var(--op-pos-line));
+    }
+    .customer-card__badge {
+      display: inline-block;
+      padding: 0.125rem 0.375rem;
+      border-radius: var(--op-pos-radius-sm);
+      font-size: 0.5625rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      background: hsl(var(--op-pos-success) / 0.1);
+      color: hsl(var(--op-pos-success));
+    }
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .search-input {
+      flex: 1;
+      min-width: 12rem;
+      padding: 0.375rem 0.75rem;
+      border: 1px solid hsl(var(--op-pos-line));
+      border-radius: var(--op-pos-radius-md);
+      background: hsl(var(--op-pos-card));
+      color: hsl(var(--op-pos-ink));
+      font-size: 0.75rem;
+      font-family: var(--op-pos-font-sans);
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375rem;
+      padding: 0.375rem 0.75rem;
+      border-radius: var(--op-pos-radius-md);
+      border: 1px solid transparent;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--op-pos-transition-fast);
+      font-family: var(--op-pos-font-sans);
+      min-height: var(--op-pos-touch-min);
+    }
+    .btn--primary {
+      background: hsl(var(--op-pos-primary));
+      color: hsl(var(--op-pos-card));
+      border-color: hsl(var(--op-pos-primary));
+    }
+    .btn--primary:hover { background: hsl(var(--op-pos-primary-dark)); }
+    .btn--outline {
+      background: transparent;
+      color: hsl(var(--op-pos-ink));
+      border-color: hsl(var(--op-pos-line));
+    }
+    .btn--outline:hover {
+      border-color: hsl(var(--op-pos-primary));
+      color: hsl(var(--op-pos-primary));
+    }
+  </style>
+</head>
+<body>
+  <div class="op-pos-sidebar">
+    <div class="op-pos-sidebar__item" title="Register">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+      <span class="op-pos-sidebar__label">Register</span>
+    </div>
+    <div class="op-pos-sidebar__item" title="Products">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+      <span class="op-pos-sidebar__label">Products</span>
+    </div>
+    <div class="op-pos-sidebar__item op-pos-sidebar__item--active" title="Customers">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      <span class="op-pos-sidebar__label">Customers</span>
+    </div>
+    <div class="op-pos-sidebar__item" title="Sales">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="16" y1="4" x2="16" y2="20"/><line x1="8" y1="4" x2="8" y2="20"/><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/></svg>
+      <span class="op-pos-sidebar__label">Sales</span>
+    </div>
+    <div class="op-pos-sidebar__item" title="Reports">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      <span class="op-pos-sidebar__label">Reports</span>
+    </div>
+    <div class="op-pos-sidebar__item" title="Settings">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H9a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 12.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H15a1.65 1.65 0 0 0 1-1.51V9a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V15a1.65 1.65 0 0 0 1.51 1H15"/></svg>
+      <span class="op-pos-sidebar__label">Settings</span>
+    </div>
+  </div>
+
+  <div class="page-header">
+    <div>
+      <div class="op-pos-topbar__brand" style="gap:0.75rem">
+        <div class="op-pos-topbar__logo">F</div>
+        <span>Operit POS</span>
+        <span style="font-size:0.6875rem;color:hsl(var(--op-pos-muted));font-family:var(--op-pos-font-mono)">/ Customers</span>
+      </div>
+    </div>
+    <div class="toolbar">
+      <input type="text" class="search-input" placeholder="Search customers…" id="search">
+      <button class="btn btn--primary">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Add Customer
+      </button>
+      <button class="btn btn--outline">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Export
+      </button>
+    </div>
+  </div>
+
+  <div class="page-body">
+    <div class="customers-grid" id="customers-grid"></div>
+    <div class="result-meta" style="text-align:center;font-size:0.6875rem;color:hsl(var(--op-pos-muted));font-family:var(--op-pos-font-mono);padding:var(--op-pos-space-sm) 0">
+      <span id="customer-count"></span> customers
+    </div>
+  </div>
+
+  <script>
+    const customers = [
+      { name: 'James Doe', email: 'james@example.com', orders: 24, spent: 12490.00, since: '2026-01-15', emoji: '👨' },
+      { name: 'Sarah Miller', email: 'sarah@example.com', orders: 18, spent: 8920.50, since: '2026-03-02', emoji: '👩' },
+      { name: 'Robert Kim', email: 'robert@example.com', orders: 12, spent: 3450.00, since: '2026-05-20', emoji: '👨' },
+      { name: 'Lisa Park', email: 'lisa@example.com', orders: 31, spent: 15890.00, since: '2025-11-10', emoji: '👩' },
+      { name: 'Tom Wilson', email: 'tom@example.com', orders: 7, spent: 890.00, since: '2026-08-01', emoji: '👨' },
+      { name: 'Anna Chen', email: 'anna@example.com', orders: 22, spent: 6780.00, since: '2026-02-14', emoji: '👩' },
+      { name: 'Mike Brown', email: 'mike@example.com', orders: 9, spent: 1560.00, since: '2026-06-05', emoji: '👨' },
+      { name: 'Emma Davis', email: 'emma@example.com', orders: 15, spent: 4230.00, since: '2026-04-10', emoji: '👩' },
+      { name: 'David Lee', email: 'david@example.com', orders: 5, spent: 340.00, since: '2026-09-01', emoji: '👨' },
+      { name: 'Sophia Wang', email: 'sophia@example.com', orders: 28, spent: 11200.00, since: '2026-01-28', emoji: '👩' },
+      { name: 'Kevin Martinez', email: 'kevin@example.com', orders: 11, spent: 2800.00, since: '2026-07-12', emoji: '👨' },
+      { name: 'Emily Taylor', email: 'emily@example.com', orders: 20, spent: 7850.00, since: '2026-03-22', emoji: '👩' },
+    ];
+
+    function renderCustomers(list) {
+      const grid = document.getElementById('customers-grid');
+      grid.innerHTML = '';
+      document.getElementById('customer-count').textContent = list.length;
+      if (list.length === 0) {
+        grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;text-align:center;padding:3rem;color:hsl(var(--op-pos-muted))"><div style="font-size:2rem;margin-bottom:0.5rem;opacity:0.3">👥</div><div>No customers found</div></div>`;
+        return;
+      }
+      list.forEach(c => {
+        const card = document.createElement('div');
+        card.className = 'customer-card';
+        card.innerHTML = `
+          <div class="customer-card__avatar">${c.emoji}</div>
+          <div class="customer-card__name">${c.name}</div>
+          <div class="customer-card__email">${c.email}</div>
+          <div class="customer-card__badge">VIP</div>
+          <div class="customer-card__meta">
+            <span>${c.orders} orders</span>
+            <span>$${c.spent.toLocaleString()}</span>
+          </div>
+        `;
+        card.addEventListener('click', () => alert(`Customer: ${c.name}\nEmail: ${c.email}\nOrders: ${c.orders}\nTotal Spent: $${c.spent.toLocaleString()}\nSince: ${c.since}`));
+        grid.appendChild(card);
+      });
+    }
+    renderCustomers(customers);
+
+    document.getElementById('search').addEventListener('input', (e) => {
+      const q = e.target.value.toLowerCase();
+      renderCustomers(customers.filter(c => c.name.toLowerCase().includes(q) || c.email.toLowerCase().includes(q)));
+    });
+  </script>
+</body>
+</html>

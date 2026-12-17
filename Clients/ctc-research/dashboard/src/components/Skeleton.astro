@@ -1,0 +1,91 @@
+---
+/** Skeleton — dashboard loading placeholders that match the real layout. */
+interface Props {
+  variant?: 'kpis' | 'table' | 'chart' | 'cards';
+  count?: number;
+  rows?: number;
+}
+const { variant = 'kpis', count = 4, rows = 6 } = Astro.props;
+---
+
+<div class:list={['sk', `sk--${variant}`]} aria-hidden="true" data-skeleton>
+  {variant === 'kpis' && (
+    <div class="sk__grid">
+      {Array.from({ length: count }).map(() => (
+        <div class="sk__card">
+          <span class="sk__line sk__line--xs"></span>
+          <span class="sk__line sk__line--lg"></span>
+          <span class="sk__line sk__line--sm"></span>
+        </div>
+      ))}
+    </div>
+  )}
+
+  {variant === 'table' && (
+    <div class="sk__panel">
+      {Array.from({ length: rows }).map(() => (
+        <div class="sk__row">
+          <span class="sk__line sk__line--md"></span>
+          <span class="sk__line sk__line--sm"></span>
+          <span class="sk__line sk__line--xs"></span>
+          <span class="sk__dot"></span>
+        </div>
+      ))}
+    </div>
+  )}
+
+  {variant === 'chart' && (
+    <div class="sk__panel sk__chart">
+      {Array.from({ length: 12 }).map((_, index) => (
+        <span class="sk__bar" style={`height:${28 + ((index * 17) % 58)}%`}></span>
+      ))}
+    </div>
+  )}
+
+  {variant === 'cards' && (
+    <div class="sk__grid">
+      {Array.from({ length: count }).map(() => (
+        <div class="sk__card sk__card--tall">
+          <span class="sk__line sk__line--xs"></span>
+          <span class="sk__line sk__line--md"></span>
+          <span class="sk__line sk__line--sm"></span>
+          <span class="sk__line sk__line--sm"></span>
+        </div>
+      ))}
+    </div>
+  )}
+</div>
+
+<style is:global>
+  .sk { display: block; }
+  .sk__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 0.9rem; }
+  .sk__panel { border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); padding: 1rem; display: flex; flex-direction: column; gap: 0.8rem; }
+  .sk__card { border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); padding: 1rem; display: flex; flex-direction: column; gap: 0.6rem; }
+  .sk__card--tall { min-height: 150px; }
+  .sk__row { display: flex; align-items: center; gap: 0.8rem; }
+
+  .sk__line, .sk__dot, .sk__bar {
+    display: block;
+    border-radius: 6px;
+    background: linear-gradient(90deg, #1b242c 25%, #253340 37%, #1b242c 63%);
+    background-size: 400% 100%;
+    animation: sk-shimmer 1.4s ease-in-out infinite;
+  }
+  .sk__line { height: 10px; width: 100%; }
+  .sk__line--lg { height: 26px; width: 46%; }
+  .sk__line--md { width: 55%; }
+  .sk__line--sm { width: 32%; }
+  .sk__line--xs { width: 18%; height: 8px; }
+  .sk__dot { width: 22px; height: 22px; border-radius: 50%; margin-left: auto; }
+  .sk__chart { flex-direction: row; align-items: flex-end; height: 220px; gap: 0.55rem; }
+  .sk__bar { flex: 1; }
+
+  @keyframes sk-shimmer {
+    0% { background-position: 100% 0; }
+    100% { background-position: 0 0; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sk__line, .sk__dot, .sk__bar { animation: none; }
+  }
+</style>

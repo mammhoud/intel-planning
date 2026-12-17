@@ -1,0 +1,44 @@
+---
+const { research } = Astro.props;
+const { title, slug } = research;
+const shareUrl = new URL(`/research/${slug}`, Astro.site).toString();
+---
+<div class="share-buttons">
+  <button class="share-buttons__btn" data-platform="twitter" title="Share on X/Twitter">𝕏</button>
+  <button class="share-buttons__btn" data-platform="linkedin" title="Share on LinkedIn">in</button>
+  <button class="share-buttons__btn" data-platform="copy" title="Copy link">📋</button>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('.share-buttons__btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const platform = btn.dataset.platform;
+      const url = window.location.href;
+      if (platform === 'twitter') {
+        window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(document.title)}&url=${encodeURIComponent(url)}`);
+      } else if (platform === 'linkedin') {
+        window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`);
+      } else if (platform === 'copy') {
+        navigator.clipboard.writeText(url).then(() => {
+          btn.textContent = '✓';
+          setTimeout(() => btn.textContent = '📋', 2000);
+        });
+      }
+    });
+  });
+</script>
+
+<style>
+  .share-buttons { display: flex; gap: 0.5rem; }
+  .share-buttons__btn {
+    background: hsl(var(--fu-paper));
+    border: 2px solid hsl(var(--fu-line));
+    cursor: pointer;
+    padding: 0.35rem 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    transition: all 0.15s;
+    color: hsl(var(--fu-ink));
+  }
+  .share-buttons__btn:hover { background: hsl(var(--fu-link)); color: hsl(var(--fu-paper)); border-color: hsl(var(--fu-link)); }
+</style>

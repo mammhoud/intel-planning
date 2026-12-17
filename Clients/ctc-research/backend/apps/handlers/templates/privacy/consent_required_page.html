@@ -1,0 +1,23 @@
+{% load i18n %}
+
+<div class="consent-required-page">
+    <h2>{{ page_title }}</h2>
+
+    {% if policy %}
+        <div class="privacy-policy">
+            <h3>{% trans "Privacy Policy" %}</h3>
+            <p>{{ policy.content|safe }}</p>
+            <a href="{% url 'legal:accept_policy' %}">{% trans "Accept" %}</a>
+        </div>
+    {% endif %}
+
+    {% if terms %}
+        <div class="terms-of-service">
+            <h3>{% trans "Terms of Service" %}</h3>
+            <p>{{ terms.content|safe }}</p>
+            <a href="{% url 'legal:accept_terms' %}">{% trans "Accept" %}</a>
+        </div>
+    {% endif %}
+
+    <p>{% trans "Please accept the policies above to continue." %}</p>
+</div>

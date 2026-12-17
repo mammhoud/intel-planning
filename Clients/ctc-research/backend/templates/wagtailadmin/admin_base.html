@@ -1,0 +1,5 @@
+{% extends "wagtailadmin/admin_base.html" %}
+{% load i18n %}
+
+{# Browser-title branding: override branding_title (declared in wagtailadmin/skeleton.html as the title suffix, defaulting to Wagtail) rather than editing skeleton.html, so every other block inherits from Wagtail's own admin_base.html. This file lives in the project DIRS tree while its parent resolves from Wagtail's app templates; the loader skips the currently-rendering origin so the extends tag picks up Wagtail's copy and does not recurse. Keep this comment on a single line: Django's comment regex does not span newlines. #}
+{% block branding_title %}{% translate "Operit Custom Platform Research" %}{% endblock %}

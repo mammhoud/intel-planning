@@ -1,0 +1,19 @@
+---
+import { fetchCourseList } from '../../lib/api';
+import Card from '../ui/Card.astro';
+
+const { data: courses = [] } = await fetchCourseList().catch(() => ({ data: [] }));
+---
+
+<section class="course-slider" aria-label="Featured courses">
+  <div class="course-slider__track">
+    {courses.map((course) => (
+      <Card
+        class="course-slider__card"
+        title={course.title}
+        subtitle={course.short_description}
+        href={`/courses/${course.slug}/`}
+      />
+    ))}
+  </div>
+</section>

@@ -1,0 +1,60 @@
+# =============================================================================
+# Structa Dev — Traefik router config  [ACTIVE]
+# =============================================================================
+# Containers: structa-dev-backend (Django/Wagtail, port 8074)
+#             structa-dev-frontend (Astro static, port 3000)
+# Domain: dev.structa.cloud
+# Backend paths (/accounts, /apis, /admin, /django-admin, /static, /media,
+# /fragment, /learning, /i18n) are routed to the backend with priority 200.
+# All other paths (the public document shell) are served from the frontend.
+# TLS: Let's Encrypt HTTP-01 (certResolver: letsencrypt-http).
+# =============================================================================
+
+http:
+  routers:
+    structa-dev-backend-http:
+      rule: 'Host(`dev.structa.cloud`) && (PathPrefix(`/accounts`) || PathPrefix(`/api`) || PathPrefix(`/apis`) || PathPrefix(`/admin`) || PathPrefix(`/django-admin`) || PathPrefix(`/documents`) || PathPrefix(`/static`) || PathPrefix(`/media`) || PathPrefix(`/fragment`) || PathPrefix(`/learning`) || PathPrefix(`/i18n`) || PathPrefix(`/invite`))'
+      entryPoints: [web]
+      middlewares: [redirect-to-https]
+      service: structa-dev-backend
+      priority: 200
+    structa-dev-backend-https:
+      rule: 'Host(`dev.structa.cloud`) && (PathPrefix(`/accounts`) || PathPrefix(`/api`) || PathPrefix(`/apis`) || PathPrefix(`/admin`) || PathPrefix(`/django-admin`) || PathPrefix(`/documents`) || PathPrefix(`/static`) || PathPrefix(`/media`) || PathPrefix(`/fragment`) || PathPrefix(`/learning`) || PathPrefix(`/i18n`) || PathPrefix(`/invite`))'
+      entryPoints: [web-secure]
+      middlewares: [compress, csrf-headers, security-headers]
+      service: structa-dev-backend
+      priority: 200
+      tls:
+        certResolver: letsencrypt-http
+    structa-dev-site-http:
+      rule: 'Host(`dev.structa.cloud`)'
+      entryPoints: [web]
+      middlewares: [redirect-to-https]
+      service: structa-dev-frontend
+      priority: 100
+    structa-dev-site-https:
+      rule: 'Host(`dev.structa.cloud`)'
+      entryPoints: [web-secure]
+      middlewares: [compress, security-headers]
+      service: structa-dev-frontend
+      priority: 100
+      tls:
+        certResolver: letsencrypt-http
+
+  services:
+    structa-dev-backend:
+      loadBalancer:
+        servers:
+          - url: 'http://structa-dev-backend:8074'
+        healthCheck:
+          path: /apis/pages/
+          interval: 15s
+          timeout: 10s
+    structa-dev-frontend:
+      loadBalancer:
+        servers:
+          - url: 'http://structa-dev-frontend:3000'
+        healthCheck:
+          path: /
+          interval: 15s
+          timeout: 10s

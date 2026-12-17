@@ -1,0 +1,15 @@
+{% extends "pages/base.html" %}
+{% load components fusion_skeleton %}
+
+{% block title %}{{ localized_content.title|default:page.title|default:"Custom Platforms" }}{% endblock %}
+
+{% block extra_head %}
+  {{ block.super }}
+  {% fusion_page_skeleton template_path="pages/home.html" %}
+{% endblock %}
+
+{% block content %}
+  {# Focused entry page: hero, public learning preview, and CTA. #}
+  {# The full editorial document lives on /about/. #}
+  {% comp "pages/partials/page_content.html" /%}
+{% endblock %}

@@ -1,0 +1,94 @@
+/* ═══════════════════════════════════════════════════════════════════
+   Modern SaaS Theme Tokens — op-saas-*
+   ─────────────────────────────────────────────────────────────────────
+   Indigo-violet palette inspired by Stripe / Linear. Soft gradients,
+   generous radius, light-elevated surfaces. Optimised for SaaS
+   dashboards, marketing pages, and product UIs.
+   ═══════════════════════════════════════════════════════════════════ */
+
+:root {
+  /* ── Surface / Ink ── */
+  --op-saas-paper:        240 30% 99%;
+  --op-saas-ink:          240 40% 12%;
+  --op-saas-muted:        240 15% 45%;
+  --op-saas-line:         240 20% 91%;
+  --op-saas-card:         0 0% 100%;
+  --op-saas-link:         248 90% 60%;
+  --op-saas-link-dark:    248 80% 45%;
+  --op-saas-mark:         48 96% 60%;
+  --op-saas-live:         144 70% 40%;
+
+  /* ── Brand accent palette ── */
+  --op-saas-primary:       248 90% 60%;
+  --op-saas-primary-dark:  248 80% 45%;
+  --op-saas-primary-light: 248 100% 96%;
+  --op-saas-secondary:     199 89% 48%;
+  --op-saas-secondary-light: 199 100% 95%;
+  --op-saas-accent:        48 96% 56%;
+  --op-saas-success:       144 70% 40%;
+  --op-saas-warning:       38 92% 50%;
+  --op-saas-error:         0 72% 51%;
+  --op-saas-info:          199 89% 48%;
+
+  /* ── Gradient accents ── */
+  --op-saas-gradient-primary: linear-gradient(135deg, hsl(248 90% 60%), hsl(280 80% 60%));
+  --op-saas-gradient-surface: linear-gradient(180deg, hsl(240 30% 99%), hsl(248 100% 97%));
+
+  /* ── Spacing (generous) ── */
+  --op-saas-space-xs:  0.25rem;
+  --op-saas-space-sm:  0.5rem;
+  --op-saas-space-md:  1.125rem;
+  --op-saas-space-lg:  1.75rem;
+  --op-saas-space-xl:  2.5rem;
+  --op-saas-space-2xl: 3.5rem;
+  --op-saas-space-3xl: 5rem;
+
+  --op-saas-section-lg: 5.5rem;
+  --op-saas-section-xl: 7rem;
+
+  /* ── Radius (generous, soft) ── */
+  --op-saas-radius-sm:   0.375rem;
+  --op-saas-radius-md:   0.625rem;
+  --op-saas-radius-lg:   0.875rem;
+  --op-saas-radius-xl:   1.25rem;
+  --op-saas-radius-full: 9999px;
+
+  /* ── Shadows (soft, elevated) ── */
+  --op-saas-shadow-card:        0 1px 3px 0 hsl(240 40% 12% / 0.05), 0 1px 2px 0 hsl(240 40% 12% / 0.03);
+  --op-saas-shadow-card-hover:  0 10px 30px -5px hsl(240 40% 12% / 0.10), 0 4px 12px -2px hsl(240 40% 12% / 0.06);
+  --op-saas-shadow-modal:      0 24px 64px -12px hsl(240 40% 12% / 0.20);
+  --op-saas-shadow-toast:      0 12px 32px -8px hsl(240 40% 12% / 0.12);
+
+  /* ── Transitions (smooth, premium) ── */
+  --op-saas-transition-fast:     150ms cubic-bezier(0.4, 0, 0.2, 1);
+  --op-saas-transition-standard: 250ms cubic-bezier(0.4, 0, 0.2, 1);
+  --op-saas-transition-slow:     400ms cubic-bezier(0.4, 0, 0.2, 1);
+  --op-saas-transition-reveal:   600ms cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* ── Z-index scale ── */
+  --op-saas-z-dropdown:       100;
+  --op-saas-z-sticky:         200;
+  --op-saas-z-modal-backdrop: 300;
+  --op-saas-z-modal:          400;
+  --op-saas-z-toast:          500;
+  --op-saas-z-tooltip:        600;
+
+  /* ── Typography ── */
+  --op-saas-font-sans:    'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --op-saas-font-mono:    'JetBrains Mono', ui-monospace, monospace;
+  --op-saas-font-display: 'Inter', ui-sans-serif, system-ui, sans-serif;
+}
+
+/* ── Dark mode override ── */
+.dark[data-theme="saas"],
+[data-theme="saas"].dark {
+  --op-saas-paper:      240 20% 8%;
+  --op-saas-ink:        240 25% 95%;
+  --op-saas-muted:      240 15% 65%;
+  --op-saas-line:       240 12% 18%;
+  --op-saas-card:       240 15% 11%;
+  --op-saas-link:       248 90% 75%;
+  --op-saas-link-dark:  248 80% 60%;
+  --op-saas-mark:       48 96% 65%;
+  --op-saas-live:       145 65% 52%;
+}

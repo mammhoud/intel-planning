@@ -1,0 +1,167 @@
+{% load i18n %}
+{% load components %}
+{% comment %} ──────────────────────────────────────────────────────────
+   pages/partials/profile_panel.html — the content of ONE profile tab.
+
+   Rendered both as part of the full /profile/settings/ document and as the
+   HTMX fragment swapped into #profile-panel. Same context, same template, so
+   the two roads cannot drift.
+
+   Only fields that already exist on Person (and on the blog/learning models)
+   are read or written here — no new schema.
+   ────────────────────────────────────────────────────────────────────── {% endcomment %}
+<div class="profile__panel" role="tabpanel" data-profile-tab="{{ tab }}">
+
+  {% if not person %}
+    <p class="profile__empty" style="color:hsl(var(--op-muted));font-size:.9rem;">
+      {% trans "Your account has no profile record yet. Contact support to finish setting it up." %}
+    </p>
+  {% else %}
+
+    {% if tab == "overview" %}
+      {% comment %} The account's own card — the SAME partial the public
+         /people/<username>/ road renders, so a member sees exactly the card
+         other members see (with the detail block always visible to them). {% endcomment %}
+      {% include "pages/partials/profile_card.html" with card=profile_card heading="account · profile" %}
+
+      <div class="profile__roles" aria-label="{% trans 'Account roles' %}" style="display:flex;flex-wrap:wrap;gap:.4rem;margin-top:1rem;">
+        {% for role in roles %}
+        <span class="badge-primary" style="font-size:.62rem;">{{ role }}</span>
+        {% empty %}
+        <span class="badge-primary" style="font-size:.62rem;">{% trans "Member" %}</span>
+        {% endfor %}
+      </div>
+
+      <div class="profile__stats" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:.75rem;margin-top:1.5rem;">
+        <div class="card" style="padding:1rem;">
+          <span class="tag-marker">{% trans "Profile" %}</span>
+          <strong style="display:block;margin-top:.35rem;font-family:'Bricolage Grotesque',sans-serif;font-size:1.5rem;">{{ profile_stats.completion }}%</strong>
+          <span style="font-size:.75rem;color:hsl(var(--op-muted));">{% trans "complete" %}</span>
+        </div>
+        <div class="card" style="padding:1rem;">
+          <span class="tag-marker">{% trans "Courses" %}</span>
+          <strong style="display:block;margin-top:.35rem;font-family:'Bricolage Grotesque',sans-serif;font-size:1.5rem;">{{ profile_stats.courses }}</strong>
+          <span style="font-size:.75rem;color:hsl(var(--op-muted));">{% trans "enrolled" %}</span>
+        </div>
+        <div class="card" style="padding:1rem;">
+          <span class="tag-marker">{% trans "Articles" %}</span>
+          <strong style="display:block;margin-top:.35rem;font-family:'Bricolage Grotesque',sans-serif;font-size:1.5rem;">{{ profile_stats.articles }}</strong>
+          <span style="font-size:.75rem;color:hsl(var(--op-muted));">{% trans "written" %}</span>
+        </div>
+        <div class="card" style="padding:1rem;">
+          <span class="tag-marker">{% trans "Orders" %}</span>
+          <strong style="display:block;margin-top:.35rem;font-family:'Bricolage Grotesque',sans-serif;font-size:1.5rem;">{{ profile_stats.orders }}</strong>
+          <span style="font-size:.75rem;color:hsl(var(--op-muted));">{% trans "captured" %}</span>
+        </div>
+      </div>
+
+      <dl style="display:grid;grid-template-columns:auto 1fr;gap:.5rem 1.25rem;margin-top:1.5rem;font-size:.875rem;">
+        <dt style="color:hsl(var(--op-muted));">{% trans "Email" %}</dt><dd style="margin:0;">{{ person.email|default:request.user.email }}</dd>
+        <dt style="color:hsl(var(--op-muted));">{% trans "Phone" %}</dt><dd style="margin:0;">{{ person.phone_number|default:"—" }}</dd>
+        <dt style="color:hsl(var(--op-muted));">{% trans "Visibility" %}</dt><dd style="margin:0;">{{ person.get_profile_visibility_display }}</dd>
+      </dl>
+
+    {% elif tab == "learning" %}
+      {% comment %} Subscriptions through the django-fusion table component —
+         the same ``components/table.html`` the rest of the product renders,
+         with the pause/resume controls posting back into this panel. {% endcomment %}
+      {% if enrollments %}
+        {% comp "fusion/components/table.html" headers=table_headers rows=rows empty_message=_("No subscriptions yet") / %}
+        <p style="margin-top:1rem;font-size:.85rem;color:hsl(var(--op-muted));">
+          {% blocktrans count counter=enrollments|length %}One active subscription — pausing keeps your progress and stops the reminders.{% plural %}{{ counter }} subscriptions — pausing keeps your progress and stops the reminders.{% endblocktrans %}
+        </p>
+      {% else %}
+        <p style="color:hsl(var(--op-muted));font-size:.9rem;">{% trans "No sessions yet — browse the library to start." %}</p>
+      {% endif %}
+      <a href="/webinars/" class="btn btn-primary btn-sm" style="margin-top:1rem;">{% trans "Browse the webinar library" %}</a>
+
+    {% elif tab == "orders" %}
+      {% if orders %}
+        {% comp "fusion/components/table.html" headers=table_headers rows=rows empty_message=_("No orders yet") / %}
+      {% else %}
+        <p style="color:hsl(var(--op-muted));font-size:.9rem;">{% trans "No orders yet." %}</p>
+      {% endif %}
+      <a href="/components/ecomm/orders/" class="btn btn-secondary btn-sm" style="margin-top:1rem;">{% trans "Order history" %} →</a>
+
+    {% elif tab == "blog" %}
+      {% if articles %}
+        {% comp "fusion/components/table.html" headers=table_headers rows=rows empty_message=_("No articles yet") / %}
+      {% else %}
+        <p style="color:hsl(var(--op-muted));font-size:.9rem;">{% trans "You have not written any articles yet." %}</p>
+      {% endif %}
+
+    {% elif tab == "moderation" %}
+      <p style="font-size:.875rem;color:hsl(var(--op-muted));">
+        {% trans "This tab is visible because your account can moderate content." %}
+      </p>
+      <ul style="list-style:none;padding:0;margin:1rem 0 0;display:flex;flex-direction:column;gap:.5rem;font-size:.875rem;">
+        <li><a href="/components/blog/moderation/" style="color:hsl(var(--op-link));">{% trans "Blog moderation queue" %}</a></li>
+        <li><a href="/components/ecomm/orders/" style="color:hsl(var(--op-link));">{% trans "Order queue" %}</a></li>
+        <li><a href="/admin/" style="color:hsl(var(--op-link));">{% trans "Site administration" %}</a></li>
+      </ul>
+
+    {% elif tab == "security" %}
+      {% if saved %}
+      <p class="profile__saved" role="status" style="margin:0 0 1rem;font-size:.85rem;color:hsl(var(--op-live));">{% trans "Password updated." %}</p>
+      {% endif %}
+      {% if form %}
+      <form method="post" action="{{ request.path }}"
+            hx-post="{{ request.path }}" hx-target="{{ panel_target }}" hx-swap="innerHTML"
+            style="display:flex;flex-direction:column;gap:1rem;max-width:32rem;">
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+          <div class="profile__errors" role="alert" style="font-size:.85rem;color:#ef4444;">{{ form.non_field_errors }}</div>
+        {% endif %}
+        {% for field in form %}
+          <div class="profile__field">
+            <label for="{{ field.id_for_label }}" style="display:block;margin-bottom:.35rem;font-family:'JetBrains Mono',monospace;font-size:.65rem;text-transform:uppercase;letter-spacing:.12em;color:hsl(var(--op-muted));">{{ field.label }}</label>
+            {{ field }}
+            {% if field.help_text %}<p style="margin:.3rem 0 0;font-size:.75rem;color:hsl(var(--op-muted));">{{ field.help_text }}</p>{% endif %}
+            {% if field.errors %}<p role="alert" style="margin:.3rem 0 0;font-size:.75rem;color:#ef4444;">{{ field.errors|join:", " }}</p>{% endif %}
+          </div>
+        {% endfor %}
+        <button type="submit" class="btn btn-primary" style="align-self:flex-start;padding:.55rem 1.1rem;font-size:.85rem;">{% trans "Update password" %}</button>
+      </form>
+      {% endif %}
+      <ul style="list-style:none;padding:0;margin:1.25rem 0 0;display:flex;flex-direction:column;gap:.5rem;font-size:.875rem;">
+        <li><a href="/accounts/email/" style="color:hsl(var(--op-link));">{% trans "Manage email addresses" %}</a></li>
+      </ul>
+      <form method="post" action="/accounts/logout/" style="margin-top:1.25rem;">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-secondary" style="padding:.5rem 1rem;font-size:.8rem;">{% trans "Sign out" %}</button>
+      </form>
+
+    {% else %}
+      {% comment %} Form-backed tabs: details, photo, privacy. {% endcomment %}
+      {% if saved %}
+      <p class="profile__saved" role="status" style="margin:0 0 1rem;font-size:.85rem;color:hsl(var(--op-live));">{% trans "Saved." %}</p>
+      {% endif %}
+      {% if pending_email %}
+      <p class="profile__pending-email" role="status" style="margin:0 0 1rem;font-size:.85rem;line-height:1.5;color:hsl(var(--op-muted));">
+        {% blocktrans with address=pending_email %}We sent a confirmation link to {{ address }}. Your sign-in email stays the same until you confirm it.{% endblocktrans %}
+      </p>
+      {% endif %}
+      {% if form %}
+      <form method="post" action="{{ request.path }}" enctype="multipart/form-data"
+            hx-post="{{ request.path }}" hx-target="{{ panel_target }}" hx-swap="innerHTML"
+            hx-encoding="multipart/form-data"
+            style="display:flex;flex-direction:column;gap:1rem;max-width:32rem;">
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+          <div class="profile__errors" role="alert" style="font-size:.85rem;color:#ef4444;">{{ form.non_field_errors }}</div>
+        {% endif %}
+        {% for field in form %}
+          <div class="profile__field">
+            <label for="{{ field.id_for_label }}" style="display:block;margin-bottom:.35rem;font-family:'JetBrains Mono',monospace;font-size:.65rem;text-transform:uppercase;letter-spacing:.12em;color:hsl(var(--op-muted));">{{ field.label }}</label>
+            {{ field }}
+            {% if field.help_text %}<p style="margin:.3rem 0 0;font-size:.75rem;color:hsl(var(--op-muted));">{{ field.help_text }}</p>{% endif %}
+            {% if field.errors %}<p role="alert" style="margin:.3rem 0 0;font-size:.75rem;color:#ef4444;">{{ field.errors|join:", " }}</p>{% endif %}
+          </div>
+        {% endfor %}
+        <button type="submit" class="btn btn-primary" style="align-self:flex-start;padding:.55rem 1.1rem;font-size:.85rem;">{% trans "Save changes" %}</button>
+      </form>
+      {% endif %}
+    {% endif %}
+
+  {% endif %}
+</div>

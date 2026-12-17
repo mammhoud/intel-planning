@@ -1,0 +1,44 @@
+{% load i18n %}
+{% comment %} ──────────────────────────────────────────────────────────
+   pages/partials/profile_card.html — the ONE public member card.
+
+   Rendered wherever a member is shown: the public /people/<username>/
+   document and its HTMX card-only road, the webinar host card on the Django
+   road, and the account profile overview.  The payload comes from
+   ``apps.domain.services.profiles.cards`` — ``card.profile`` is ``None``
+   whenever the viewer may not see the detail (private or members-only), so
+   this template never branches on visibility itself.
+
+   Params: ``card`` (payload), ``heading`` (optional eyebrow label).
+   ────────────────────────────────────────────────────────────────────── {% endcomment %}
+{% with profile=card.profile %}
+<div class="profile-card" data-profile-card data-visibility="{{ card.visibility }}">
+  {% if profile and profile.avatar %}
+    <img class="profile-card__avatar" src="{{ profile.avatar }}" alt="{{ card.name }}" width="96" height="96" loading="lazy">
+  {% elif card.name %}
+    <span class="profile-card__avatar profile-card__avatar--initial" aria-hidden="true">{{ card.name|first|upper }}</span>
+  {% endif %}
+  <div class="profile-card__body">
+    {% if heading %}<p class="tag-marker">{{ heading }}</p>{% endif %}
+    <p class="profile-card__name">{{ card.name|default:card.username }}</p>
+    {% if profile.title or profile.company %}
+      <p class="profile-card__title">
+        {{ profile.title }}{% if profile.title and profile.company %} · {% endif %}{{ profile.company }}
+      </p>
+    {% endif %}
+    {% if profile.bio %}<p class="profile-card__bio">{{ profile.bio }}</p>{% endif %}
+    {% if card.links %}
+      <div class="profile-card__links">
+        {% for key, url in card.links.items %}
+          <a href="{{ url }}" class="btn-ghost-sm" rel="noopener me" target="_blank">{{ key }}</a>
+        {% endfor %}
+      </div>
+    {% endif %}
+    {% if card.member_since %}
+      <p class="profile-card__since">{% blocktrans with year=card.member_since %}Member since {{ year }}{% endblocktrans %}</p>
+    {% elif card.visibility != "public" %}
+      <p class="profile-card__since">{% trans "This member keeps their profile private." %}</p>
+    {% endif %}
+  </div>
+</div>
+{% endwith %}

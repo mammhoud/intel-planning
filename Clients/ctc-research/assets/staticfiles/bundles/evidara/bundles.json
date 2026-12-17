@@ -1,0 +1,44 @@
+{
+  "status": "done",
+  "assets": {
+    "app.js": {
+      "name": "app.js",
+      "path": "/Users/mammhoud/Workspace/projects/Clients/ctc-research/assets/bundles/ctc-research/app.js",
+      "publicPath": "/static/bundles/ctc-research/app.js"
+    },
+    "main-784097ec.css": {
+      "name": "main-784097ec.css",
+      "path": "/Users/mammhoud/Workspace/projects/Clients/ctc-research/assets/bundles/ctc-research/main-784097ec.css",
+      "publicPath": "/static/bundles/ctc-research/main-784097ec.css"
+    },
+    "main.js": {
+      "name": "main.js",
+      "path": "/Users/mammhoud/Workspace/projects/Clients/ctc-research/assets/bundles/ctc-research/main.js",
+      "publicPath": "/static/bundles/ctc-research/main.js"
+    },
+    "runtime.js": {
+      "name": "runtime.js",
+      "path": "/Users/mammhoud/Workspace/projects/Clients/ctc-research/assets/bundles/ctc-research/runtime.js",
+      "publicPath": "/static/bundles/ctc-research/runtime.js"
+    },
+    "vendor.js": {
+      "name": "vendor.js",
+      "path": "/Users/mammhoud/Workspace/projects/Clients/ctc-research/assets/bundles/ctc-research/vendor.js",
+      "publicPath": "/static/bundles/ctc-research/vendor.js"
+    }
+  },
+  "chunks": {
+    "app": [
+      "runtime.js",
+      "vendor.js",
+      "app.js"
+    ],
+    "main": [
+      "runtime.js",
+      "vendor.js",
+      "main-784097ec.css",
+      "main.js"
+    ]
+  },
+  "publicPath": "/static/bundles/ctc-research/"
+}

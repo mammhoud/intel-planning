@@ -1,0 +1,19 @@
+/* ═══════════════════════════════════════════════════════════════════
+   POS Theme Index — imports all tokens and BEM components.
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* ── Tokens ── */
+@import 'tokens/op-pos-theme';
+
+/* ── BEM Components ── */
+@import 'components/products/op-pos-product-card';
+@import 'components/receipt/op-pos-receipt';
+@import 'components/register/op-pos-register';
+@import 'components/kpi/op-pos-kpi';
+
+/* ── Navigation ── */
+@import 'components/navigation/op-pos-topbar';
+@import 'components/navigation/op-pos-sidebar';
+
+/* ── Dashboard ── */
+@import 'components/dashboard/op-pos-dashboard-grid';

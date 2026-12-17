@@ -1,0 +1,100 @@
+/* ═══════════════════════════════════════════════════════════════════
+   Dark Theme Tokens — op-dark-*
+   ─────────────────────────────────────────────────────────────────────
+   Dark-first theme: the base palette IS dark. Electric violet-cyan
+   accents with subtle glow shadows. Optimised for developer tools,
+   monitoring dashboards, and night-mode-first products.
+   ═══════════════════════════════════════════════════════════════════ */
+
+:root {
+  /* ── Surface / Ink (dark-first) ── */
+  --op-dark-paper:        240 20% 7%;
+  --op-dark-ink:          240 25% 95%;
+  --op-dark-muted:        240 15% 62%;
+  --op-dark-line:         240 12% 18%;
+  --op-dark-card:         240 16% 10%;
+  --op-dark-link:         260 90% 70%;
+  --op-dark-link-dark:    260 80% 58%;
+  --op-dark-mark:         48 96% 62%;
+  --op-dark-live:         145 65% 52%;
+
+  /* ── Brand accent palette (electric violet / cyan / pink) ── */
+  --op-dark-primary:       260 90% 64%;
+  --op-dark-primary-dark:  260 80% 50%;
+  --op-dark-primary-light: 260 70% 18%;
+  --op-dark-secondary:     190 90% 55%;
+  --op-dark-secondary-light: 190 70% 18%;
+  --op-dark-accent:        330 90% 62%;
+  --op-dark-success:       145 65% 52%;
+  --op-dark-warning:       38 95% 56%;
+  --op-dark-error:         0 75% 60%;
+  --op-dark-info:          199 89% 58%;
+
+  /* ── Elevated surfaces (raised panels) ── */
+  --op-dark-raised:        240 18% 13%;
+  --op-dark-hover:         240 20% 16%;
+  --op-dark-active:        240 22% 19%;
+
+  /* ── Gradient accents (glow) ── */
+  --op-dark-gradient-primary: linear-gradient(135deg, hsl(260 90% 64%), hsl(190 90% 55%));
+  --op-dark-gradient-surface: linear-gradient(180deg, hsl(240 18% 10%), hsl(240 20% 7%));
+
+  /* ── Spacing (dense, telemetry-friendly) ── */
+  --op-dark-space-xs:  0.25rem;
+  --op-dark-space-sm:  0.5rem;
+  --op-dark-space-md:  0.875rem;
+  --op-dark-space-lg:  1.25rem;
+  --op-dark-space-xl:  1.75rem;
+  --op-dark-space-2xl: 2.5rem;
+  --op-dark-space-3xl: 3.5rem;
+
+  --op-dark-section-lg: 4rem;
+  --op-dark-section-xl: 5rem;
+
+  /* ── Radius (medium, technical) ── */
+  --op-dark-radius-sm:   0.25rem;
+  --op-dark-radius-md:   0.5rem;
+  --op-dark-radius-lg:   0.75rem;
+  --op-dark-radius-xl:   1rem;
+  --op-dark-radius-full: 9999px;
+
+  /* ── Shadows (glow, luminous) ── */
+  --op-dark-shadow-card:        0 1px 3px 0 hsl(0 0% 0% / 0.4), inset 0 0 0 1px hsl(240 20% 20% / 0.3);
+  --op-dark-shadow-card-hover:  0 8px 24px -4px hsl(260 90% 64% / 0.20), inset 0 0 0 1px hsl(260 90% 64% / 0.25);
+  --op-dark-shadow-modal:       0 24px 64px -12px hsl(0 0% 0% / 0.7);
+  --op-dark-shadow-toast:       0 8px 24px 0 hsl(0 0% 0% / 0.5);
+
+  /* ── Transitions (snappy, technical) ── */
+  --op-dark-transition-fast:     100ms ease;
+  --op-dark-transition-standard: 180ms ease;
+  --op-dark-transition-slow:     300ms ease;
+  --op-dark-transition-reveal:   450ms ease-out;
+
+  /* ── Z-index scale ── */
+  --op-dark-z-dropdown:       100;
+  --op-dark-z-sticky:         200;
+  --op-dark-z-modal-backdrop: 300;
+  --op-dark-z-modal:          400;
+  --op-dark-z-toast:          500;
+  --op-dark-z-tooltip:        600;
+
+  /* ── Typography (mono-forward) ── */
+  --op-dark-font-sans:    'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --op-dark-font-mono:    'JetBrains Mono', ui-monospace, monospace;
+  --op-dark-font-display: 'Inter', ui-sans-serif, system-ui, sans-serif;
+}
+
+/* ── Dark mode is the DEFAULT for this theme.
+   Adding .dark keeps it dark (no change needed); removing it is not
+   supported for a dark-first theme. We still provide a light override
+   for completeness via [data-theme="dark"]:not(.dark) but it is
+   intentionally a dimmed, low-light surface. */
+[data-theme="dark"]:not(.dark) {
+  --op-dark-paper:        240 15% 12%;
+  --op-dark-ink:          240 20% 90%;
+  --op-dark-muted:        240 12% 60%;
+  --op-dark-line:         240 12% 20%;
+  --op-dark-card:         240 14% 15%;
+  --op-dark-link:         260 90% 66%;
+  --op-dark-link-dark:    260 80% 54%;
+}

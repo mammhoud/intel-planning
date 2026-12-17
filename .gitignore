@@ -1,0 +1,99 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.kilo
+
+# Node.js
+node_modules/
+.npm
+.eslintcache
+.next
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+*.sqlite3
+
+# Generated / runtime
+logs/
+*.log
+test-results/
+playwright-report/
+**/playwright/.auth/
+*.tsbuildinfo
+
+# macOS
+.DS_Store
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Workspace submodules - ignore the actual submodule contents
+# The submodules are managed in projects/.gitmodules
+projects/CRM/
+projects/POS/
+projects/platform/
+projects/libs/django-fusion/
+projects/CMS/
+projects/Notes/
+
+# Don't ignore the projects directory structure itself
+!projects/.gitmodules
+!projects/.gitignore
+!projects/.githooks/
+!projects/Makefile
+!projects/Makefile.md
+!projects/README.md
+!projects/AGENTS.md
+!projects/CHANGELOG.md
+!projects/__about__.py
+!projects/__main__.py
+!projects/cli.py
+!projects/.dockerignore
+!projects/.env.example
+!projects/.env.local.example
+!projects/.github/
+!projects/Clients/
+!projects/application/
+!projects/scripts/
+!projects/tests/
+!projects/webpack/
+!projects/assets/
+!projects/docs/
+!projects/nx.json
+!projects/package.json
+!projects/package-lock.json
+!projects/project.json
+!projects/tsconfig.json
+!projects/uv.lock
+
+# Root-level docker compose (for deployment)
+docker-compose.yml
+docker-compose.tasks.yml
+.gitmodules
+# Build artifacts
+*.db
+*.db-shm
+*.db-wal
+.restaurant.db
+.astro/
+src-tauri/gen/
+src-tauri/binaries/
+sidecar/build/
+*.pyz
+*.toc
+*.pkg
+base_library.zip
+
+# Tool outputs
+appmap.log
+*.log

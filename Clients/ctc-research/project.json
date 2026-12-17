@@ -1,0 +1,102 @@
+{
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "name": "operit-custom-platform",
+  "root": "Clients/ctc-research",
+  "projectType": "application",
+  "tags": [
+    "product:operit-custom-platform",
+    "type:orchestrator",
+    "stack:django+astro"
+  ],
+  "implicitDependencies": [
+    "operit-custom-platform-astro",
+    "operit-custom-platform-backend",
+    "operit-custom-platform-assets"
+  ],
+  "targets": {
+    "build": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "make build-assets",
+        "cwd": "Clients/ctc-research"
+      }
+    },
+    "check": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "make check",
+        "cwd": "Clients/ctc-research"
+      }
+    },
+    "test": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "make test",
+        "cwd": "Clients/ctc-research"
+      }
+    },
+    "frontend-check": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "make frontend-check",
+        "cwd": "Clients/ctc-research"
+      }
+    },
+    "frontend-build": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "make frontend-build",
+        "cwd": "Clients/ctc-research"
+      }
+    },
+    "assets-full": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "make assets-full",
+        "cwd": "Clients/ctc-research"
+      }
+    },
+    "up": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "make up",
+        "cwd": "Clients/ctc-research"
+      }
+    },
+    "down": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "make down",
+        "cwd": "Clients/ctc-research"
+      }
+    },
+    "logs": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "make logs",
+        "cwd": "Clients/ctc-research"
+      }
+    },
+    "status": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "make status",
+        "cwd": "Clients/ctc-research"
+      }
+    },
+    "redeploy": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "make redeploy",
+        "cwd": "Clients/ctc-research"
+      }
+    },
+    "cleanup": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "make -C ../.. cleanup",
+        "cwd": "Clients/ctc-research"
+      }
+    }
+  }
+}

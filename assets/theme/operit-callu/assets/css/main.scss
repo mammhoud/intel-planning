@@ -1,0 +1,35 @@
+// ═══════════════════════════════════════════════════════════════════════════
+// Kanakku admin theme — main.scss
+// ═══════════════════════════════════════════════════════════════════════════
+//
+// This is the webpack entry point for the Kanakku admin shell in
+// assets/theme/formint-kanakku.
+//
+// Strategy:
+//   1. Import the fusion POS theme tokens/components we want to reuse from the
+//      shared theme library at libs/django-fusion/assets/theme/pos/.
+//   2. Layer Bootstrap on top for the Kanakku admin look and widget patterns.
+//   3. Add Kanakku-specific overrides so the admin shell keeps the template's
+//      feel while still fitting the Operit POS brand.
+//
+// This file is meant to be compiled by a project-owned webpack config that
+// extends libs/django-fusion/webpack/base.config.js. Do not duplicate
+// vendored Bootstrap here — import it from node_modules where possible.
+
+// ── Shared theme library imports (when the webpack includePaths are set) ──
+// base.config.js already adds project roots to sass-loader includePaths. If the
+// shared theme library is also on the include path, these become available:
+//
+// @import 'theme/pos';
+// @import 'theme/engine';
+
+// ── Bootstrap (from npm / project node_modules) ──
+// Prefer importing once here and customizing below. If the project bundles
+// Bootstrap JS separately, keep the CSS import in this SCSS entry and the JS
+// bundle in the webpack JS entry.
+//
+// @import 'bootstrap/scss/bootstrap';
+
+// ── Project-specific partials ──
+@import 'kanakku-admin';
+@import 'bootstrap-overrides';

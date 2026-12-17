@@ -1,0 +1,46 @@
+---
+interface Props {
+  class?: string;
+  hover?: boolean;
+  padding?: 'none' | 'sm' | 'md' | 'lg';
+  /** Optional card content. Callers that pass text get a standard header block. */
+  title?: string;
+  subtitle?: string;
+  /** Turns the title into a link to the card's target page. */
+  href?: string;
+}
+
+const {
+  class: className = '',
+  hover = false,
+  padding = 'md',
+  title,
+  subtitle,
+  href,
+} = Astro.props;
+
+const padClass = {
+  none: '',
+  sm: 'p-4',
+  md: 'p-6',
+  lg: 'p-8',
+}[padding];
+---
+
+<div
+  class:list={['card', padClass, hover && 'hover:-translate-y-1 hover:shadow-lg', className]}
+>
+  {
+    (title || subtitle) && (
+      <div class="card__body">
+        {title && (
+          <h3 class="card__title">
+            {href ? <a href={href}>{title}</a> : title}
+          </h3>
+        )}
+        {subtitle && <p class="card__text">{subtitle}</p>}
+      </div>
+    )
+  }
+  <slot />
+</div>

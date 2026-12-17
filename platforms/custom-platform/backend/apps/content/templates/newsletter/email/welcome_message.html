@@ -1,0 +1,65 @@
+{% comment %} newsletter/email/welcome_message.html — branded welcome email.
+
+   Custom Platforms Industrial UI in email form: matte paper, carbon ink, ONE aviation
+   red accent, zero border-radius, hard 2px rules. Inline styles only (email
+   clients strip stylesheets).
+
+   Context: email, site_name, products_url, privacy_url, contact_email.
+{% endcomment %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Welcome to {{ site_name }}</title>
+</head>
+<body style="margin:0;padding:0;background-color:#F4F4F0;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#F4F4F0;">
+    <tr>
+      <td align="center" style="padding:40px 16px;">
+        <table role="presentation" width="560" cellpadding="0" cellspacing="0" style="max-width:560px;width:100%;background-color:#EAE8E3;border:2px solid #0A0A0A;">
+          <tr>
+            <td style="padding:20px 28px;border-bottom:2px solid #0A0A0A;background-color:#F4F4F0;">
+              <div style="font-family:'IBM Plex Mono',Consolas,monospace;font-size:11px;text-transform:uppercase;letter-spacing:0.18em;color:#0A0A0A;">{{ site_name }}</div>
+              <div style="font-family:'IBM Plex Mono',Consolas,monospace;font-size:10px;text-transform:uppercase;letter-spacing:0.22em;color:#E61919;margin-top:6px;">[ subscribed ]</div>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:32px 28px 8px;">
+              <div style="font-family:'Archivo Black','Public Sans',Helvetica,Arial,sans-serif;font-size:30px;line-height:0.95;letter-spacing:-0.02em;text-transform:uppercase;color:#0A0A0A;">You're on the list.</div>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:8px 28px 12px;font-family:'Public Sans',Helvetica,Arial,sans-serif;font-size:15px;line-height:1.7;color:#0A0A0A;">
+              <p style="margin:0 0 14px;">Welcome to the {{ site_name }} newsletter — event dates, programme notes and the tools we run the room on, from the team behind the conferences, the webinars and the award nights. The first tool in the catalogue is <strong>Signalroom</strong>.</p>
+              <p style="margin:0;">Roughly one email a month. No spam, ever — and you can leave anytime.</p>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:8px 28px 8px;">
+              <table role="presentation" cellpadding="0" cellspacing="0">
+                <tr>
+                  <td style="background-color:#E61919;border:2px solid #0A0A0A;box-shadow:4px 4px 0 0 #0A0A0A;">
+                    <a href="{{ products_url }}" style="display:inline-block;padding:12px 24px;font-family:'IBM Plex Mono',Consolas,monospace;font-size:12px;text-transform:uppercase;letter-spacing:0.14em;color:#F4F4F0;text-decoration:none;">Browse the tools</a>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:16px 28px 0;font-family:'Public Sans',Helvetica,Arial,sans-serif;font-size:12px;line-height:1.6;color:#5C5A54;">
+              We sent this to {{ email }}. If that wasn't you, ignore it — no action needed.
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:18px 28px 28px;border-top:2px solid #0A0A0A;font-family:'IBM Plex Mono',Consolas,monospace;font-size:10px;line-height:1.9;letter-spacing:0.08em;text-transform:uppercase;color:#5C5A54;">
+              {{ site_name }} ·
+              <a href="{{ privacy_url }}" style="color:#E61919;text-decoration:none;">privacy</a> ·
+              <a href="mailto:{{ contact_email }}" style="color:#E61919;text-decoration:none;">{{ contact_email }}</a>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

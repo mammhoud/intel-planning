@@ -1,0 +1,93 @@
+{
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "name": "operit-custom-platform-backend",
+  "root": "Clients/ctc-research/backend",
+  "projectType": "application",
+  "tags": [
+    "product:operit-custom-platform",
+    "type:backend",
+    "stack:django"
+  ],
+  "implicitDependencies": [
+    "django-fusion-assets"
+  ],
+  "targets": {
+    "check": {
+      "executor": "nx:run-commands",
+      "inputs": [
+        "backend",
+        "^production"
+      ],
+      "cache": true,
+      "options": {
+        "command": "make check",
+        "cwd": "Clients/ctc-research/backend"
+      }
+    },
+    "test": {
+      "executor": "nx:run-commands",
+      "inputs": [
+        "backend",
+        "^production"
+      ],
+      "cache": true,
+      "options": {
+        "command": "make test",
+        "cwd": "Clients/ctc-research/backend"
+      }
+    },
+    "migrate": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "make migrate",
+        "cwd": "Clients/ctc-research/backend"
+      }
+    },
+    "dev": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "make dev",
+        "cwd": "Clients/ctc-research/backend"
+      }
+    },
+    "collectstatic": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "make collectstatic",
+        "cwd": "Clients/ctc-research/backend"
+      }
+    },
+    "populate-data": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "make populate-data",
+        "cwd": "Clients/ctc-research/backend"
+      }
+    },
+    "skeleton-manifest": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "make skeleton-manifest",
+        "cwd": "Clients/ctc-research/backend"
+      }
+    },
+    "lint": {
+      "executor": "nx:run-commands",
+      "inputs": [
+        "backend"
+      ],
+      "cache": true,
+      "options": {
+        "command": "make lint",
+        "cwd": "Clients/ctc-research/backend"
+      }
+    },
+    "format": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "make format",
+        "cwd": "Clients/ctc-research/backend"
+      }
+    }
+  }
+}

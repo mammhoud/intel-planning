@@ -1,0 +1,290 @@
+---
+import { asArray, asBoolean, asInteger, asOneOf, asRecord, asString, isRecord } from '@/lib/guards';
+import { publicHref } from '@/lib/site';
+
+interface Slide {
+  eyebrow: string;
+  title: string;
+  text: string;
+  href: string;
+  cta: string;
+  image?: string;
+  alt?: string;
+}
+
+const VARIANTS = ['editorial', 'immersive', 'compact'] as const;
+type SliderVariant = (typeof VARIANTS)[number];
+
+const MOTIONS = ['slide', 'fade', 'rise'] as const;
+type SliderMotion = (typeof MOTIONS)[number];
+
+const props = Astro.props as Record<string, unknown>;
+
+const slides: Slide[] = asArray(props.slides)
+  .filter(isRecord)
+  .map((raw) => {
+    const slide = asRecord(raw);
+    return {
+      eyebrow: asString(slide.eyebrow),
+      title: asString(slide.title),
+      text: asString(slide.text),
+      href: publicHref(asString(slide.href, '/')),
+      cta: asString(slide.cta),
+      image: asString(slide.image) || undefined,
+      alt: asString(slide.alt) || undefined,
+    };
+  })
+  .filter((slide) => Boolean(slide.title || slide.text || slide.image));
+
+const requestedVariant = asOneOf(props.variant, VARIANTS, 'editorial') as SliderVariant;
+const variant: SliderVariant = requestedVariant;
+const requestedMotion = asOneOf(props.motion, MOTIONS, 'slide') as SliderMotion;
+const motion: SliderMotion = requestedMotion;
+const total = slides.length;
+const requestedPerView = asInteger(props.perView, 1, 1, 3);
+const perView = total > 1 ? Math.min(requestedPerView, total) : 1;
+// Controls only make sense when some viewport can advance. The desktop window
+// may show every slide at once (perView === total) while the mobile breakpoint
+// still collapses to one slide, so gate on the slide count, not on perView.
+const canAdvance = total > 1;
+const loop = asBoolean(props.loop, true) && canAdvance;
+const autoplay = asBoolean(props.autoplay, true) && canAdvance;
+const autoplayInterval = asInteger(props.autoplayInterval, 7000, 2000, 60000);
+const showNavigation = asBoolean(props.showNavigation, true) && canAdvance;
+const showDots = asBoolean(props.showDots, true) && canAdvance;
+const hasControls = showDots || showNavigation;
+
+const eyebrow = asString(props.eyebrow, 'the research agenda');
+const heading = asString(props.heading, 'The research agenda');
+const intro = asString(
+  props.intro,
+  'Move through the connected work: a clinical question, a defensible method, and the next useful learning step.',
+);
+---
+
+{total ? (
+  <section
+    class:list={['home-slider', `home-slider--${variant}`]}
+    aria-labelledby="home-slider-title"
+    data-testid="home-slider"
+    data-variant={variant}
+    data-motion={motion}
+    data-per-view={perView}
+    x-data={`{
+      active: 0,
+      total: ${total},
+      interval: ${autoplayInterval},
+      timer: null,
+      playing: ${autoplay},
+      perView: ${perView},
+      currentPerView: 1,
+      touchStartX: 0,
+      touchStartY: 0,
+      touchX: 0,
+      isSwiping: false,
+      maxStart() { return Math.max(0, this.total - this.currentPerView); },
+      syncPerView() {
+        this.currentPerView = window.matchMedia('(max-width: 767px)').matches ? 1 : Math.min(this.perView, this.total);
+        if (this.active > this.maxStart()) this.active = this.maxStart();
+      },
+      init() {
+        this.syncPerView();
+        window.addEventListener('resize', () => this.syncPerView());
+        if (${autoplay}) { this.start(); }
+      },
+      start() {
+        if (this.maxStart() < 1) return;
+        this.stop();
+        this.playing = true;
+        this.timer = setInterval(() => this.next(), ${autoplayInterval});
+        this.$nextTick(() => { this.restartProgress(); });
+      },
+      stop() {
+        if (this.timer) { clearInterval(this.timer); this.timer = null; }
+        this.playing = false;
+        this.pauseProgress();
+      },
+      pauseOnHover() {
+        if (this.playing && !this.hoverPaused) { this.hoverPaused = true; this.stop(); }
+      },
+      resumeAfterHover() {
+        if (this.hoverPaused) { this.hoverPaused = false; this.start(); }
+      },
+      hoverPaused: false,
+      togglePlay() {
+        this.playing ? this.stop() : this.start();
+      },
+      restartProgress() {
+        const bar = this.$refs.progress;
+        if (!bar) return;
+        bar.classList.remove('is-running');
+        void bar.offsetWidth;
+        bar.classList.add('is-running');
+      },
+      pauseProgress() {
+        const bar = this.$refs.progress;
+        if (bar) bar.classList.remove('is-running');
+      },
+      next() {
+        if (!${canAdvance}) return;
+        this.active = ${loop}
+          ? (this.active >= this.maxStart() ? 0 : this.active + 1)
+          : Math.min(this.active + 1, this.maxStart());
+        if (this.playing) this.restartProgress();
+      },
+      previous() {
+        if (!${canAdvance}) return;
+        this.active = ${loop}
+          ? (this.active <= 0 ? this.maxStart() : this.active - 1)
+          : Math.max(this.active - 1, 0);
+        if (this.playing) this.restartProgress();
+      },
+      goTo(index) {
+        const next = Number(index);
+        if (!Number.isFinite(next)) return;
+        this.active = Math.max(0, Math.min(next, this.maxStart()));
+        if (this.playing) this.restartProgress();
+      },
+      onTouchStart(e) {
+        if (!${canAdvance} || !e.touches?.length) return;
+        this.touchStartX = e.touches[0].clientX;
+        this.touchStartY = e.touches[0].clientY;
+        this.isSwiping = false;
+      },
+      onTouchMove(e) {
+        if (!${canAdvance} || !e.touches?.length) return;
+        const dx = e.touches[0].clientX - this.touchStartX;
+        const dy = e.touches[0].clientY - this.touchStartY;
+        if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 10) {
+          this.isSwiping = true;
+          this.touchX = dx;
+          e.preventDefault();
+        }
+      },
+      onTouchEnd() {
+        if (this.isSwiping) {
+          if (this.touchX < -40) this.next();
+          else if (this.touchX > 40) this.previous();
+        }
+        this.touchX = 0;
+        this.isSwiping = false;
+      }
+    }`}
+  >
+    <div class="container-fusion">
+      <div class="mb-8 flex flex-col justify-between gap-4 md:flex-row md:items-end">
+        <div>
+          {eyebrow && <p class="tag-marker mb-3" data-l10n="home_chrome.slider_head.eyebrow">{eyebrow}</p>}
+          {heading && <h2 id="home-slider-title" class="page-section__title mb-0" data-l10n="home_chrome.slider_head.title">{heading}</h2>}
+        </div>
+        {intro && <p class="max-w-md text-sm leading-relaxed text-fu-muted" data-l10n="home_chrome.slider_head.intro">{intro}</p>}
+      </div>
+
+      <div
+        class="home-slider__frame"
+        style={`--home-slider-per-view:${perView}`}
+        @mouseenter="pauseOnHover()"
+        @mouseleave="resumeAfterHover()"
+        @touchstart="onTouchStart($event)"
+        @touchmove="onTouchMove($event)"
+        @touchend="onTouchEnd()"
+      >
+        {autoplay && (
+          <div
+            class="home-slider__progress"
+            x-ref="progress"
+            :style="'--home-slider-duration: ' + interval + 'ms'"
+            aria-hidden="true"
+          ></div>
+        )}
+
+        <div class="home-slider__track" :style="`transform: translateX(-${active * (100 / currentPerView)}%)`">
+          {slides.map((slide, index) => (
+            <article
+              class="home-slider__slide"
+              data-testid="home-slide"
+              :class="[active <= ${index} && ${index} < active + currentPerView ? 'is-active' : '']}"
+              :aria-hidden={`${index} < active || ${index} >= active + currentPerView`}
+            >
+              <div class="home-slider__copy">
+                <p class="home-slider__index">
+                  <span class="home-slider__index-num">
+                    {String(index + 1).padStart(2, '0')}
+                    <span class="home-slider__index-total">/ {String(total).padStart(2, '0')}</span>
+                  </span>
+                  {slide.eyebrow && <span class="home-slider__index-label">{slide.eyebrow}</span>}
+                </p>
+                {slide.title && <h3 class="home-slider__title">{slide.title}</h3>}
+                {slide.text && <p class="home-slider__text">{slide.text}</p>}
+                {slide.cta && (
+                  <a class="btn-secondary mt-6 inline-flex w-fit" href={slide.href}>
+                    <span>{slide.cta}</span>
+                    <span class="home-slider__cta-arrow" aria-hidden="true">→</span>
+                  </a>
+                )}
+              </div>
+              <div class="home-slider__media">
+                {slide.image ? (
+                  <img
+                    src={slide.image}
+                    alt={slide.alt || slide.title || ''}
+                    loading={index === 0 ? 'eager' : 'lazy'}
+                  />
+                ) : (
+                  <div class="home-slider__placeholder">Evidara{slide.eyebrow ? ` / ${slide.eyebrow}` : ''}</div>
+                )}
+              </div>
+            </article>
+          ))}
+        </div>
+
+        {hasControls && (
+          <!-- One gate for the whole row: with every slide already on screen
+               there is nothing to advance, and an empty controls strip with
+               its top border still painted read as a layout gap. -->
+          <div class="home-slider__controls" x-show="maxStart() > 0">
+            {showDots ? (
+              <div class="home-slider__dots" role="tablist" aria-label="Research agenda slides">
+                {slides.map((slide, index) => (
+                  <button
+                    type="button"
+                    class="home-slider__dot"
+                    role="tab"
+                    aria-current={index === 0 ? 'true' : 'false'}
+                    :aria-selected={`active === ${index}`}
+                    :aria-current={`active === ${index} ? 'true' : 'false'`}
+                    @click={`goTo(${index})`}
+                    aria-label={`Show slide ${index + 1}${slide.eyebrow ? `: ${slide.eyebrow}` : ''}`}
+                  >
+                    <span class="home-slider__dot-fill"></span>
+                  </button>
+                ))}
+              </div>
+            ) : <span></span>}
+
+            {showNavigation && (
+              <div class="home-slider__control-group">
+                {autoplay && (
+                  <button
+                    type="button"
+                    class="home-slider__play"
+                    @click="togglePlay()"
+                    :aria-label="playing ? 'Pause slideshow' : 'Play slideshow'"
+                    :aria-pressed="playing ? 'true' : 'false'"
+                  >
+                    <svg x-show="playing" class="h-3.5 w-3.5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="0.5"/><rect x="14" y="5" width="4" height="14" rx="0.5"/></svg>
+                    <svg x-show="!playing" class="h-3.5 w-3.5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+                  </button>
+                )}
+                <div class="home-slider__arrow">
+                  <button type="button" class="btn-secondary !px-3 !py-2" @click="previous()" aria-label="Previous research slide">←</button>
+                  <button type="button" class="btn-primary !px-3 !py-2" @click="next()" aria-label="Next research slide">→</button>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  </section>
+) : null}

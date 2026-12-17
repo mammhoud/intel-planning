@@ -1,0 +1,37 @@
+{% comment %} /webinars/ library — the same published Course rows the Astro catalog
+   reads from /api/courses/. Mirrors frontend/src/pages/webinars/index.astro so
+   the Django road and the Astro road share one grid and one card markup.{% endcomment %}
+{% if course_catalog %}
+<section id="catalog" class="doc-sheet bg-op-surface py-20 md:py-24">
+  <div class="container-fusion">
+    <div class="mx-auto mb-12 max-w-2xl text-center">
+      <p class="tag-marker mb-4">the library</p>
+      <h2 class="mb-4 font-display text-3xl font-bold tracking-tight text-op-ink md:text-4xl">Every session in the webinar library</h2>
+      <p class="text-op-muted">Live sessions and their replays, on the stack this site runs on. Shorter than a course and deeper than a video: one host, one question, and the recording afterwards.</p>
+    </div>
+
+    <div class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+      {% for course in course_catalog %}
+      <a
+        href="{{ course.get_absolute_url }}"
+        class="listing-card listing-card--session group reveal"
+        x-data
+        x-intersect="$el.classList.add('reveal-visible')"
+        style="--reveal-i: {{ forloop.counter0 }};"
+      >
+        <div class="listing-card__badge">
+          <span class="badge-primary">{{ course.get_difficulty_display }}</span>
+          {% if course.is_featured %}<span class="font-mono text-[0.65rem] uppercase tracking-[0.14em] text-op-link">featured</span>{% endif %}
+        </div>
+        <h3 class="listing-card__title mb-3 text-xl leading-tight">{{ course.title }}</h3>
+        <p class="listing-card__desc mb-6 text-sm">{{ course.short_description }}</p>
+        <div class="listing-card__meta">
+          <span>{{ course.duration_hours }} hours</span>
+          <span class="text-op-link">View webinar →</span>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}

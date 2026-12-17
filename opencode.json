@@ -1,0 +1,104 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "apinex/free/glm-5.3-flash",
+  "provider": {
+    "apinex": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "APInex",
+      "options": {
+        "baseURL": "https://api.apinex.bond/v1",
+        "apiKey": "sk-apx67ccb0ccb94014626eaae6c414223ffaef8042164072cfa"
+      },
+      "models": {
+        "free/glm-5.3-flash": {
+          "name": "GLM-5.3 Flash"
+        },
+        "free/deepseek-v4.1-flash": {
+          "name": "Deepseek V4.1 Flash 1017"
+        },
+        "claude-opus-5.5": {
+          "name": "Claude Opus 5.5"
+        },
+        "claude-sonnet-5.5": {
+          "name": "Claude Sonnet 5.5"
+        },
+        "gpt-6.1-sol": {
+          "name": "Gpt 6.1 Sol"
+        },
+        "free/mimo-v2.6-pro": {
+          "name": "Mimo V2.6 Pro"
+        },
+        "free/qwen-3.8-max": {
+          "name": "Qwen 3.8 MAX"
+        },
+        "free/kimi-k3": {
+          "name": "Kimi K3"
+        },
+        "free/gemini-3.8-flash": {
+          "name": "Gemini 3.8 Flash"
+        },
+        "free/deepseek-v4-pro-0813": {
+          "name": "Deepseek V4 Pro"
+        },
+        "free/deepseek-v4-flash-0731": {
+          "name": "Deepseek V4 Flash"
+        },
+        "free/muse-spark-1.3": {
+          "name": "Muse Spark 1.3"
+        }
+      }
+    }
+  },
+  "mcp": {
+    "filesystem": {
+      "type": "local",
+      "command": ["npx", "-y", "@modelcontextprotocol/server-filesystem", "/Users/mammhoud/Workspace"],
+      "enabled": true
+    },
+    "git": {
+      "type": "local",
+      "command": ["npx", "-y", "@modelcontextprotocol/server-git", "--repository", "/Users/mammhoud/Workspace"],
+      "enabled": true
+    },
+    "fetch": {
+      "type": "local",
+      "command": ["npx", "-y", "@modelcontextprotocol/server-fetch"],
+      "enabled": true
+    },
+    "memory": {
+      "type": "local",
+      "command": ["npx", "-y", "@modelcontextprotocol/server-memory"],
+      "enabled": true
+    },
+    "sequential-thinking": {
+      "type": "local",
+      "command": ["npx", "-y", "@modelcontextprotocol/server-sequential-thinking"],
+      "enabled": true
+    },
+    "time": {
+      "type": "local",
+      "command": ["npx", "-y", "@modelcontextprotocol/server-time"],
+      "enabled": true
+    },
+    "github": {
+      "type": "local",
+      "command": ["npx", "-y", "mcp-remote", "https://api.githubcopilot.com/mcp/"],
+      "enabled": true
+    },
+    "postgres": {
+      "type": "local",
+      "command": ["npx", "-y", "@modelcontextprotocol/server-postgres"],
+      "enabled": false
+    },
+    "sqlite": {
+      "type": "local",
+      "command": ["npx", "-y", "@modelcontextprotocol/server-sqlite", "/Users/mammhoud/Workspace/data.db"],
+      "enabled": false
+    },
+    "nx": {
+      "type": "local",
+      "command": ["npx", "nx", "mcp"],
+      "enabled": true
+    }
+  }
+}

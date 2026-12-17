@@ -1,0 +1,155 @@
+---
+import BrandMark from '@/components/ui/BrandMark.astro';
+import { browserApiUrl } from '@/lib/site';
+import { cachedFragmentRoutes } from '@/lib/api';
+import { htmxNavAttributes } from '@/fusion/nav';
+
+interface Props {
+  siteName?: string;
+  siteSettings?: {
+    site_tagline?: string;
+    footer_description?: string;
+    footer_copyright?: string;
+    footer_text_secondary?: string;
+    newsletter_prompt?: string;
+    footer_link_groups?: { title: string; links: { label: string; url: string }[] }[];
+  };
+}
+
+const { siteName = 'Custom Platforms', siteSettings } = Astro.props;
+const year = new Date().getFullYear();
+
+// Footer page links swap the content region too — same fragment contract as
+// the header (external links like GitHub get an empty attribute map).
+const fragmentRoutes = await cachedFragmentRoutes();
+const hxAttrs = (href: string): Record<string, string> =>
+  htmxNavAttributes(href, {
+    endpointFor: (path) => fragmentRoutes[path]?.endpoint ?? null,
+  }) ?? {};
+
+// Newsletter endpoint is same-origin in production; Astro dev can set
+// PUBLIC_BROWSER_API_URL when Django is served on another public origin.
+const apiBase: string = browserApiUrl;
+
+const footerGroups = siteSettings?.footer_link_groups?.length
+  ? siteSettings.footer_link_groups
+  : [
+    { title: 'Platform', links: [{ label: 'Benefits', url: '/services/benefits/' }, { label: 'Services', url: '/services/' }, { label: 'Tools', url: '/products/' }, { label: 'Pricing', url: '/pricing/' }, { label: 'Brand', url: '/brand/' }, { label: 'About', url: '/about/' }] },
+    { title: 'Resources', links: [{ label: 'Blog', url: '/blog/' }, { label: 'FAQ', url: '/faq/' }, { label: 'Privacy Policy', url: '/privacy/' }, { label: 'Contact', url: '/contact/' }] },
+    { title: 'Community', links: [{ label: 'Get Started', url: '/contact/' }, { label: 'GitHub', url: 'https://github.com/mammhoud' }, { label: 'LinkedIn', url: 'https://linkedin.com/in/mammhoud' }, { label: 'Portfolio', url: 'https://mammhoud.github.io' }] },
+  ];
+---
+
+<footer class="doc-sheet border-t border-op-line bg-op-paper text-op-muted">
+  <div class="container-fusion py-14">
+    <div class="grid grid-cols-1 gap-10 lg:grid-cols-3">
+      <div class="lg:col-span-1">
+        <a href="/" class="mb-4 flex items-center gap-2.5" aria-label={siteName}>
+          <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white ring-1 ring-black/5">
+            <BrandMark class="h-8 w-8" />
+          </span>
+          <span class="font-display text-xl font-bold leading-none tracking-tight">
+            <span class="text-[#173B5C] dark:text-op-ink">structa</span><span class="text-[#F26A21]">.cloud</span>
+          </span>
+        </a>
+        <p class="mb-4 text-sm">{siteSettings?.footer_description || 'Full-stack engineering.'}</p>
+        <!-- Newsletter signup — Alpine fetch to the backend API. Subscribers are
+             persisted to the NewsletterSubscriber Wagtail snippet. The API base
+             is exposed on window via define:vars (Astro does not interpolate
+             template literals inside attribute strings). -->
+        <script is:inline define:vars={{ apiBase }}>
+          window.__FUSION_NEWSLETTER_API = apiBase;
+        </script>
+        <div
+          x-data="{
+            api: window.__FUSION_NEWSLETTER_API || '',
+            email: '',
+            website: '',
+            done: false,
+            busy: false,
+            error: '',
+            async subscribe() {
+              if (this.busy) return;
+              this.email = this.email.trim();
+              this.error = '';
+              this.busy = true;
+              try {
+                const response = await fetch((this.api || window.location.origin) + '/api/newsletter/subscribe/', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ email: this.email, website: this.website }),
+                });
+                const data = await response.json().catch(() => ({}));
+                if (response.ok && data.success) {
+                  this.done = true;
+                } else {
+                  this.error = data.message || 'Could not subscribe. Try again.';
+                }
+              } catch (e) {
+                this.error = 'Network error. Try again later.';
+              } finally {
+                this.busy = false;
+              }
+            }
+          }"
+        >
+          <p class="mb-2 font-mono text-xs uppercase tracking-wider text-op-ink">Newsletter</p>
+          <p id="footer-newsletter-hint" class="mb-3 text-sm">{siteSettings?.newsletter_prompt || 'Product updates and engineering notes. No spam.'}</p>
+          <template x-if="!done">
+            <form @submit.prevent="subscribe()" class="flex gap-2" :aria-busy="busy.toString()">
+              <!-- Honeypot: invisible to visitors, filled by bots. -->
+              <div aria-hidden="true" style="position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;">
+                <label for="footer-newsletter-website">Leave this field empty</label>
+                <input id="footer-newsletter-website" type="text" x-model="website" tabindex="-1" autocomplete="off" />
+              </div>
+              <label for="footer-newsletter-email" class="sr-only">Email address</label>
+              <input id="footer-newsletter-email" type="email" x-model="email" required
+                     autocomplete="email" inputmode="email" spellcheck="false"
+                     aria-describedby="footer-newsletter-hint footer-newsletter-status"
+                     :aria-invalid="error ? 'true' : 'false'"
+                     @input="error = ''"
+                     placeholder="you@example.com"
+                     class="min-w-0 flex-1 border-2 border-op-ink bg-op-paper px-3 py-2 text-sm text-op-ink placeholder:text-op-muted focus-visible:border-op-link focus-visible:outline-none" />
+              <button type="submit" class="btn-primary !h-auto !px-4 !py-2 text-sm" :disabled="busy" :aria-busy="busy.toString()">
+                <span x-show="!busy">Subscribe</span>
+                <span x-show="busy" x-cloak aria-hidden="true">…</span>
+              </button>
+            </form>
+          </template>
+          <template x-if="done">
+            <div role="status">
+              <p class="font-mono text-xs text-op-live">✓ Subscribed. Welcome aboard.</p>
+              <p class="mt-1 text-sm text-op-muted">The next issue goes to <span class="font-mono text-op-ink" x-text="email"></span>.</p>
+            </div>
+          </template>
+          <p x-show="error" x-cloak id="footer-newsletter-status" role="alert" class="mt-2 text-xs text-red-500" x-text="error"></p>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 gap-8 sm:grid-cols-3 lg:col-span-2">
+        {footerGroups.map((column) => (
+          <div>
+            <h3 class="mb-4 font-mono text-xs uppercase tracking-wider text-op-ink">{column.title}</h3>
+            <ul class="space-y-2">
+              {column.links.map((link) => (
+                <li><a href={link.url} {...hxAttrs(link.url)} class="text-sm hover:text-op-link">{link.label}</a></li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </div>
+    <div class="mt-12 border-t border-op-line pt-7 text-center">
+      <p class="font-mono text-xs uppercase">{siteSettings?.footer_copyright || `© ${year} ${siteName}`}</p>
+      {siteSettings?.footer_text_secondary && (
+        <p class="mt-2 font-mono text-[0.65rem] uppercase tracking-wider text-op-muted">{siteSettings.footer_text_secondary}</p>
+      )}
+      <p class="mt-2 font-mono text-[0.65rem] uppercase tracking-wider text-op-muted">
+        <a href="https://github.com/mammhoud" class="hover:text-op-link">GitHub</a>
+        <span class="mx-2 text-op-line" aria-hidden="true">|</span>
+        <a href="https://linkedin.com/in/mammhoud" class="hover:text-op-link">LinkedIn</a>
+        <span class="mx-2 text-op-line" aria-hidden="true">|</span>
+        <a href="https://mammhoud.github.io" class="hover:text-op-link">Portfolio</a>
+      </p>
+    </div>
+  </div>
+</footer>

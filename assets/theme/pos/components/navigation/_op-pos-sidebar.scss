@@ -1,0 +1,98 @@
+/* ═══════════════════════════════════════════════════════════════════
+   POS Component: op-pos-sidebar — compact POS left rail navigation.
+   Uses op-pos-* tokens. Icon-dense, touch-friendly.
+   ═══════════════════════════════════════════════════════════════════ */
+
+.op-pos-sidebar {
+  width: 4.5rem;
+  background: hsl(var(--op-pos-card));
+  border-right: 1px solid hsl(var(--op-pos-line));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.75rem 0;
+  gap: 0.25rem;
+  flex-shrink: 0;
+
+  &__item {
+    width: 2.75rem;
+    height: 2.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--op-pos-radius-md);
+    color: hsl(var(--op-pos-muted));
+    cursor: pointer;
+    transition: var(--op-pos-transition-fast);
+    font-size: 1.25rem;
+    position: relative;
+    min-width: var(--op-pos-touch-min);
+    min-height: var(--op-pos-touch-min);
+
+    &:hover {
+      background: hsl(var(--op-pos-primary-light));
+      color: hsl(var(--op-pos-primary));
+    }
+
+    &--active {
+      background: hsl(var(--op-pos-primary));
+      color: hsl(var(--op-pos-card));
+
+      &:hover {
+        background: hsl(var(--op-pos-primary-dark));
+        color: hsl(var(--op-pos-card));
+      }
+    }
+
+    &--register {
+      &::after {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 3px;
+        height: 60%;
+        background: hsl(var(--op-pos-primary));
+        border-radius: 0 2px 2px 0;
+      }
+    }
+
+    &--receipt::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 3px;
+      height: 60%;
+      background: hsl(var(--op-pos-accent));
+      border-radius: 0 2px 2px 0;
+    }
+  }
+
+  &__divider {
+    width: 2rem;
+    height: 1px;
+    background: hsl(var(--op-pos-line));
+    margin: 0.5rem 0;
+  }
+
+  &__label {
+    position: absolute;
+    left: calc(100% + 0.5rem);
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    color: hsl(var(--op-pos-muted));
+    white-space: nowrap;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-family: var(--op-pos-font-mono);
+  }
+
+  &__item:hover .op-pos-sidebar__label {
+    color: hsl(var(--op-pos-ink));
+  }
+}

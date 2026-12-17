@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="pos" data-brand="formint" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>POS Register — Operit POS</title>
+  <style>
+    /* ── Production: replace with compiled pos bundle ── */
+    @import '../../../assets/theme/pos/_index.scss';
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      display: flex;
+      flex-direction: column;
+      font-family: var(--op-pos-font-sans, 'Outfit', sans-serif);
+      background: hsl(var(--op-pos-ink) / 0.03);
+      color: hsl(var(--op-pos-ink));
+      height: 100vh;
+      overflow: hidden;
+    }
+    .register-layout {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+      height: calc(100vh - 3rem);
+    }
+    .register-left {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border-right: 1px solid hsl(var(--op-pos-line));
+    }
+    .register-right {
+      width: 22rem;
+      display: flex;
+      flex-direction: column;
+      background: hsl(var(--op-pos-paper));
+      border-left: 1px solid hsl(var(--op-pos-line));
+    }
+    .product-grid {
+      flex: 1;
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(5rem, 1fr));
+      gap: 0.5rem;
+      padding: 0.5rem;
+    }
+    .product-tile {
+      aspect-ratio: 1;
+      position: relative;
+      border-radius: var(--op-pos-radius-lg);
+      overflow: hidden;
+      cursor: pointer;
+      background: hsl(var(--op-pos-card));
+      border: 1px solid hsl(var(--op-pos-line));
+      transition: var(--op-pos-transition-fast);
+    }
+    .product-tile:hover {
+      border-color: hsl(var(--op-pos-primary));
+      box-shadow: 0 0 0 2px hsl(var(--op-pos-primary) / 0.2);
+    }
+    .product-tile__img {
+      height: 3rem;
+      background: hsl(var(--op-pos-till-amber));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+    }
+    .product-tile__name {
+      position: absolute;
+      bottom: 0.25rem;
+      left: 0.25rem;
+      right: 0.25rem;
+      font-size: 0.625rem;
+      font-weight: 600;
+      color: hsl(var(--op-pos-ink));
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-align: center;
+    }
+    .product-tile__price {
+      position: absolute;
+      bottom: 1.3rem;
+      right: 0.375rem;
+      font-size: 0.625rem;
+      font-weight: 800;
+      color: hsl(var(--op-pos-primary));
+      font-family: var(--op-pos-font-mono);
+    }
+    .keypad-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.375rem;
+      padding: 0.5rem;
+    }
+    .key {
+      aspect-ratio: 1.2;
+      border: 1px solid hsl(var(--op-pos-line));
+      border-radius: var(--op-pos-radius-md);
+      background: hsl(var(--op-pos-card));
+      color: hsl(var(--op-pos-ink));
+      font-size: 1.25rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: var(--op-pos-transition-fast);
+      min-height: var(--op-pos-touch-min);
+      font-family: var(--op-pos-font-mono);
+    }
+    .key:hover {
+      border-color: hsl(var(--op-pos-primary));
+      background: hsl(var(--op-pos-primary-light));
+    }
+    .key:active {
+      transform: scale(0.95);
+    }
+    .key--wide { grid-column: span 2; }
+    .key--primary {
+      background: hsl(var(--op-pos-primary));
+      color: hsl(var(--op-pos-card));
+      border-color: hsl(var(--op-pos-primary));
+    }
+    .key--primary:hover {
+      background: hsl(var(--op-pos-primary-dark));
+    }
+    .key--danger {
+      background: hsl(var(--op-pos-error) / 0.1);
+      color: hsl(var(--op-pos-error));
+      border-color: hsl(var(--op-pos-error) / 0.3);
+    }
+    .key--danger:hover {
+      background: hsl(var(--op-pos-error) / 0.15);
+    }
+    .cart-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0.5rem;
+    }
+    .cart-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem;
+      border-radius: var(--op-pos-radius-md);
+      background: hsl(var(--op-pos-card));
+      margin-bottom: 0.375rem;
+      border: 1px solid hsl(var(--op-pos-line));
+    }
+    .cart-item__thumb {
+      width: 2rem;
+      height: 2rem;
+      border-radius: var(--op-pos-radius-sm);
+      background: hsl(var(--op-pos-till-amber));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+    }
+    .cart-item__info { flex: 1; min-width: 0; }
+    .cart-item__name {
+      font-size: 0.75rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .cart-item__price {
+      font-size: 0.625rem;
+      color: hsl(var(--op-pos-muted));
+      font-family: var(--op-pos-font-mono);
+    }
+    .cart-item__qty {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+    .cart-item__qty button {
+      width: 1.5rem;
+      height: 1.5rem;
+      border-radius: var(--op-pos-radius-sm);
+      border: 1px solid hsl(var(--op-pos-line));
+      background: hsl(var(--op-pos-card));
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.875rem;
+      transition: var(--op-pos-transition-fast);
+    }
+    .cart-item__qty button:hover {
+      border-color: hsl(var(--op-pos-primary));
+      color: hsl(var(--op-pos-primary));
+    }
+    .cart-item__qty span {
+      width: 1.5rem;
+      text-align: center;
+      font-weight: 700;
+      font-size: 0.75rem;
+      font-family: var(--op-pos-font-mono);
+    }
+    .cart-item__total {
+      font-size: 0.75rem;
+      font-weight: 700;
+      font-family: var(--op-pos-font-mono);
+      color: hsl(var(--op-pos-ink));
+      min-width: 3rem;
+      text-align: right;
+    }
+    .cart-totals {
+      padding: 0.75rem;
+      border-top: 1px solid hsl(var(--op-pos-line));
+      background: hsl(var(--op-pos-paper));
+    }
+    .cart-totals .row {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.125rem 0;
+      font-size: 0.6875rem;
+      color: hsl(var(--op-pos-muted));
+      font-family: var(--op-pos-font-mono);
+    }
+    .cart-totals .row.grand {
+      font-size: 1rem;
+      font-weight: 800;
+      color: hsl(var(--op-pos-ink));
+      padding-top: 0.375rem;
+      margin-top: 0.125rem;
+      border-top: 1px solid hsl(var(--op-pos-line));
+    }
+    .checkout-actions {
+      display: flex;
+      gap: 0.5rem;
+      padding: 0.5rem;
+      border-top: 1px solid hsl(var(--op-pos-line));
+    }
+    .checkout-btn {
+      flex: 1;
+      height: var(--op-pos-button-height);
+      border: 0;
+      border-radius: var(--op-pos-radius-md);
+      background: hsl(var(--op-pos-primary));
+      color: hsl(var(--op-pos-card));
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: var(--op-pos-transition-fast);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+    .checkout-btn:hover {
+      background: hsl(var(--op-pos-primary-dark));
+    }
+    .checkout-btn:active {
+      transform: scale(0.98);
+    }
+    .secondary-btn {
+      height: var(--op-pos-button-height);
+      border: 1px solid hsl(var(--op-pos-line));
+      border-radius: var(--op-pos-radius-md);
+      background: hsl(var(--op-pos-card));
+      color: hsl(var(--op-pos-ink));
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--op-pos-transition-fast);
+    }
+    .secondary-btn:hover {
+      border-color: hsl(var(--op-pos-primary));
+      color: hsl(var(--op-pos-primary));
+    }
+  </style>
+</head>
+<body>
+  <div class="op-pos-topbar" style="height:3rem;flex-shrink:0;border-bottom:1px solid hsl(var(--op-pos-line));background:hsl(var(--op-pos-card))">
+    <div class="op-pos-topbar__brand">
+      <div class="op-pos-topbar__logo">F</div>
+      <span>Operit POS</span>
+    </div>
+    <div class="op-pos-topbar__meta" id="register-time">Register · Terminal 01</div>
+    <div class="op-pos-topbar__actions">
+      <button class="op-pos-topbar__btn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+        List
+      </button>
+      <button class="op-pos-topbar__btn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+        Items
+      </button>
+    </div>
+  </div>
+
+  <div class="register-layout">
+    <div class="register-left">
+      <div class="op-pos-register__header" style="padding:0.5rem 0.75rem;border-bottom:1px solid hsl(var(--op-pos-line));background:hsl(var(--op-pos-card))">
+        <h3 style="margin:0;font-size:0.875rem;font-weight:700">Quick Select</h3>
+      </div>
+      <div class="product-grid" id="product-grid"></div>
+    </div>
+
+    <div class="register-right">
+      <div class="op-pos-register__header" style="padding:0.5rem 0.75rem;border-bottom:1px solid hsl(var(--op-pos-line));background:hsl(var(--op-pos-card))">
+        <h3>Cart</h3>
+      </div>
+      <div class="cart-list" id="cart-list"></div>
+      <div class="cart-totals" id="cart-totals"></div>
+      <div class="checkout-actions">
+        <button class="secondary-btn" id="clear-cart">Clear</button>
+        <button class="checkout-btn" id="checkout-btn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+          Charge $<span id="checkout-total">0.00</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Keypad panel (collapsible via overlay) -->
+  <div id="keypad-panel" style="position:fixed;bottom:0;left:4.5rem;right:0;height:5rem;background:hsl(var(--op-pos-card));border-top:1px solid hsl(var(--op-pos-line));display:none;z-index:50;padding:0.5rem">
+    <div class="keypad-grid">
+      <div class="key" data-key="1">1</div>
+      <div class="key" data-key="2">2</div>
+      <div class="key" data-key="3">3</div>
+      <div class="key" data-key="4">4</div>
+      <div class="key" data-key="5">5</div>
+      <div class="key" data-key="6">6</div>
+      <div class="key" data-key="7">7</div>
+      <div class="key" data-key="8">8</div>
+      <div class="key" data-key="9">9</div>
+      <div class="key" data-key="0">0</div>
+      <div class="key key--wide" data-key=".">.</div>
+      <div class="key key--danger" id="key-delete">⌫</div>
+    </div>
+  </div>
+
+  <script>
+    const products = [
+      { id: 1, name: 'Espresso', price: 3.50, emoji: '☕', category: 'Hot' },
+      { id: 2, name: 'Cappuccino', price: 4.50, emoji: '🧋', category: 'Hot' },
+      { id: 3, name: 'Latte', price: 4.00, emoji: '🥛', category: 'Hot' },
+      { id: 4, name: 'Cold Brew', price: 4.50, emoji: '🧊', category: 'Cold' },
+      { id: 5, name: 'Iced Tea', price: 3.00, emoji: '🧊', category: 'Cold' },
+      { id: 6, name: 'Chai Latte', price: 4.50, emoji: '🫖', category: 'Hot' },
+      { id: 7, name: 'Croissant', price: 3.50, emoji: '🥐', category: 'Food' },
+      { id: 8, name: 'Blueberry Muffin', price: 3.00, emoji: '🧁', category: 'Food' },
+      { id: 9, name: 'Avocado Toast', price: 8.50, emoji: '🥑', category: 'Food' },
+      { id: 10, name: 'Bagel + Cream Cheese', price: 4.00, emoji: '🥯', category: 'Food' },
+      { id: 11, name: 'Chocolate Cookie', price: 2.00, emoji: '🍪', category: 'Food' },
+      { id: 12, name: 'Protein Bar', price: 3.50, emoji: '🍫', category: 'Food' },
+    ];
+
+    let cart = {};
+
+    function renderProducts() {
+      const grid = document.getElementById('product-grid');
+      grid.innerHTML = '';
+      products.forEach(p => {
+        const tile = document.createElement('div');
+        tile.className = 'product-tile';
+        tile.innerHTML = `
+          <div class="product-tile__img">${p.emoji}</div>
+          <div class="product-tile__price">$${p.price.toFixed(2)}</div>
+          <div class="product-tile__name">${p.name}</div>
+        `;
+        tile.addEventListener('click', () => addToCart(p));
+        grid.appendChild(tile);
+      });
+    }
+
+    function addToCart(product) {
+      if (cart[product.id]) cart[product.id].qty += 1;
+      else cart[product.id] = { ...product, qty: 1 };
+      renderCart();
+      showKeypad();
+    }
+
+    function removeFromCart(productId) {
+      if (cart[productId].qty > 1) cart[productId].qty -= 1;
+      else delete cart[productId];
+      renderCart();
+    }
+
+    function clearCart() {
+      cart = {};
+      renderCart();
+    }
+
+    function renderCart() {
+      const list = document.getElementById('cart-list');
+      const totals = document.getElementById('cart-totals');
+      const checkoutTotal = document.getElementById('checkout-total');
+      list.innerHTML = '';
+
+      const entries = Object.values(cart);
+      if (entries.length === 0) {
+        list.innerHTML = `
+          <div class="op-pos-dashboard__empty" style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;color:hsl(var(--op-pos-muted))">
+            <div style="font-size:2rem;margin-bottom:0.5rem;opacity:0.3">🛒</div>
+            <div style="font-size:0.75rem;text-transform:uppercase;letter-spacing:0.06em;font-family:var(--op-pos-font-mono)">Cart is empty</div>
+            <div style="font-size:0.625rem;margin-top:0.25rem">Tap a product to add</div>
+          </div>
+        `;
+      } else {
+        entries.forEach(item => {
+          const div = document.createElement('div');
+          div.className = 'cart-item';
+          div.innerHTML = `
+            <div class="cart-item__thumb">${item.emoji}</div>
+            <div class="cart-item__info">
+              <div class="cart-item__name">${item.name}</div>
+              <div class="cart-item__price">$${item.price.toFixed(2)}</div>
+            </div>
+            <div class="cart-item__qty">
+              <button onclick="removeFromCart(${item.id})">−</button>
+              <span>${item.qty}</span>
+              <button onclick="addToCart({id:${item.id},name:'${item.name}',price:${item.price},emoji:'${item.emoji}'})">+</button>
+            </div>
+            <div class="cart-item__total">$${(item.price * item.qty).toFixed(2)}</div>
+          `;
+          list.appendChild(div);
+        });
+      }
+
+      const subtotal = entries.reduce((sum, i) => sum + i.price * i.qty, 0);
+      const tax = subtotal * 0.08;
+      const total = subtotal + tax;
+      checkoutTotal.textContent = total.toFixed(2);
+      totals.innerHTML = `
+        <div class="row"><span>Subtotal</span><span>$${subtotal.toFixed(2)}</span></div>
+        <div class="row"><span>Tax (8%)</span><span>$${tax.toFixed(2)}</span></div>
+        <div class="row grand"><span>Total</span><span>$${total.toFixed(2)}</span></div>
+      `;
+    }
+
+    function showKeypad() {
+      const panel = document.getElementById('keypad-panel');
+      panel.style.display = 'block';
+      setTimeout(() => panel.style.display = 'none', 3000);
+    }
+
+    function updateTime() {
+      const now = new Date();
+      document.getElementById('register-time').textContent =
+        'Register · Terminal 01 · ' + now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+    }
+    updateTime();
+    setInterval(updateTime, 30000);
+
+    document.getElementById('clear-cart').addEventListener('click', clearCart);
+    document.getElementById('checkout-btn').addEventListener('click', () => {
+      if (Object.keys(cart).length === 0) return;
+      const total = document.getElementById('checkout-total').textContent;
+      alert(`Checkout complete!\nTotal charged: $${total}\nItems: ${Object.values(cart).reduce((s,i) => s + i.qty, 0)}`);
+      clearCart();
+    });
+
+    // Keypad
+    document.querySelectorAll('.key[data-key]').forEach(key => {
+      key.addEventListener('click', () => {
+        const val = key.getAttribute('data-key');
+        // Simulate quantity entry for the last added item
+        const entries = Object.values(cart);
+        if (entries.length === 0) return;
+        const lastId = entries[entries.length - 1].id;
+        if (val === '.' || (val >= '0' && val <= '9')) {
+          const newQty = parseInt(val) || 1;
+          cart[lastId].qty = newQty;
+          renderCart();
+        }
+        showKeypad();
+      });
+    });
+
+    // Initial render
+    renderProducts();
+    renderCart();
+    // Add 1 espresso to demo cart
+    addToCart(products[0]);
+    addToCart(products[3]);
+  </script>
+</body>
+</html>
