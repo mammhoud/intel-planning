@@ -1,0 +1,25 @@
+{% load i18n %}
+
+{% if terms %}
+<div class="terms-modal">
+    <div class="modal-header">
+        <h5 class="modal-title">{% trans "Terms of Service" %}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% trans 'Close' %}"></button>
+    </div>
+    <div class="modal-body">
+        {{ terms.content|safe }}
+    </div>
+    <div class="modal-footer">
+        {% if has_consented %}
+            <p>{% trans "You have already consented to the terms." %}</p>
+        {% else %}
+            <form method="post" action="{% url 'accept_terms' %}" hx-post="{% url 'accept_terms' %}" hx-target="#terms-of-service-modal">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-primary">{% trans "Accept" %}</button>
+            </form>
+        {% endif %}
+    </div>
+</div>
+{% else %}
+<div>{% trans "No terms of service are currently available." %}</div>
+{% endif %}

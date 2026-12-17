@@ -1,0 +1,28 @@
+---
+// EventCard — BEM block for symposia, workshops, and research events.
+//
+// The markup itself lives in `lib/event-markup.ts` so the filtered client
+// view (lib/event-index.ts) renders byte-identical cards.
+import { eventCardMarkup } from '@/lib/event-markup';
+
+interface EventItem {
+  slug?: string | null;
+  title: string;
+  start_date?: string | null;
+  end_date?: string | null;
+  location?: string;
+  description?: string;
+  short_description?: string;
+  event_type_label?: string;
+  image?: string;
+}
+
+interface Props {
+  event: EventItem;
+  index?: number;
+}
+
+const { event, index = 0 } = Astro.props;
+---
+
+<Fragment set:html={eventCardMarkup(event, index)} />

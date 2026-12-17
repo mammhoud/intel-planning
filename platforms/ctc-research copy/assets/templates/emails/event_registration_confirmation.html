@@ -1,0 +1,39 @@
+{% extends "emails/base_email.html" %}
+
+{% block title %}Registration Confirmed - {{ event.title }}{% endblock %}
+{% block header %}You're registered — {{ event.title }}!{% endblock %}
+
+{% block content %}
+<h2>Hello {% if user %}{{ user.first_name|default:user.username }}{% endif %}!</h2>
+
+<p>Your registration for <strong>{{ event.title }}</strong> has been confirmed.</p>
+
+<div style="background-color: #F8FAFB; padding: 20px; border-radius: 8px; margin: 20px 0;">
+    <h3 style="margin-top: 0; color: #25747E;">Registration Details</h3>
+    <p><strong>Event:</strong> {{ event.title }}</p>
+    {% if event.start_date %}
+    <p><strong>Date:</strong> {{ event.start_date|date:"F j, Y" }}</p>
+    {% endif %}
+    {% if event.location %}
+    <p><strong>Location:</strong> {{ event.location }}</p>
+    {% endif %}
+    <p><strong>Status:</strong> {{ registration.get_status_display }}</p>
+    <p><strong>Seats:</strong> {{ registration.quantity }}</p>
+    {% if registration.ticket %}
+    <p><strong>Ticket:</strong> {{ registration.ticket.name }}</p>
+    {% endif %}
+    <p><strong>Total paid:</strong> {{ registration.total }} {{ registration.currency }}</p>
+    <p><strong>Reference:</strong> #{{ registration.pk }}</p>
+</div>
+
+{% if registration.attendees.all %}
+<h3>Attendees</h3>
+<ul>
+    {% for attendee in registration.attendees.all %}
+    <li>{{ attendee.first_name }} {{ attendee.last_name }}{% if attendee.role %} — {{ attendee.role }}{% endif %}</li>
+    {% endfor %}
+</ul>
+{% endif %}
+
+<p>We look forward to seeing you there.</p>
+{% endblock %}

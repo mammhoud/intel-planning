@@ -1,0 +1,92 @@
+{% load static %}
+{% load i18n %}
+<div class="profiled-panel profiled-panel--registrations">
+    <div class="profiled-panel__header">
+        <h3 class="profiled-panel__title profiled-panel__title--registrations">
+            <i class="fas fa-ticket-alt me-2"></i>{% trans "My Registrations" %}
+        </h3>
+        <span class="badge bg-primary">{{ registrations_count|default:0 }} {% trans "Total" %}</span>
+    </div>
+
+    <div class="profiled-panel__content">
+        {# ── Upcoming ─────────────────────────────────────────────── #}
+        <h5 class="mb-3">{% trans "Upcoming" %}</h5>
+        {% if upcoming_registrations %}
+        <div class="row g-3 mb-4">
+            {% for reg in upcoming_registrations %}
+            <div class="col-md-6">
+                <div class="border rounded p-3 h-100">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <div>
+                            <h6 class="mb-1">{{ reg.event.title }}</h6>
+                            {% if reg.event.start_date %}
+                            <small class="text-muted">
+                                <i class="far fa-calendar me-1"></i>{{ reg.event.start_date|date:"M j, Y" }}
+                            </small>
+                            {% endif %}
+                            {% if reg.event.location %}
+                            <br><small class="text-muted">
+                                <i class="fas fa-map-marker-alt me-1"></i>{{ reg.event.location }}
+                            </small>
+                            {% endif %}
+                        </div>
+                        <span class="badge
+                            {% if reg.status == 'confirmed' %}bg-success
+                            {% elif reg.status == 'pending' %}bg-warning text-dark
+                            {% elif reg.status == 'waitlisted' %}bg-info text-dark
+                            {% else %}bg-secondary{% endif %}">
+                            {{ reg.get_status_display }}
+                        </span>
+                    </div>
+
+                    <div class="small text-muted mb-2">
+                        {{ reg.quantity }} × {{ reg.ticket.name|default:_("Entry") }}
+                        — {{ reg.total }} {{ reg.currency }}
+                    </div>
+
+                    <div class="d-flex gap-2 flex-wrap">
+                        <a class="btn btn-sm btn-outline-primary"
+                           href="{% url 'events_api:event-detail' reg.event.slug %}">{% trans "View event" %}</a>
+                        {% if reg.status == 'pending' or reg.status == 'confirmed' or reg.status == 'waitlisted' %}
+                        <button class="btn btn-sm btn-outline-danger"
+                                hx-post="{% url 'profile:registrations' %}"
+                                hx-vals='{"registration_id": "{{ reg.pk }}"}'
+                                data-registration-id="{{ reg.pk }}"
+                                onclick="return confirm('{% trans "Cancel this registration?" %}')">
+                            {% trans "Cancel" %}
+                        </button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-muted mb-4">{% trans "No upcoming registrations." %}</p>
+        {% endif %}
+
+        {# ── Past ─────────────────────────────────────────────────── #}
+        <h5 class="mb-3">{% trans "Past" %}</h5>
+        {% if past_registrations %}
+        <div class="row g-3">
+            {% for reg in past_registrations %}
+            <div class="col-md-6">
+                <div class="border rounded p-3 h-100 bg-light">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <h6 class="mb-1">{{ reg.event.title }}</h6>
+                            {% if reg.event.start_date %}
+                            <small class="text-muted">{{ reg.event.start_date|date:"M j, Y" }}</small>
+                            {% endif %}
+                        </div>
+                        <span class="badge bg-secondary">{{ reg.get_status_display }}</span>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-muted">{% trans "Nothing here yet." %}</p>
+        {% endif %}
+    </div>
+</div>

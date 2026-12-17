@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" role="img" aria-labelledby="t d">
+  <title id="t">Operit Custom Platform Research — Evidence you can build on.</title>
+  <desc id="d">Social sharing card: the Protocol Mark on clinical ink with the wordmark and tagline.</desc>
+  <rect width="1200" height="630" fill="#0C1210" />
+  <!-- protocol mark -->
+  <g transform="translate(96 176) scale(0.62)">
+    <circle cx="98" cy="92" r="9" stroke="#1F8A70" stroke-width="3" fill="none" />
+    <rect x="60" y="40" width="16" height="128" fill="#F5F2EB" />
+    <rect x="76" y="40" width="56" height="16" fill="#F5F2EB" />
+    <rect x="76" y="84" width="44" height="16" fill="#F5F2EB" />
+    <line x1="36" y1="178" x2="152" y2="178" stroke="#C9962E" stroke-width="3" />
+  </g>
+  <text x="300" y="322" font-family="Georgia, 'Times New Roman', serif" font-size="76" font-weight="600" fill="#F5F2EB">Operit Custom Platform Research</text>
+  <text x="302" y="386" font-family="Menlo, Consolas, monospace" font-size="24" letter-spacing="6" fill="#7E8A82">EVIDENCE YOU CAN BUILD ON.</text>
+  <line x1="96" y1="520" x2="1104" y2="520" stroke="#1F8A70" stroke-width="2" />
+  <text x="96" y="562" font-family="Menlo, Consolas, monospace" font-size="20" letter-spacing="4" fill="#C9962E">EVIDARA-RESEARCH.COM</text>
+</svg>

@@ -1,0 +1,63 @@
+# =============================================================================
+# Structa Landing — Traefik router config  [ACTIVE]
+# =============================================================================
+# Containers: structa-main-backend (Django/Wagtail, port 8074)
+#             structa-main-frontend (Astro static, port 3000)
+# Domain: structa.cloud / www.structa.cloud
+# Backend paths (/accounts, /apis, /admin, /django-admin, /static, /media, /fragment,
+#   /learning, /profile) are routed to the backend with priority 200. /profile is
+#   backend-owned: the account surface is a session-dependent HTMX page, not a
+#   static document — without it the Astro shell shadows /profile/ and
+#   /profile/settings/<tab>/ 404s.
+# All other paths (the public document shell) are served from the frontend.
+# TLS: Let's Encrypt HTTP-01 (certResolver: letsencrypt-http).
+# =============================================================================
+
+http:
+  routers:
+    structa-landing-backend-http:
+      rule: '(Host(`structa.cloud`) || Host(`www.structa.cloud`)) && (PathPrefix(`/accounts`) || PathPrefix(`/api`) || PathPrefix(`/apis`) || PathPrefix(`/admin`) || PathPrefix(`/django-admin`) || PathPrefix(`/documents`) || PathPrefix(`/static`) || PathPrefix(`/media`) || PathPrefix(`/fragment`) || PathPrefix(`/learning`) || PathPrefix(`/i18n`) || PathPrefix(`/invite`) || PathPrefix(`/profile`))'
+      entryPoints: [web]
+      middlewares: [redirect-to-https]
+      service: structa-landing-backend
+      priority: 200
+    structa-landing-backend-https:
+      rule: '(Host(`structa.cloud`) || Host(`www.structa.cloud`)) && (PathPrefix(`/accounts`) || PathPrefix(`/api`) || PathPrefix(`/apis`) || PathPrefix(`/admin`) || PathPrefix(`/django-admin`) || PathPrefix(`/documents`) || PathPrefix(`/static`) || PathPrefix(`/media`) || PathPrefix(`/fragment`) || PathPrefix(`/learning`) || PathPrefix(`/i18n`) || PathPrefix(`/invite`) || PathPrefix(`/profile`))'
+      entryPoints: [web-secure]
+      middlewares: [compress, csrf-headers, security-headers]
+      service: structa-landing-backend
+      priority: 200
+      tls:
+        certResolver: letsencrypt-http
+    structa-landing-site-http:
+      rule: 'Host(`structa.cloud`) || Host(`www.structa.cloud`)'
+      entryPoints: [web]
+      middlewares: [redirect-to-https]
+      service: structa-landing-frontend
+      priority: 100
+    structa-landing-site-https:
+      rule: 'Host(`structa.cloud`) || Host(`www.structa.cloud`)'
+      entryPoints: [web-secure]
+      middlewares: [compress, security-headers]
+      service: structa-landing-frontend
+      priority: 100
+      tls:
+        certResolver: letsencrypt-http
+
+  services:
+    structa-landing-backend:
+      loadBalancer:
+        servers:
+          - url: 'http://structa-main-backend:8074'
+        healthCheck:
+          path: /apis/pages/
+          interval: 15s
+          timeout: 10s
+    structa-landing-frontend:
+      loadBalancer:
+        servers:
+          - url: 'http://structa-main-frontend:3000'
+        healthCheck:
+          path: /
+          interval: 15s
+          timeout: 10s

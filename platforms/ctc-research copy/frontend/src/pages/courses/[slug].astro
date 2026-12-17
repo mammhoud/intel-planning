@@ -1,0 +1,145 @@
+---
+/**
+ * /courses/<slug>/ — one course.
+ *
+ * The detail payload comes from `/api/courses/<slug>/`. Paths are generated
+ * from the published catalog; when the backend is unavailable at build time
+ * the path set is empty, unknown slugs fall through to the 404 page, and a
+ * live catalogue still resolves the route.
+ */
+import Layout from '@/layouts/Layout.astro';
+import PageHeader from '@/components/blocks/PageHeader.astro';
+import { cachedSiteSettings, cachedNavigation, fetchCourseDetail, fetchCourseList } from '@/lib/api';
+import type { CourseDetail, NavigationData, SiteSettings } from '@/lib/api';
+
+export async function getStaticPaths() {
+  try {
+    const { data } = await fetchCourseList();
+    return (data || [])
+      .filter((course) => Boolean(course.slug))
+      .map((course) => ({ params: { slug: course.slug } }));
+  } catch {
+    return [];
+  }
+}
+
+const { slug } = Astro.params;
+const courseSlug = String(slug);
+
+let siteSettings: SiteSettings | undefined;
+let navData: NavigationData | undefined;
+let course: CourseDetail | undefined;
+
+try {
+  [siteSettings, navData, course] = await Promise.all([
+    cachedSiteSettings(),
+    cachedNavigation(),
+    fetchCourseDetail(courseSlug),
+  ]);
+} catch {
+  // Static shell only.
+}
+
+const title = course?.title || 'Course';
+const intro = course?.short_description || '';
+const paragraphs = String(course?.description || '')
+  .split(/\n{1,}/)
+  .map((line) => line.trim())
+  .filter(Boolean);
+const objectives = String(course?.objectives || '')
+  .split('\n')
+  .map((line) => line.trim())
+  .filter(Boolean);
+const requirements = String(course?.requirements || '')
+  .split('\n')
+  .map((line) => line.trim())
+  .filter(Boolean);
+---
+
+<Layout
+  title={title}
+  description={intro || 'A course from Operit Custom Platform Research.'}
+  navItems={navData?.nav_items}
+  siteSettings={siteSettings}
+  pageSlug="courses"
+>
+  <PageHeader
+    eyebrow="operit-custom-platform research · course"
+    title={title}
+    intro={intro}
+    variant="archive"
+    index="03"
+    breadcrumbs={[
+      { label: 'Home', href: '/' },
+      { label: 'Courses', href: '/courses/' },
+      { label: title },
+    ]}
+    secondaryCta={{ label: 'All courses', href: '/courses/' }}
+  />
+
+  <div class="container-fusion">
+    <section class="py-20 md:py-28">
+      {course ? (
+        <div class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
+          <article class="space-y-8">
+            {paragraphs.length ? (
+              <div class="space-y-4 text-fu-muted">
+                {paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+              </div>
+            ) : null}
+
+            {objectives.length ? (
+              <div>
+                <h2 class="font-display text-xl text-fu-ink">What you will learn</h2>
+                <ul class="mt-3 list-disc space-y-2 pl-5 text-fu-muted">
+                  {objectives.map((item) => <li>{item}</li>)}
+                </ul>
+              </div>
+            ) : null}
+
+            {requirements.length ? (
+              <div>
+                <h2 class="font-display text-xl text-fu-ink">Requirements</h2>
+                <ul class="mt-3 list-disc space-y-2 pl-5 text-fu-muted">
+                  {requirements.map((item) => <li>{item}</li>)}
+                </ul>
+              </div>
+            ) : null}
+          </article>
+
+          <aside class="card p-6">
+            <p class="tag-marker mb-3">course</p>
+            <dl class="space-y-4 font-mono text-sm text-fu-muted">
+              <div>
+                <dt class="tag-marker">instructor</dt>
+                <dd class="text-fu-ink">{course.instructor || '—'}</dd>
+              </div>
+              <div>
+                <dt class="tag-marker">duration</dt>
+                <dd class="text-fu-ink">{course.duration ? `${course.duration} hours` : '—'}</dd>
+              </div>
+              <div>
+                <dt class="tag-marker">level</dt>
+                <dd class="text-fu-ink">{course.difficulty || '—'}</dd>
+              </div>
+              <div>
+                <dt class="tag-marker">price</dt>
+                <dd class="text-fu-ink">{course.price ? `${course.price}` : 'Free'}</dd>
+              </div>
+            </dl>
+            <a class="btn-secondary mt-6 inline-flex" href="/contact/">Enquire about this course</a>
+          </aside>
+        </div>
+      ) : (
+        <div class="border-2 border-fu-ink bg-fu-card p-8 text-center">
+          <p class="tag-marker mb-3">course</p>
+          <h2 class="font-display text-2xl text-fu-ink">This course is not available</h2>
+          <p class="mx-auto mt-3 max-w-xl text-fu-muted">
+            The course may have been unpublished. Browse the catalog for the current offering.
+          </p>
+          <a class="btn-secondary mt-6 inline-flex" href="/courses/">Browse courses</a>
+        </div>
+      )}
+    </section>
+  </div>
+</Layout>

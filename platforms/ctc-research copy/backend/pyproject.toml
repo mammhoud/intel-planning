@@ -1,0 +1,48 @@
+[project]
+name = "operit-custom-platform"
+version = "1.0.3"
+description = "Operit Custom Platform Research medical research center website backend"
+requires-python = ">=3.11"
+dependencies = [
+  "django>=5.2",
+  "wagtail>=8.0",
+  "django-fusion @ git+https://github.com/mammhoud/django-fusion.git",
+  "django-allauth>=0.59",
+  "django-cors-headers>=4",
+  "django-embed-video>=1.4",
+  "PyJWT>=2",
+  "stripe>=10",
+  "django-import-export>=4",
+  # Shared configs (Clients/configs) build their settings model on
+  # pydantic-settings and register unfold ahead of django.contrib.admin.
+  "pydantic-settings>=2",
+  "django-unfold>=0.40",
+  # allauth.headless imports allauth.mfa.webauthn, which needs fido2.
+  "fido2>=1.1",
+  # The shared configs list `webpack_loader` in INSTALLED_APPS and the site
+  # templates call {% render_bundle %}; without the package it is filtered
+  # out of INSTALLED_APPS and every page template fails to load the tags.
+  "django-webpack-loader>=3",
+  # Both YAML layers of the config cascade (Dynaconf for settings, and
+  # django-fusion's `config.project` loader behind `make config-show` /
+  # `make config-check`) degrade to *empty* when no YAML parser is installed
+  # — no error, just silently unloaded configs/*.yml and Env/*.yml.
+  "pyyaml>=6",
+]
+
+[dependency-groups]
+dev = [
+  "pytest>=8",
+  "pytest-django>=4.8",
+  "pytest-asyncio>=0.24",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["."]
+
+[tool.hatch.metadata]
+allow-direct-references = true

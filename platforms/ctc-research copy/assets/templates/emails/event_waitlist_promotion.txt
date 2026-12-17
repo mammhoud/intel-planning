@@ -1,0 +1,19 @@
+Subject: A seat opened — {{ event.title }}
+
+Hello {% if user %}{{ user.first_name|default:user.username }}{% endif %}!
+
+A seat has opened for "{{ event.title }}" and it is now reserved for you.
+
+Event: {{ event.title }}
+{% if event.start_date %}Date: {{ event.start_date|date:"F j, Y" }}
+{% endif %}{% if event.location %}Location: {{ event.location }}
+{% endif %}Seats: {{ registration.quantity }}
+{% if registration.ticket %}Ticket: {{ registration.ticket.name }}
+{% endif %}Amount due: {{ registration.total }} {{ registration.currency }}
+Reference: #{{ registration.pk }}
+{% if hold_expires_at %}Pay before: {{ hold_expires_at|date:"F j, Y H:i" }}
+{% endif %}
+Complete payment before the deadline or the seat is released to the next
+person on the waitlist.
+
+{{ site_url|default:'' }}/events/{{ event.slug }}/

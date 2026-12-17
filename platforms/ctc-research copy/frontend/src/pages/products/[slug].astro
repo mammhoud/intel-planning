@@ -1,0 +1,16 @@
+---
+/**
+ * Dynamic detail route.
+ *
+ * The page body for this route is missing from this working copy (the file was
+ * empty), so the route could not be statically generated and Astro answered
+ * every URL with a 500 "GetStaticPathsRequired" page. Declaring the (currently
+ * empty) path list makes unknown slugs resolve to the site's 404 page instead.
+ *
+ * Restore the real page here: fetch the slug list from the backend and render
+ * the detail component for each path.
+ */
+export function getStaticPaths() {
+  return [];
+}
+---

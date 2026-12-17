@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% load wagtailcore_tags wagtailimages_tags %}
+
+{% block content %}
+<div class="container-fusion">
+  <article class="research-detail">
+    <div class="research-detail__header">
+      {% if research.category %}
+        <span class="research-detail__tag">{{ research.category.name }}</span>
+      {% endif %}
+      <h1 class="research-detail__title">{{ research.title }}</h1>
+      <div class="research-detail__meta">
+        <span class="research-detail__authors">{{ research.authors }}</span>
+        <span class="research-detail__date">{{ research.published_at|date:"M d, Y" }}</span>
+        <span class="research-detail__read-time">⏱ {{ research.read_time }} min read</span>
+      </div>
+    </div>
+
+    {% if research.cover_image %}
+      {% image research.cover_image fill-1200x600 as img %}
+      <div class="research-detail__cover">
+        <img src="{{ img.url }}" alt="{{ research.title }}" />
+      </div>
+    {% endif %}
+
+    <div class="research-detail__body">
+      {{ research.body|richtext }}
+    </div>
+
+    <div class="research-detail__actions">
+      <div class="voting-bar">
+        <button class="vote-btn" data-vote="up">▲ Up</button>
+        <span class="vote-count">{{ research.total_votes }}</span>
+        <button class="vote-btn" data-vote="down">▼ Down</button>
+      </div>
+      <div class="share-buttons">
+        <button class="share-btn" data-platform="twitter">𝕏</button>
+        <button class="share-btn" data-platform="linkedin">in</button>
+        <button class="share-btn" data-platform="copy">📋</button>
+      </div>
+    </div>
+
+    <section class="comments">
+      <h2 class="comments__title">Comments ({{ research.total_comments }})</h2>
+      {% for comment in comments %}
+        <div class="comment">
+          <div class="comment__header">
+            <span class="comment__author">{{ comment.author_name }}</span>
+            <span class="comment__date">{{ comment.created_at|date:"M d, Y" }}</span>
+          </div>
+          <p class="comment__content">{{ comment.content }}</p>
+          <div class="comment__actions">
+            <button class="comment__vote" data-vote="up">▲</button>
+            <span class="comment__score">{{ comment.total_votes }}</span>
+            <button class="comment__vote" data-vote="down">▼</button>
+          </div>
+        </div>
+      {% empty %}
+        <p class="comments__empty">No comments yet. Be the first to share your thoughts!</p>
+      {% endfor %}
+    </section>
+
+    {% if user.is_authenticated %}
+      <form method="post" action="/research/{{ research.slug }}/comment/" class="comment-form">
+        {% csrf_token %}
+        <textarea name="content" placeholder="Write a comment..." rows="4" class="comment-input"></textarea>
+        <button type="submit" class="comment-submit">Submit Comment</button>
+      </form>
+    {% else %}
+      <p class="comments__login">Please <a href="/login/">log in</a> to leave a comment.</p>
+    {% endif %}
+  </article>
+</div>
+{% endblock %}

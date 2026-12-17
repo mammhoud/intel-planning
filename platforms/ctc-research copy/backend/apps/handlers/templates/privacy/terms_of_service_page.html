@@ -1,0 +1,47 @@
+{% extends 'layout/landing/skeleton.html' %}
+{% load i18n %}
+
+{% block title %}{{ page_title }} — Operit Custom Platform Research{% endblock title %}
+
+{% block content %}
+<section class="section">
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-9">
+                {% if terms %}
+                <article class="terms-of-service-page">
+                    <header class="mb-4">
+                        <h1 class="display-6 fw-bold mb-2">{{ page_title }}</h1>
+                        <p class="text-muted mb-0">
+                            {% trans "The rules that govern your use of the Operit Custom Platform Research platform." %}
+                        </p>
+                    </header>
+
+                    {% if has_consented %}
+                    <div class="alert alert-success consent-status" role="status">
+                        {% trans "You have consented to the terms of service." %}
+                    </div>
+                    {% endif %}
+
+                    <div class="terms-content">
+                        {{ terms.content|safe }}
+                    </div>
+
+                    {% if accept_url %}
+                    <footer class="mt-4 pt-3 border-top">
+                        <a class="btn btn-primary" href="{{ accept_url }}">
+                            {% trans "Accept the terms of service" %}
+                        </a>
+                    </footer>
+                    {% endif %}
+                </article>
+                {% else %}
+                <div class="alert alert-warning" role="alert">
+                    {% trans "No terms of service are currently available." %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock content %}

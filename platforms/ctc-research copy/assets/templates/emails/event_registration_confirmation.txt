@@ -1,0 +1,16 @@
+Subject: Registration confirmed — {{ event.title }}
+
+Hello {% if user %}{{ user.first_name|default:user.username }}{% endif %}!
+
+Your registration for "{{ event.title }}" has been confirmed.
+
+Event: {{ event.title }}
+{% if event.start_date %}Date: {{ event.start_date|date:"F j, Y" }}
+{% endif %}{% if event.location %}Location: {{ event.location }}
+{% endif %}Status: {{ registration.get_status_display }}
+Seats: {{ registration.quantity }}
+{% if registration.ticket %}Ticket: {{ registration.ticket.name }}
+{% endif %}Total paid: {{ registration.total }} {{ registration.currency }}
+Reference: #{{ registration.pk }}
+
+We look forward to seeing you there.

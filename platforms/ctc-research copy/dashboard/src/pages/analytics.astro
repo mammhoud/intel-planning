@@ -1,0 +1,134 @@
+---
+import AdminLayout from '../layouts/AdminLayout.astro';
+import Skeleton from '../components/Skeleton.astro';
+---
+
+<AdminLayout title="Analytics" eyebrow="Insights">
+  <div class="toolbar">
+    <div class="field" style="min-width:260px">
+      <label for="event-picker">Event</label>
+      <select id="event-picker" data-event-picker>
+        <option value="">Loading events…</option>
+      </select>
+    </div>
+  </div>
+
+  <div data-status class="alert" hidden></div>
+
+  <section class="section" aria-labelledby="totals-title">
+    <div class="section__head"><h3 id="totals-title">Funnel totals</h3><span class="section__hint" data-range></span></div>
+    <div data-totals><Skeleton variant="kpis" /></div>
+  </section>
+
+  <section class="section" aria-labelledby="daily-title">
+    <div class="section__head"><h3 id="daily-title">Daily activity</h3></div>
+    <div data-daily><Skeleton variant="chart" /></div>
+  </section>
+</AdminLayout>
+
+<script>
+  import { fetchAnalytics, fetchOrganizerEvents, formatMoney, type AnalyticsPayload } from '../lib/api';
+
+  const picker = document.querySelector<HTMLSelectElement>('[data-event-picker]');
+  const totals = document.querySelector<HTMLElement>('[data-totals]');
+  const daily = document.querySelector<HTMLElement>('[data-daily]');
+  const range = document.querySelector<HTMLElement>('[data-range]');
+  const status = document.querySelector<HTMLElement>('[data-status]');
+
+  function showError(message: string) {
+    if (!status) return;
+    status.textContent = message;
+    status.hidden = false;
+  }
+
+  function kpi(label: string, value: string, hint: string) {
+    return `<article class="kpi"><p class="kpi__label">${label}</p><p class="kpi__value">${value}</p><p class="kpi__hint">${hint}</p></article>`;
+  }
+
+  function render(data: AnalyticsPayload) {
+    const { totals: t, conversion } = data;
+    if (totals) {
+      totals.innerHTML = `<div class="kpi-grid">
+        ${kpi('Views', String(t.views), 'Event detail impressions')}
+        ${kpi('Checkout starts', String(t.checkout_starts), 'Checkout opened')}
+        ${kpi('Registrations', String(t.registrations), 'Completed')}
+        ${kpi('Revenue', formatMoney(t.revenue), 'Paid registrations')}
+        ${kpi('View → checkout', `${conversion.view_to_checkout}%`, 'Top of funnel')}
+        ${kpi('Checkout → registration', `${conversion.checkout_to_registration}%`, 'Completion rate')}
+      </div>`;
+    }
+
+    const days = data.by_day ?? [];
+    const max = Math.max(1, ...days.map((day) => Number(day.views) || 0));
+    if (daily) {
+      daily.innerHTML = days.length
+        ? `<div class="panel daily">${days.map((day) => `
+            <div class="daily__col" title="${day.date}: ${day.views} views, ${day.registrations} registrations">
+              <span class="daily__bar" style="height:${Math.max(4, Math.round((Number(day.views) || 0) / max * 100))}%"></span>
+              <span class="daily__label">${String(day.date).slice(5)}</span>
+            </div>`).join('')}</div>`
+        : '<div class="empty">No metrics recorded yet. Views and checkouts are counted from the public event pages.</div>';
+    }
+
+    if (range) range.textContent = days.length ? `${days.length} day${days.length === 1 ? '' : 's'} of data` : '';
+  }
+
+  async function load(slug: string) {
+    if (!slug) return;
+    try {
+      render(await fetchAnalytics(slug));
+    } catch (error) {
+      showError((error as Error).message);
+    }
+  }
+
+  async function boot() {
+    try {
+      const events = await fetchOrganizerEvents();
+      if (!picker) return;
+      picker.innerHTML = events.length
+        ? events.map((event) => `<option value="${event.slug}">${event.title}</option>`).join('')
+        : '<option value="">No events</option>';
+      const requested = new URLSearchParams(window.location.search).get('event');
+      if (requested && events.some((event) => event.slug === requested)) picker.value = requested;
+      if (picker.value) void load(picker.value);
+      else if (totals) totals.innerHTML = '<div class="empty">Create an event first.</div>';
+    } catch (error) {
+      showError((error as Error).message);
+    }
+  }
+
+  picker?.addEventListener('change', () => void load(picker.value));
+  document.addEventListener('dashboard:session', () => void boot(), { once: true });
+</script>
+
+<style is:global>
+  .daily {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.4rem;
+    height: 240px;
+    padding: 1rem;
+  }
+  .daily__col {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 0.4rem;
+    height: 100%;
+  }
+  .daily__bar {
+    width: 100%;
+    border-radius: 6px 6px 2px 2px;
+    background: linear-gradient(180deg, var(--accent), rgba(214, 69, 69, 0.25));
+    min-height: 4px;
+    transition: height 260ms cubic-bezier(0.32, 0.72, 0, 1);
+  }
+  .daily__label {
+    font-size: 0.62rem;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+</style>

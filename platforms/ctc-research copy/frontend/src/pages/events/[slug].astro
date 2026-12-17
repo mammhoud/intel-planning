@@ -1,0 +1,254 @@
+---
+/**
+ * /events/<slug>/ — one event, plus the registration and checkout widget.
+ *
+ * The document is prerendered (content is indexed and fast); everything that
+ * has to be live — seats left, the visitor's own registration, the payment —
+ * is handled by <EventCheckout />, which fetches the detail payload at
+ * runtime. That keeps a stale build from selling a sold-out event.
+ */
+import Layout from '@/layouts/Layout.astro';
+import PageHeader from '@/components/blocks/PageHeader.astro';
+import EventCheckout from '@/components/blocks/EventCheckout.astro';
+import ContentError from '@/components/ui/ContentError.astro';
+import { cachedSiteSettings, cachedNavigation, cachedPageData, fetchEventDetail } from '@/lib/api';
+import type { EventDetail, NavigationData, PageData, SiteSettings } from '@/lib/api';
+
+export async function getStaticPaths() {
+  // Build-time content is optional: the static shell can be built before the
+  // backend is up, so an empty path set is acceptable and a live backend still
+  // supplies the authoritative list.
+  try {
+    const pageData = await cachedPageData('events');
+    const events = pageData?.events || [];
+    return events
+      .filter((event) => !!event.slug)
+      .map((event) => ({ params: { slug: event.slug as string } }));
+  } catch {
+    return [];
+  }
+}
+
+const { slug } = Astro.params;
+const eventSlug = String(slug);
+
+let siteSettings: SiteSettings | undefined;
+let navData: NavigationData | undefined;
+let pageData: PageData | undefined;
+let event: EventDetail | undefined;
+try {
+  [siteSettings, navData, pageData, event] = await Promise.all([
+    cachedSiteSettings(),
+    cachedNavigation(),
+    cachedPageData('events'),
+    fetchEventDetail(eventSlug),
+  ]);
+} catch {
+  // Site chrome and event content are both optional at build time.
+}
+
+const listed = (pageData?.events || []).find((item) => item.slug === eventSlug);
+const title_ = event?.title || listed?.title || 'Event';
+const title = title_;
+const intro = event?.short_description || listed?.description || '';
+
+const fmtDate = (iso?: string | null, withTime = false) => {
+  if (!iso) return '';
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return '';
+  return date.toLocaleDateString('en-US', {
+    weekday: 'long',
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+    ...(withTime ? { hour: '2-digit', minute: '2-digit' } : {}),
+  });
+};
+
+const startsOn = fmtDate(event?.start_date, true);
+const endsOn = fmtDate(event?.end_date, true);
+const paragraphs = String(event?.description || '')
+  .split(/\n{1,}/)
+  .map((line) => line.trim())
+  .filter(Boolean);
+
+// ── Add to calendar ────────────────────────────────────────────────────
+// Built at render time so the static page needs no extra round-trip: a
+// Google Calendar template link and a downloadable .ics data URL.
+const icsStamp = (iso: string) =>
+  new Date(iso).toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+
+const escapeIcs = (value: string) =>
+  String(value || '')
+    .replace(/\\/g, '\\\\')
+    .replace(/;/g, '\\;')
+    .replace(/,/g, '\\,')
+    .replace(/\r?\n/g, '\\n');
+
+const calendar = (() => {
+  if (!event?.start_date) return null;
+  const start = icsStamp(event.start_date);
+  const end = event.end_date ? icsStamp(event.end_date) : start;
+  const location = event.is_online ? 'Online' : event.location || '';
+  const title = event.title || title_;
+
+  const lines = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//Operit Custom Platform Research//Events//EN',
+    'CALSCALE:GREGORIAN',
+    'BEGIN:VEVENT',
+    `UID:${event.slug}@structa.cloud`,
+    `DTSTAMP:${icsStamp(new Date().toISOString())}`,
+    `DTSTART:${start}`,
+    `DTEND:${end}`,
+    `SUMMARY:${escapeIcs(title)}`,
+    `DESCRIPTION:${escapeIcs(intro)}`,
+    `LOCATION:${escapeIcs(location)}`,
+    'END:VEVENT',
+    'END:VCALENDAR',
+  ];
+
+  const google = new URL('https://calendar.google.com/calendar/render');
+  google.searchParams.set('action', 'TEMPLATE');
+  google.searchParams.set('text', title);
+  google.searchParams.set('dates', `${start}/${end}`);
+  google.searchParams.set('details', intro || '');
+  google.searchParams.set('location', location);
+
+  return {
+    google: google.toString(),
+    ics: `data:text/calendar;charset=utf-8,${encodeURIComponent(lines.join('\r\n'))}`,
+    filename: `${event.slug || 'event'}.ics`,
+  };
+})();
+---
+
+<Layout
+  title={title}
+  description={intro || `An event from Operit Custom Platform Research. ${startsOn}`}
+  seoTitle={title}
+  seoDescription={intro || `An event from Operit Custom Platform Research. ${startsOn}`}
+  navItems={navData?.nav_items}
+  siteSettings={siteSettings}
+  pageData={pageData}
+  pageSlug="events"
+>
+  <PageHeader
+    eyebrow={event?.is_online ? 'operit-custom-platform research · online event' : 'operit-custom-platform research · event'}
+    title={title}
+    intro={intro}
+    variant="archive"
+    index="07"
+    breadcrumbs={[
+      { label: 'Home', href: '/' },
+      { label: 'Events', href: '/events/' },
+      { label: title },
+    ]}
+    secondaryCta={{ label: 'All events', href: '/events/' }}
+  />
+
+  {event ? (
+    <section class="py-16 md:py-24">
+      <div class="container-fusion">
+        <div class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
+          <article class="space-y-8">
+            <dl class="grid gap-4 border-y border-fu-line py-5 sm:grid-cols-2">
+              {startsOn && (
+                <div>
+                  <dt class="tag-marker mb-1">starts</dt>
+                  <dd class="font-mono text-sm text-fu-ink">{startsOn}{event.timezone ? ` · ${event.timezone}` : ''}</dd>
+                </div>
+              )}
+              {endsOn && (
+                <div>
+                  <dt class="tag-marker mb-1">ends</dt>
+                  <dd class="font-mono text-sm text-fu-ink">{endsOn}</dd>
+                </div>
+              )}
+              {(event.location || event.is_online) && (
+                <div>
+                  <dt class="tag-marker mb-1">where</dt>
+                  <dd class="font-mono text-sm text-fu-ink">{event.is_online ? 'Online' : event.location}</dd>
+                </div>
+              )}
+              <div>
+                <dt class="tag-marker mb-1">admission</dt>
+                <dd class="font-mono text-sm text-fu-ink">
+                  {event.is_free ? 'Free' : `${event.tickets?.[0]?.price ?? ''} ${event.tickets?.[0]?.currency ?? ''}`.trim()}
+                </dd>
+              </div>
+            </dl>
+
+            <div class="space-y-4 text-base leading-relaxed text-fu-body">
+              {paragraphs.length
+                ? paragraphs.map((paragraph) => <p>{paragraph}</p>)
+                : <p>{intro || 'Session details will be published shortly. Contact the center for the full programme.'}</p>}
+            </div>
+
+            <p class="border-l-2 border-fu-line pl-4 text-sm text-fu-muted">
+              Registration closes when the event starts. Cancellations are refunded in full up to that point.
+            </p>
+          </article>
+
+          <aside class="lg:sticky lg:top-28">
+            <EventCheckout
+              slug={eventSlug}
+              title={title}
+              tickets={event.tickets}
+              authenticated={event.authenticated}
+            />
+
+            {calendar && (
+              <div class="mt-4 flex flex-col gap-2">
+                <a
+                  class="btn-secondary !px-4 !py-2 text-sm"
+                  href={calendar.google}
+                  target="_blank"
+                  rel="noopener"
+                  data-i18n="event_add_calendar_google"
+                >Add to Google Calendar</a>
+                <a
+                  class="btn-secondary !px-4 !py-2 text-sm"
+                  href={calendar.ics}
+                  download={calendar.filename}
+                  data-i18n="event_add_calendar_ics"
+                >Download calendar file</a>
+              </div>
+            )}
+
+            {event.is_online && event.online_join_url && event.my_registration?.status === 'confirmed' && (
+              <a
+                class="btn-primary mt-3 w-full !px-4 !py-2 text-sm"
+                href={event.online_join_url}
+                target="_blank"
+                rel="noopener"
+              >Join the online session</a>
+            )}
+          </aside>
+        </div>
+      </div>
+    </section>
+  ) : (
+    <ContentError label="This event could not be loaded" />
+  )}
+
+  {event && (event.tickets?.length ?? 0) > 1 && (
+    <section class="border-t border-fu-line py-14">
+      <div class="container-fusion">
+        <p class="tag-marker mb-6">tickets</p>
+        <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {(event.tickets ?? []).map((ticket) => (
+            <li class="card p-5">
+              <p class="font-display text-lg text-fu-ink">{ticket.name}</p>
+              <p class="mt-1 font-mono text-sm text-fu-muted">
+                {Number(ticket.price) > 0 ? `${ticket.price} ${ticket.currency}` : 'Free'}
+                {ticket.seats_remaining !== null && ` · ${ticket.seats_remaining} left`}
+              </p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+</Layout>

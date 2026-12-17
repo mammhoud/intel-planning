@@ -1,0 +1,25 @@
+{% load i18n %}
+
+{% if terms %}
+<div class="terms-of-service-fragment">
+    <h2>{{ page_title }}</h2>
+
+    {% if has_consented %}
+        <div class="consent-status">
+            {% trans "You have consented to the terms of service." %}
+        </div>
+    {% endif %}
+
+    <div class="terms-content">
+        {{ terms.content|safe }}
+    </div>
+
+    {% if accept_url %}
+        <div class="accept-link">
+            <a href="{{ accept_url }}">{% trans "Accept" %}</a>
+        </div>
+    {% endif %}
+</div>
+{% else %}
+<div>{% trans "No terms of service are currently available." %}</div>
+{% endif %}

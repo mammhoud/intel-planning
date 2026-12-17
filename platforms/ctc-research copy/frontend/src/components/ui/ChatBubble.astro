@@ -1,0 +1,129 @@
+---
+/**
+ * ChatBubble — the consent-gated chat launcher.
+ *
+ * Renders only when `PUBLIC_CHAT_PROVIDER` names a provider (see
+ * `lib/chat.ts`). Nothing third-party is requested until the visitor accepts
+ * in the consent prompt below; once the vendor script runs, this launcher
+ * hides itself so there is only one chat button on the page.
+ */
+import { CHAT_PROVIDERS, resolveChatProvider } from '@/lib/chat';
+
+const providerId = resolveChatProvider();
+const provider = providerId ? CHAT_PROVIDERS[providerId] : null;
+---
+
+{
+  provider && (
+    <div
+      class="chat-bubble"
+      data-chat-provider={providerId}
+      x-data={`chatBubble({ label: ${JSON.stringify(provider.label)} })`}
+      @keydown.escape.window="close()"
+    >
+      <button
+        type="button"
+        class="chat-bubble__launcher"
+        :aria-expanded="open ? 'true' : 'false'"
+        aria-controls="chat-bubble-panel"
+        data-i18n-aria-label="chat_open"
+        @click="toggle()"
+      >
+        <span class="chat-bubble__icon" aria-hidden="true">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M8 10h8M8 14h5m-8.5 5.5L4 20l1.2-3.6A8 8 0 1112 20H4.5z"
+            />
+          </svg>
+        </span>
+      </button>
+
+      <div
+        id="chat-bubble-panel"
+        class="chat-bubble__panel"
+        role="dialog"
+        aria-modal="false"
+        aria-labelledby="chat-bubble-title"
+        x-show="open"
+        x-cloak
+      >
+        <p class="tag-marker mb-2" id="chat-bubble-title" data-i18n="chat_open">Open chat</p>
+        <p class="text-sm leading-relaxed text-fu-muted">
+          Chat is provided by <strong>{provider.label}</strong>. Loading it shares your browsing
+          data with them.
+        </p>
+        <div class="mt-4 flex flex-wrap gap-2">
+          <button
+            type="button"
+            id="chat-bubble-start"
+            class="btn-primary !px-4 !py-2 text-sm"
+            @click="start()"
+          >
+            Start chat
+          </button>
+          <button type="button" class="btn-secondary !px-4 !py-2 text-sm" @click="decline()">
+            Not now
+          </button>
+        </div>
+        <p class="mt-3 text-xs text-fu-muted" x-show="declined">
+          You declined third-party cookies, so chat stays off. Clear your choice in your browser
+          settings to enable it.
+        </p>
+      </div>
+    </div>
+  )
+}
+
+<style>
+  .chat-bubble {
+    position: fixed;
+    right: 1.25rem;
+    bottom: 1.25rem;
+    z-index: 60;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.75rem;
+  }
+  .chat-bubble__launcher {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 3.25rem;
+    height: 3.25rem;
+    border: 2px solid var(--fu-ink);
+    border-radius: 999px;
+    background: var(--fu-card);
+    color: var(--fu-ink);
+    box-shadow: 3px 3px 0 0 var(--fu-ink);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .chat-bubble__launcher:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0 0 var(--fu-ink);
+  }
+  .chat-bubble__launcher:focus-visible {
+    outline: 2px solid var(--fu-link);
+    outline-offset: 3px;
+  }
+  .chat-bubble__icon svg {
+    width: 1.4rem;
+    height: 1.4rem;
+  }
+  .chat-bubble__panel {
+    width: min(20rem, calc(100vw - 2.5rem));
+    border: 2px solid var(--fu-ink);
+    background: var(--fu-card);
+    padding: 1rem;
+    box-shadow: 4px 4px 0 0 var(--fu-ink);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .chat-bubble__launcher,
+    .chat-bubble__launcher:hover {
+      transition: none;
+      transform: none;
+    }
+  }
+</style>

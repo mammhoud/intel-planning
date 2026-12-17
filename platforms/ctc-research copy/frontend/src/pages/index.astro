@@ -1,0 +1,322 @@
+---
+import Layout from '@/layouts/Layout.astro';
+import Hero from '@/components/blocks/Hero.astro';
+import Stats from '@/components/blocks/Stats.astro';
+import OutcomeFramework from '@/components/blocks/OutcomeFramework.astro';
+import HomeSlider from '@/components/blocks/HomeSlider.astro';
+import CTA from '@/components/blocks/CTA.astro';import Toast from '@/components/ui/Toast.astro';
+import { cachedSiteSettings, cachedNavigation, cachedPageData, cachedMediaManifest } from '@/lib/api';
+import { artworkAt, resolveMediaSrc } from '@/lib/media';
+import type { SiteSettings, NavigationData, PageData } from '@/lib/api';
+import { asArray, asRecord, asString, isRecord } from '@/lib/guards';
+
+// ── Fetch from backend (SSG build-time), fall back to static content ──
+let siteSettings: SiteSettings | undefined;
+let navData: NavigationData | undefined;
+let pageData: PageData | undefined;
+let mediaManifest: Awaited<ReturnType<typeof cachedMediaManifest>> | undefined;
+
+try {
+  [siteSettings, navData, pageData, mediaManifest] = await Promise.all([
+    cachedSiteSettings(),
+    cachedNavigation(),
+    cachedPageData('home'),
+    cachedMediaManifest(),
+  ]);
+} catch {
+  // Backend unreachable — use hardcoded fallbacks below
+}
+
+const pageHero = pageData?.hero;
+const pageCta = pageData?.cta;
+const hasEditorialHero = Boolean(pageHero?.title && pageHero?.subtitle && pageHero?.primary_cta?.href);
+const pageStats = asArray(pageData?.stats).filter(isRecord);
+const methods = asArray(pageData?.methods).filter((method): method is string => typeof method === 'string');
+
+// CMS-owned home section chrome (HomePage.home_chrome, localized per locale):
+// slider head, hero evidence panel, events teaser,
+// and the methods/programs section heads. Fallbacks are English-only so the
+// static shell still renders when the backend is unreachable at build time.
+const homeChrome = asRecord(pageData?.home_chrome) as Record<string, any>;
+const sliderHead = homeChrome.slider_head ?? {};
+const evidencePanel = homeChrome.evidence_panel ?? {};
+const eventsTeaser = homeChrome.events_teaser ?? {};
+const methodsHead = homeChrome.methods_head ?? {};
+const programsHead = homeChrome.programs_head ?? {};
+
+// Media gallery items for the hero panel — from the seeded AboutPage gallery
+// (media_items), localized. Rendered only when the backend provides them.
+const pageGallery = asArray(pageData?.gallery)
+  .filter(isRecord)
+  .map((item) => {
+    const image = asRecord(item.image);
+    const imageRef = asRecord(image.image);
+    const video = asRecord(item.video);
+    return {
+      src: asString(imageRef.url) || asString(image.url),
+      alt: asString(image.alternative_text) || asString(item.caption),
+      embedUrl: asString(video.embed_url),
+      caption: asString(item.caption).replace(/<[^>]+>/g, ''),
+      category: asString(item.category),
+    };
+  })
+  .filter((item) => Boolean(item.src || item.embedUrl));
+const archiveGallery = mediaManifest?.items
+  .filter((item) => item.media_type === 'image')
+  .slice(0, 6)
+  .map((item) => ({
+    src: item.src,
+    alt: item.alt,
+    caption: item.caption,
+    category: item.category,
+  }));
+const heroGallery = pageGallery?.length ? pageGallery : archiveGallery;
+const sliderImages = (heroGallery || []).filter((item) => Boolean(item.src)).slice(0, 4);
+
+// The CMS may retain references to an optional archive media volume that is
+// empty in a clean deployment. Keep the editorial slides visual by using the
+// verified static research-art pack whenever a media URL is unavailable.
+const safeResearchImage = (src: string | undefined, index: number): string =>
+  resolveMediaSrc(src, index, false) || artworkAt(index);
+
+const safeSliderImages = sliderImages.map((item, index) => ({
+  ...item,
+  src: safeResearchImage(item.src, index),
+}));
+const agendaSlides = [
+  {
+    eyebrow: 'clinical evidence',
+    title: 'From question to protocol',
+    text: 'Start with the clinical need, make the estimand explicit, and build a study record the whole team can inspect.',
+    href: '/services/',
+    cta: 'Explore services',
+    image: safeSliderImages[0]?.src,
+    alt: sliderImages[0]?.alt,
+  },
+  {
+    eyebrow: 'rigorous research methods',
+    title: 'Make data useful and accountable',
+    text: 'Evaluate clinical data with attention to measurement, bias, safety, and implementation in care.',
+    href: '/events/',
+    cta: 'View the event',
+    image: safeSliderImages[1]?.src,
+    alt: sliderImages[1]?.alt,
+  },
+  {
+    eyebrow: 'evidence synthesis',
+    title: 'Turn uncertainty into a record',
+    text: 'Use reproducible search, appraisal, extraction, and reporting to give decisions the context they need.',
+    href: '/events/',
+    cta: 'Build the method',
+    image: safeSliderImages[2]?.src,
+    alt: sliderImages[2]?.alt,
+  },
+  {
+    eyebrow: 'education and training',
+    title: 'Learn the method behind the result',
+    text: 'Short, applied learning paths help clinicians, researchers, and medical writers take the next defensible step.',
+    href: '/events/',
+    cta: 'Browse events',
+    image: safeSliderImages[3]?.src,
+    alt: sliderImages[3]?.alt,
+  },
+];
+
+// Wagtail-driven home slider — when the editor seeds head.slider slides
+// (image, subtitle, title, description, CTA), they win over the agenda
+// fallback so the home page reflects CMS content on both render roads.
+const heroSlides = asArray(pageHero?.slides)
+  .filter(isRecord)
+  .map((slide, i) => ({
+    eyebrow: asString(slide.subtitle) || ['clinical evidence', 'rigorous research methods', 'evidence synthesis', 'education and training'][i % 4],
+    title: asString(slide.title),
+    text: asString(slide.description),
+    href: asString(slide.button_link, '/events/'),
+    cta: asString(slide.button_text, 'Learn more'),
+    image: safeResearchImage(asString(slide.image) || safeSliderImages[i % Math.max(1, safeSliderImages.length)]?.src, i),
+    alt: asString(slide.alt) || asString(slide.title),
+  }))
+  .filter((s) => Boolean(s.title));
+const homeSlides = heroSlides.length ? heroSlides : agendaSlides;
+const homeSlider = asRecord(pageHero?.slider);
+
+// ── Fallbacks (used when backend is unreachable at build time) ──
+const techStats = pageStats.map((stat) => ({
+  label: asString(stat.label),
+  value: Number(stat.value || 0),
+  suffix: asString(stat.suffix),
+}));
+
+// Seeded research programs — the three pillars from the HomePage `summary`
+// about block (service_items). Rendered only when the backend provides them;
+// there is deliberately no hardcoded program list in the frontend.
+const aboutBlock = asArray(pageData?.features).filter(isRecord).find((feature) => feature.type === 'about');
+const serviceItems = asArray(aboutBlock?.service_items).filter(isRecord).map((item) => ({
+  title: asString(item.title),
+  description: asString(item.description),
+  iconClass: asString(item.icon_class),
+}));
+
+// Seeded vision copy — the CTA why_choose_section (title + description).
+const visionBlock = asArray(pageCta).filter(isRecord).find((block) => block.type === 'why_choose_section');
+const visionTitle = asString(visionBlock?.title);
+const visionDescription = asString(visionBlock?.description);
+const visionSubtitle = asString(visionBlock?.subtitle);
+---
+
+<Layout
+  title={pageData?.title || 'Operit Custom Platform Research'}
+  description={pageData?.search_description || 'Operit Custom Platform Research — a medical research center for clinical evidence, biostatistics, and rigorous research methods.'}
+  navItems={navData?.nav_items}
+  siteSettings={siteSettings}
+  pageData={pageData}
+  pageSlug="home"
+>
+  <Hero
+    eyebrow={pageHero?.badge || 'operit-custom-platform research · medical research center'}
+    heading={hasEditorialHero ? pageHero?.title : 'Health decisions, grounded in'}
+    accent={hasEditorialHero && pageHero?.accent ? pageHero.accent : 'trusted evidence'}
+    intro={hasEditorialHero && pageHero?.subtitle ? pageHero.subtitle : 'A medical research center that helps clinicians, researchers, and medical writers design sound studies, read evidence carefully, and publish findings people can trust — from the first question to the final paper.'}
+    primaryCta={hasEditorialHero && pageHero?.primary_cta ? { label: pageHero.primary_cta.label, href: pageHero.primary_cta.href } : { label: 'Start your learning path', href: '/events/' }}
+    secondaryCta={hasEditorialHero && pageHero?.secondary_cta ? { label: pageHero.secondary_cta.label, href: pageHero.secondary_cta.href } : { label: 'Browse events', href: '/events/' }}
+    gallery={heroGallery}
+    evidence={evidencePanel.stats ?? [
+      { value: '17+', label: 'years of research' },
+      { value: '6', label: 'events hosted' },
+      { value: '7', label: 'languages' },
+    ]}
+    evidenceTitle={evidencePanel.title || 'Evidence you can rely on'}
+    evidenceText={evidencePanel.text || 'The center supports clinical studies, evidence reviews, medical writing, and rigorous research methods — so health decisions rest on a solid foundation.'}
+    variant="home"
+  />
+
+  <HomeSlider
+    slides={homeSlides}
+    variant={homeSlider.variant || 'editorial'}
+    perView={homeSlider.per_view || 1}
+    loop={homeSlider.loop ?? true}
+    autoplay={homeSlider.autoplay ?? true}
+    autoplayInterval={homeSlider.autoplay_interval || 7000}
+    showNavigation={homeSlider.show_navigation ?? true}
+    showDots={homeSlider.show_dots ?? true}
+    motion={homeSlider.motion || 'slide'}
+    eyebrow={sliderHead.eyebrow || 'our work'}
+    heading={sliderHead.title || 'The research agenda'}
+    intro={sliderHead.intro || 'From the first research question to the published result — a clear, defensible step at a time.'}
+  />
+
+  <!-- Upcoming events — seeded on HomePage.home_chrome → events_head and
+       the events teaser block. Rendered from localized page data,
+       never hardcoded. -->
+  {eventsTeaser.marker || eventsTeaser.title || eventsTeaser.intro ? (
+  <section class='study-sheet bg-fu-paper py-20 md:py-24' data-events-teaser>
+    <div class='container-fusion max-w-3xl text-center'>
+      <p class='tag-marker mb-4' data-l10n='home_chrome.events_teaser.marker'>{eventsTeaser.marker || '[ EVENTS / WORKSHOPS ]'}</p>
+      <h2 class='mb-3 font-display text-3xl font-bold tracking-tight text-fu-ink md:text-4xl' data-l10n='home_chrome.events_teaser.title'>{eventsTeaser.title || 'Upcoming events and workshops'}</h2>
+      <p class='mx-auto mb-6 max-w-xl text-fu-muted' data-l10n='home_chrome.events_teaser.intro'>
+        {eventsTeaser.intro || 'Join clinicians, researchers, and medical writers at the center’s upcoming events and workshops.'}
+      </p>
+      <a href={eventsTeaser.cta_url || '/events/'} class='btn-primary group !px-7 !py-3 text-sm'>
+        <span data-l10n='home_chrome.events_teaser.cta_label'>{eventsTeaser.cta_label || 'View all events'}</span>
+        <span class='flex h-6 w-6 items-center justify-center rounded-full bg-fu-teal/10 text-fu-teal transition-transform duration-500 group-hover:translate-x-0.5' style='transition-timing-function: cubic-bezier(0.34,1.56,0.64,1)'>
+          <svg class='h-3 w-3' fill='none' viewBox='0 0 24 24' stroke='currentColor' stroke-width='2.4' aria-hidden='true'><path stroke-linecap='round' stroke-linejoin='round' d='M9 5l7 7-7 7'/></svg>
+        </span>
+      </a>
+    </div>
+  </section>
+  ) : null}
+
+  <!-- Why-choose methods — seeded on HomePage.CTA (why_choose_section) and
+       rendered from the localized page data, never hardcoded. -->
+  {methods?.length ? (
+  <section class='doc-sheet bg-fu-card py-20 md:py-24'>
+    <div class='container-fusion'>
+      <div class='mb-12 max-w-2xl'>
+        <p class='eyebrow-pill mb-5' data-l10n='home_chrome.methods_head.eyebrow'>{methodsHead.eyebrow || 'what we do'}</p>
+        <h2 class='mb-4 font-display text-4xl font-light tracking-tight text-fu-ink md:text-5xl' data-l10n='home_chrome.methods_head.title'>{methodsHead.title || 'Our methods'}</h2>
+      </div>
+      <div class='grid grid-cols-1 gap-5 md:grid-cols-3'>
+        {methods.map((method: string, i: number) => (
+          <div class='card reveal p-7' x-data x-intersect="$el.classList.add('reveal-visible')" style={`transition-delay: ${i * 80}ms`}>
+            <span class='mb-4 block font-mono text-[0.65rem] uppercase tracking-[0.14em] text-fu-teal'>{String(i + 1).padStart(2, '0')}</span>
+            <p class='font-display text-lg font-normal text-fu-ink'>{method}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+  ) : null}
+
+  <!-- Research programs — the three seeded pillars (Mastery / Capability /
+       Impact). Rendered only when the backend seeds them; never hardcoded. -->
+  {serviceItems.length ? (
+  <section id='programs' class='doc-sheet bg-fu-paper py-24 md:py-32'>
+    <div class='container-fusion'>
+      <div class='mb-16 flex flex-col items-start justify-between gap-6 md:flex-row md:items-end'>
+        <div class='max-w-2xl'>
+          <p class='eyebrow-pill mb-5' data-l10n='home_chrome.programs_head.eyebrow'>{programsHead.eyebrow || visionSubtitle || 'research programs'}</p>
+          <h2 class='mb-4 font-display text-4xl font-light tracking-tight text-fu-ink md:text-5xl' data-l10n='home_chrome.programs_head.title'>
+            {programsHead.title || visionTitle || 'Three pillars, one research agenda'}
+          </h2>
+          <p class='text-fu-muted'>
+            {programsHead.intro || visionDescription || 'Every program at the center is organized around three pillars — mastery, capability, and impact — so education and research stay connected to measurable health outcomes.'}
+          </p>
+        </div>
+        <p class='hidden shrink-0 font-mono text-[0.62rem] uppercase tracking-[0.22em] text-fu-muted md:block' data-l10n='home_chrome.programs_head.side_note'>
+          {programsHead.side_note || 'mastery · capability · impact'}
+        </p>
+      </div>
+
+      <div class='grid grid-cols-1 gap-5 md:grid-cols-3'>
+        {serviceItems.map((item: any, i: number) => (
+          <div
+            class={`card reveal group relative p-8 pt-10 ${i === 1 ? 'md:translate-y-8' : ''}`}
+            x-data x-intersect="$el.classList.add('reveal-visible')"
+            style={`--reveal-delay: ${i * 90}ms`}
+          >
+            <span class='absolute right-6 top-4 font-mono text-[0.65rem] uppercase tracking-[0.14em] text-fu-muted/70' aria-hidden='true'>
+              {String(i + 1).padStart(2, '0')}
+            </span>
+            <div class='mb-5 inline-flex h-12 w-12 items-center justify-center rounded-full border border-fu-teal/25 bg-fu-teal/5 text-fu-teal transition-all duration-500 group-hover:border-fu-teal group-hover:bg-fu-teal/10' style='transition-timing-function: cubic-bezier(0.34,1.56,0.64,1)'>
+              <svg class='h-6 w-6' fill='none' viewBox='0 0 24 24' stroke='currentColor' stroke-width='1.5' aria-hidden='true'>
+                <path stroke-linecap='round' stroke-linejoin='round' d={i === 0
+                  ? 'M12 21s-7-4.35-7-11a7 7 0 1114 0c0 6.65-7 11-7 11zM12 12a2.5 2.5 0 100-5 2.5 2.5 0 000 5z'
+                  : i === 1
+                  ? 'M12 2l8 4v6c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6l8-4z'
+                  : 'M3.05 11a9 9 0 0117.9 0M3.05 13a9 9 0 0117.9 0M12 21a8.5 8.5 0 010-17 8.5 8.5 0 010 17z'} />
+              </svg>
+            </div>
+            <h3 class='mb-2 font-display text-xl font-normal text-fu-ink'>{item.title}</h3>
+            <p class='max-w-lg text-sm leading-relaxed text-fu-muted'>{item.description}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+  ) : null}
+
+  <!-- Outcome-led learning layer: visible progress, learner friction, the
+       learning path, product response, architecture proof, and FAQs. -->
+  <OutcomeFramework />
+
+  <!-- Tech Stats — renders only when the backend provides stats (HomePage is a slim page by design) -->
+  {techStats?.length ? <Stats stats={techStats} /> : null}
+
+  <!-- The homepage content is already rendered from the build-time page data
+       above. Do not issue a second HTMX request for the whole page: the
+       backend page-fragment API returns a JSON Fusion pointer, not HTML, and
+       swapping it here would replace valid content with a document/API error. -->
+
+  <CTA
+    heading={pageCta?.title || 'Advance health through research'}
+    intro={pageCta?.subtitle || 'Join clinicians, biostatisticians, and medical writers building trusted evidence — attend an event or partner with the center.'}
+    ctaLabel={pageCta?.primary_cta?.label || 'Browse events'}
+    ctaHref={pageCta?.primary_cta?.href || '/events/'}
+  />
+
+  <Toast />
+</Layout>
+
+<script>
+  import '../lib/home-motion';
+</script>

@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% load wagtailcore_tags wagtailimages_tags %}
+
+{% block content %}
+<div class="container-fusion">
+  <section class="research-list">
+    <h1 class="research-list__title">Research Publications</h1>
+    <div class="research-list__filters">
+      <a href="/research/" class="research-list__filter{% if not category %} research-list__filter--active{% endif %}">All</a>
+      {% for cat in categories %}
+        <a href="/research/?category={{ cat.slug }}" class="research-list__filter{% if category == cat.slug %} research-list__filter--active{% endif %}">{{ cat.name }}</a>
+      {% endfor %}
+    </div>
+    <div class="research-list__grid">
+      {% for research in researches %}
+        <article class="research-card" data-research-id="{{ research.id }}">
+          <a href="/research/{{ research.slug }}" class="research-card__link">
+            <div class="research-card__media">
+              {% if research.cover_image %}
+                {% image research.cover_image fill-600x340 as img %}
+                <img src="{{ img.url }}" alt="{{ research.title }}" loading="lazy" class="research-card__img" />
+              {% else %}
+                <div class="research-card__placeholder">📄</div>
+              {% endif %}
+            </div>
+            <div class="research-card__body">
+              {% if research.category %}
+                <span class="research-card__tag">{{ research.category.name }}</span>
+              {% endif %}
+              <h3 class="research-card__title">{{ research.title }}</h3>
+              <p class="research-card__excerpt">{{ research.excerpt|truncatewords:25 }}</p>
+              <div class="research-card__meta">
+                <span class="research-card__authors">{{ research.authors }}</span>
+                <span class="research-card__date">{{ research.published_at|date:"M d, Y" }}</span>
+              </div>
+              <div class="research-card__actions">
+                <span class="research-card__votes" title="Votes">⬆ {{ research.total_votes }}</span>
+                <span class="research-card__comments" title="Comments">💬 {{ research.total_comments }}</span>
+              </div>
+            </div>
+          </a>
+        </article>
+      {% endfor %}
+    </div>
+    <div class="research-list__pagination">
+      {% if is_paginated %}
+        <div class="pagination">
+          {% if page_obj.has_previous %}
+            <a href="?page={{ page_obj.previous_page_number }}" class="pagination__btn">← Previous</a>
+          {% endif %}
+          <span class="pagination__page">Page {{ page_obj.number }} of {{ paginator.num_pages }}</span>
+          {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}" class="pagination__btn">Next →</a>
+          {% endif %}
+        </div>
+      {% endif %}
+    </div>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,61 @@
+{
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "name": "operit-custom-platform-astro",
+  "root": "Clients/ctc-research/frontend",
+  "projectType": "application",
+  "tags": [
+    "product:operit-custom-platform",
+    "type:frontend",
+    "stack:astro"
+  ],
+  "implicitDependencies": [
+    "operit-custom-platform-assets",
+    "operit-custom-platform-backend",
+    "django-fusion-assets",
+    "fusion-js"
+  ],
+  "targets": {
+    "build": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "npm run build",
+        "cwd": "Clients/ctc-research/frontend"
+      }
+    },
+    "check": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "npm run check",
+        "cwd": "Clients/ctc-research/frontend"
+      }
+    },
+    "test": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "npm run test",
+        "cwd": "Clients/ctc-research/frontend"
+      }
+    },
+    "dev": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "npm run dev",
+        "cwd": "Clients/ctc-research/frontend"
+      }
+    },
+    "preview": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "npm run preview",
+        "cwd": "Clients/ctc-research/frontend"
+      }
+    },
+    "e2e": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "npx playwright test",
+        "cwd": "Clients/ctc-research/frontend"
+      }
+    }
+  }
+}

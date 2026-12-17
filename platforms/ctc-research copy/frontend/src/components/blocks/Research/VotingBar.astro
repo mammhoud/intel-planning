@@ -1,0 +1,53 @@
+---
+const { research } = Astro.props;
+const { total_votes, is_voted } = research;
+---
+<div class="voting-bar">
+  <button class="voting-bar__btn voting-bar__btn--up" data-vote="up" title="Upvote" aria-label="Upvote">
+    ▲
+  </button>
+  <span class="voting-bar__score">{total_votes}</span>
+  <button class="voting-bar__btn voting-bar__btn--down" data-vote="down" title="Downvote" aria-label="Downvote">
+    ▼
+  </button>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.voting-bar').forEach((bar) => {
+    const scoreEl = bar.querySelector<HTMLElement>('.voting-bar__score');
+    bar.querySelectorAll<HTMLButtonElement>('.voting-bar__btn').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const vote = btn.dataset.vote;
+        const researchId = (bar.closest('[data-research-id]') as HTMLElement | null)?.dataset.researchId;
+        if (!researchId) return;
+        try {
+          const res = await fetch(`/api/research/${researchId}/vote/`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': document.querySelector<HTMLInputElement>('[name=csrfmiddlewaretoken]')?.value || '' },
+            body: JSON.stringify({ vote }),
+          });
+          if (res.ok && scoreEl) {
+            const data = await res.json();
+            const current = parseInt(scoreEl.textContent ?? '0', 10);
+            scoreEl.textContent = String(data.vote === 'up' ? current + 1 : current - 1);
+          }
+        } catch (e) { console.error(e); }
+      });
+    });
+  });
+</script>
+
+<style>
+  .voting-bar { display: inline-flex; align-items: center; gap: 0.5rem; }
+  .voting-bar__btn {
+    background: hsl(var(--fu-paper));
+    border: 2px solid hsl(var(--fu-ink));
+    cursor: pointer;
+    padding: 0.25rem 0.5rem;
+    font-size: 0.75rem;
+    transition: all 0.15s;
+    color: hsl(var(--fu-ink));
+  }
+  .voting-bar__btn:hover { background: hsl(var(--fu-link)); color: hsl(var(--fu-paper)); border-color: hsl(var(--fu-link)); }
+  .voting-bar__score { font-family: var(--font-mono); font-weight: 700; color: hsl(var(--fu-link)); min-width: 2rem; text-align: center; }
+</style>

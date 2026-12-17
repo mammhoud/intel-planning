@@ -1,0 +1,40 @@
+{% extends "emails/base_email.html" %}
+
+{% block title %}A seat opened - {{ event.title }}{% endblock %}
+{% block header %}A seat opened for {{ event.title }}{% endblock %}
+
+{% block content %}
+<h2>Hello {% if user %}{{ user.first_name|default:user.username }}{% endif %}!</h2>
+
+<p>
+  A seat has opened for <strong>{{ event.title }}</strong> and it is now reserved
+  for you. Complete payment to keep it.
+</p>
+
+<div style="background-color: #F8FAFB; padding: 20px; border-radius: 8px; margin: 20px 0;">
+    <h3 style="margin-top: 0; color: #25747E;">Your reservation</h3>
+    <p><strong>Event:</strong> {{ event.title }}</p>
+    {% if event.start_date %}
+    <p><strong>Date:</strong> {{ event.start_date|date:"F j, Y" }}</p>
+    {% endif %}
+    {% if event.location %}
+    <p><strong>Location:</strong> {{ event.location }}</p>
+    {% endif %}
+    <p><strong>Seats:</strong> {{ registration.quantity }}</p>
+    {% if registration.ticket %}
+    <p><strong>Ticket:</strong> {{ registration.ticket.name }}</p>
+    {% endif %}
+    <p><strong>Amount due:</strong> {{ registration.total }} {{ registration.currency }}</p>
+    <p><strong>Reference:</strong> #{{ registration.pk }}</p>
+    {% if hold_expires_at %}
+    <p><strong>Pay before:</strong> {{ hold_expires_at|date:"F j, Y H:i" }}</p>
+    {% endif %}
+</div>
+
+<p>
+  If the payment is not completed before the deadline, the seat is released to
+  the next person on the waitlist.
+</p>
+
+<p><a href="{{ site_url|default:'' }}/events/{{ event.slug }}/">Complete your registration</a></p>
+{% endblock %}

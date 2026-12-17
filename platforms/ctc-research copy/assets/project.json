@@ -1,0 +1,32 @@
+{
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "name": "operit-custom-platform-assets",
+  "root": "Clients/ctc-research/assets",
+  "projectType": "library",
+  "tags": [
+    "product:operit-custom-platform",
+    "type:assets",
+    "stack:webpack"
+  ],
+  "targets": {
+    "build": {
+      "executor": "nx:run-commands",
+      "inputs": [
+        "assets",
+        "^production"
+      ],
+      "cache": true,
+      "options": {
+        "command": "npm run build",
+        "cwd": "Clients/ctc-research/assets"
+      }
+    },
+    "dev": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "npm run dev",
+        "cwd": "Clients/ctc-research/assets"
+      }
+    }
+  }
+}

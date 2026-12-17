@@ -1,0 +1,106 @@
+---
+/**
+ * /courses/ — the LMS catalog.
+ *
+ * Lists the published courses from `/api/courses/`. Content is optional at
+ * build time: the shell renders with an empty grid when the backend is not
+ * reachable, so a static build never fails on a cold API.
+ */
+import Layout from '@/layouts/Layout.astro';
+import PageHeader from '@/components/blocks/PageHeader.astro';
+import { cachedSiteSettings, cachedNavigation, fetchCourseList } from '@/lib/api';
+import type { CourseCard, SiteSettings, NavigationData } from '@/lib/api';
+
+let siteSettings: SiteSettings | undefined;
+let navData: NavigationData | undefined;
+let courses: CourseCard[] = [];
+
+try {
+  const [settings, nav, list] = await Promise.all([
+    cachedSiteSettings(),
+    cachedNavigation(),
+    fetchCourseList(),
+  ]);
+  siteSettings = settings;
+  navData = nav;
+  courses = list.data || [];
+} catch {
+  // Build without a backend — the empty state below is intentional.
+}
+
+const money = (value: number, currency = 'USD') => {
+  if (!value) return 'Free';
+  try {
+    return new Intl.NumberFormat('en-US', { style: 'currency', currency }).format(value);
+  } catch {
+    return `${value} ${currency}`;
+  }
+};
+---
+
+<Layout
+  title="Courses"
+  description="Clinical research, evidence synthesis, and academic writing courses from Operit Custom Platform Research."
+  navItems={navData?.nav_items}
+  siteSettings={siteSettings}
+  pageSlug="courses"
+>
+  <PageHeader
+    eyebrow="operit-custom-platform research · courses"
+    title="Learning paths"
+    intro="Structured courses in clinical research methods, evidence synthesis, and academic writing."
+    variant="archive"
+    index="03"
+    primaryCta={{ label: 'Talk to the center', href: '/contact/' }}
+    secondaryCta={{ label: 'Upcoming events', href: '/events/' }}
+  />
+
+  <div class="container-fusion">
+    <section class="py-20 md:py-28">
+      {courses.length ? (
+        <ul class="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+          {courses.map((course) => (
+            <li class="card flex h-full flex-col p-6">
+              <p class="tag-marker mb-3">{course.difficulty || 'course'}</p>
+              <h2 class="font-display text-xl text-fu-ink">
+                <a href={`/courses/${course.slug}/`} class="hover:underline">{course.title}</a>
+              </h2>
+              <p class="mt-3 flex-1 text-sm text-fu-muted">{course.short_description}</p>
+              <dl class="mt-5 grid grid-cols-2 gap-2 font-mono text-xs text-fu-muted">
+                <div>
+                  <dt class="tag-marker">instructor</dt>
+                  <dd>{course.instructor || '—'}</dd>
+                </div>
+                <div>
+                  <dt class="tag-marker">duration</dt>
+                  <dd>{course.duration ? `${course.duration}h` : '—'}</dd>
+                </div>
+                <div>
+                  <dt class="tag-marker">language</dt>
+                  <dd>{(course.language || 'en').toUpperCase()}</dd>
+                </div>
+                <div>
+                  <dt class="tag-marker">price</dt>
+                  <dd>{money(course.price)}</dd>
+                </div>
+              </dl>
+              <a class="btn-secondary mt-6 inline-flex" href={`/courses/${course.slug}/`}>
+                View course
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <div class="border-2 border-fu-ink bg-fu-card p-8 text-center">
+          <p class="tag-marker mb-3">catalog</p>
+          <h2 class="font-display text-2xl text-fu-ink">The catalog is being prepared</h2>
+          <p class="mx-auto mt-3 max-w-xl text-fu-muted">
+            Course listings load from the research center’s catalog. Contact the center to join the
+            next cohort while the catalog is being updated.
+          </p>
+          <a class="btn-secondary mt-6 inline-flex" href="/contact/">Ask about enrolment</a>
+        </div>
+      )}
+    </section>
+  </div>
+</Layout>

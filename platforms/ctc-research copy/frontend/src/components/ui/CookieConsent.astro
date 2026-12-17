@@ -1,0 +1,80 @@
+---
+/**
+ * CookieConsent — records the visitor's third-party choice.
+ *
+ * The choice lives in `lib/consent.ts` so the chat widget (and anything added
+ * later) can gate on exactly the same value. "Essential only" is a real
+ * decline, not a dismiss.
+ */
+import { cachedSiteSettings } from '../../lib/api';
+
+// Optional chrome: a backend outage must not take the whole document (or a
+// static build) down with it, so the copy falls back to the defaults below.
+let settings: unknown = {};
+try {
+  settings = await cachedSiteSettings();
+} catch { /* backend unreachable — default consent copy */ }
+const cookieConsent =
+  (settings as unknown as { cookieConsent?: Record<string, string> }).cookieConsent ?? {};
+---
+
+<div
+  class="cookie-consent"
+  data-testid="cookie-consent"
+  x-data="{ decided: false, choice: '', init() { try { const stored = localStorage.getItem('ctc_consent'); this.decided = stored === 'accepted' || stored === 'declined'; this.choice = stored || ''; } catch (e) {} }, decide(value) { try { localStorage.setItem('ctc_consent', value); } catch (e) {} window.dispatchEvent(new CustomEvent('ctc:consent', { detail: value })); this.choice = value; this.decided = true; } }"
+  x-show="!decided"
+  x-cloak
+>
+  <p>{cookieConsent.message ?? 'We use cookies to improve your experience.'}</p>
+  <div class="cookie-consent__actions">
+    <button class="cookie-consent__btn" id="accept-cookies" type="button" @click="decide('accepted')">
+      {cookieConsent.acceptLabel ?? 'Accept'}
+    </button>
+    <button class="cookie-consent__btn cookie-consent__btn--quiet" id="decline-cookies" type="button" @click="decide('declined')">
+      Essential only
+    </button>
+  </div>
+</div>
+
+<style>
+  .cookie-consent {
+    position: fixed;
+    left: 1.25rem;
+    bottom: 1.25rem;
+    z-index: 60;
+    max-width: min(26rem, calc(100vw - 2.5rem));
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    /* Tokens are HSL triplets ("222 16% 15%"), so they must be wrapped in
+       hsl() — a bare var() is an invalid colour and rendered transparent. */
+    border: 2px solid hsl(var(--fu-ink));
+    background: hsl(var(--fu-card));
+    padding: 0.9rem 1rem;
+    font-size: 0.85rem;
+    box-shadow: 4px 4px 0 0 hsl(var(--fu-ink));
+  }
+  .cookie-consent__actions {
+    display: flex;
+    gap: 0.5rem;
+  }
+  .cookie-consent__btn {
+    border: 1px solid hsl(var(--fu-ink));
+    background: hsl(var(--fu-ink));
+    color: hsl(var(--fu-paper));
+    padding: 0.35rem 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .cookie-consent__btn--quiet {
+    background: transparent;
+    color: hsl(var(--fu-ink));
+  }
+  .cookie-consent__btn:focus-visible {
+    outline: 2px solid hsl(var(--fu-link));
+    outline-offset: 2px;
+  }
+</style>

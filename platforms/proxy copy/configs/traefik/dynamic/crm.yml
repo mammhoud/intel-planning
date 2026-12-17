@@ -1,0 +1,62 @@
+# =============================================================================
+# Operit — Traefik router config  [ACTIVE]
+# =============================================================================
+# Containers: operit-backend  (Django + django-fusion, port 8074)
+#             operit-frontend (Astro static shell, port 3000)
+# Domain: crm.structa.cloud / www.crm.structa.cloud
+# Backend paths (/accounts, /api, /apis, /bolt, /billing, /admin, /django-admin, /cms, /static,
+#   /media, /fragment, /fragments, /ws, /connect, /account, /sse) are routed
+#   to the backend with
+#   priority 200. All other paths (the static app shell + marketing landing)
+#   are served from the frontend.
+# TLS: Let's Encrypt HTTP-01 (certResolver: letsencrypt-http).
+# =============================================================================
+
+http:
+  routers:
+    operit-backend-http:
+      rule: '(Host(`crm.structa.cloud`) || Host(`www.crm.structa.cloud`)) && (PathPrefix(`/accounts`) || PathPrefix(`/api`) || PathPrefix(`/apis`) || PathPrefix(`/bolt`) || PathPrefix(`/billing`) || PathPrefix(`/admin`) || PathPrefix(`/django-admin`) || PathPrefix(`/cms`) || PathPrefix(`/static`) || PathPrefix(`/media`) || PathPrefix(`/fragment`) || PathPrefix(`/fragments`) || PathPrefix(`/ws`) || PathPrefix(`/connect`) || PathPrefix(`/account`) || PathPrefix(`/sse`))'
+      entryPoints: [web]
+      middlewares: [redirect-to-https]
+      service: operit-backend
+      priority: 200
+    operit-backend-https:
+      rule: '(Host(`crm.structa.cloud`) || Host(`www.crm.structa.cloud`)) && (PathPrefix(`/accounts`) || PathPrefix(`/api`) || PathPrefix(`/apis`) || PathPrefix(`/bolt`) || PathPrefix(`/billing`) || PathPrefix(`/admin`) || PathPrefix(`/django-admin`) || PathPrefix(`/cms`) || PathPrefix(`/static`) || PathPrefix(`/media`) || PathPrefix(`/fragment`) || PathPrefix(`/fragments`) || PathPrefix(`/ws`) || PathPrefix(`/connect`) || PathPrefix(`/account`) || PathPrefix(`/sse`))'
+      entryPoints: [web-secure]
+      middlewares: [compress, csrf-headers, security-headers]
+      service: operit-backend
+      priority: 200
+      tls:
+        certResolver: letsencrypt-http
+    operit-site-http:
+      rule: 'Host(`crm.structa.cloud`) || Host(`www.crm.structa.cloud`)'
+      entryPoints: [web]
+      middlewares: [redirect-to-https]
+      service: operit-frontend
+      priority: 100
+    operit-site-https:
+      rule: 'Host(`crm.structa.cloud`) || Host(`www.crm.structa.cloud`)'
+      entryPoints: [web-secure]
+      middlewares: [compress, security-headers]
+      service: operit-frontend
+      priority: 100
+      tls:
+        certResolver: letsencrypt-http
+
+  services:
+    operit-backend:
+      loadBalancer:
+        servers:
+          - url: 'http://operit-backend:8074'
+        healthCheck:
+          path: /
+          interval: 15s
+          timeout: 10s
+    operit-frontend:
+      loadBalancer:
+        servers:
+          - url: 'http://operit-frontend:3000'
+        healthCheck:
+          path: /__health__
+          interval: 15s
+          timeout: 10s

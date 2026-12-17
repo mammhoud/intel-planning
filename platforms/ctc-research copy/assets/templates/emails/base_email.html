@@ -1,0 +1,116 @@
+{% load i18n %}<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE|default:'en' }}">
+{#
+  Operit Custom Platform Research — transactional email base layout.
+  Swiss Industrial Print theme: cool slate paper, navy ink, single teal accent.
+  Palette mirrors frontend/src/styles/globals.css (hex is required here —
+  email clients do not support CSS custom properties).
+  Email-client safe: table-based structure, inline styles on every element,
+  <style> block for progressive enhancement (hover/focus/media queries).
+
+  Context: site_name, site_url, year, unsubscribe_url, privacy_url, LANGUAGE_CODE
+  Blocks: title, preheader, header, content, footer
+#}
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="color-scheme" content="light">
+    <title>{% block title %}{{ site_name|default:"Operit Custom Platform Research" }}{% endblock %}</title>
+    <style>
+        /* Progressive enhancement only — all critical styling is inline. */
+        body { margin: 0; padding: 0; -webkit-text-size-adjust: 100%; }
+        a { text-decoration: none; }
+        .btn:hover { background-color: #21575E !important; }
+        @media only screen and (max-width: 620px) {
+            .email-container { width: 100% !important; }
+            .email-card { padding: 24px 20px !important; }
+            .btn { display: block !important; width: 100% !important; }
+        }
+    </style>
+</head>
+<body style="margin: 0; padding: 0; background-color: #F8FAFB; font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif; color: #20242C;">
+
+    {# Hidden preheader — set via {% block preheader %} #}
+    <div style="display: none; max-height: 0; overflow: hidden; mso-hide: all;">
+        {% block preheader %}{% endblock %}
+    </div>
+
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color: #F8FAFB;">
+        <tr>
+            <td align="center" style="padding: 32px 16px;">
+
+                <table role="presentation" class="email-container" width="600" cellpadding="0" cellspacing="0" border="0" style="width: 600px; max-width: 600px;">
+
+                    {# ── Header ──────────────────────────────────────────── #}
+                    <tr>
+                        <td>
+                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
+                                   style="background-color: #20242C; border: 2px solid #20242C; border-bottom: none;">
+                                <tr>
+                                    <td style="padding: 24px 32px;">
+                                        {% block header %}
+                                        <div style="font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: #93A0AB; font-weight: 700; margin: 0 0 4px;">Operit Custom Platform Research Hub</div>
+                                        <h1 style="margin: 0; font-size: 22px; line-height: 1.25; font-weight: 700; color: #F2F6F7; letter-spacing: 0.5px;">{{ site_name|default:"Operit Custom Platform Research" }}</h1>
+                                        {% endblock %}
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style="height: 6px; background-color: #25747E; font-size: 0; line-height: 0;">&nbsp;</td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+
+                    {# ── Body card ───────────────────────────────────────── #}
+                    <tr>
+                        <td>
+                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
+                                   class="email-card"
+                                   style="background-color: #FFFFFF; border: 2px solid #20242C;">
+                                <tr>
+                                    <td style="padding: 36px 40px; font-size: 15px; line-height: 1.65; color: #20242C;">
+                                        {% block content %}{% endblock %}
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+
+                    {# ── Footer ──────────────────────────────────────────── #}
+                    <tr>
+                        <td>
+                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
+                                   style="background-color: #F8FAFB; border: 2px solid #20242C; border-top: none;">
+                                <tr>
+                                    <td style="padding: 20px 32px; font-size: 12px; line-height: 1.6; color: #676E7E; text-align: center;">
+                                        {% block footer %}
+                                        <p style="margin: 0 0 8px;">
+                                            &copy; {{ year|default:"2026" }} {{ site_name|default:"Operit Custom Platform Research" }}. {% trans "All rights reserved." %}
+                                        </p>
+                                        <p style="margin: 0 0 8px;">
+                                            {% if unsubscribe_url and unsubscribe_url != "#" %}
+                                                <a href="{{ unsubscribe_url }}" style="color: #25747E; text-decoration: underline;">{% trans "Unsubscribe" %}</a>
+                                                <span style="color: #93A0AB;">&nbsp;|&nbsp;</span>
+                                            {% endif %}
+                                            {% if privacy_url and privacy_url != "#" %}
+                                                <a href="{{ privacy_url }}" style="color: #25747E; text-decoration: underline;">{% trans "Privacy Policy" %}</a>
+                                            {% endif %}
+                                        </p>
+                                        <p style="margin: 0; font-size: 11px; color: #676E7E;">
+                                            {% blocktrans %}This is an automated message — please do not reply directly.{% endblocktrans %}
+                                        </p>
+                                        {% endblock %}
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+
+                </table>
+
+            </td>
+        </tr>
+    </table>
+</body>
+</html>

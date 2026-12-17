@@ -1,0 +1,22 @@
+{% extends "wagtailadmin/login.html" %}
+{% load i18n static %}
+
+{# Sign-in heading. Wagtail renders this block INSIDE its own <h1>, so it must
+   contain inline phrasing content only — the previous revision nested a <div>
+   and an <h2> here, which is invalid inside a heading. The logo therefore
+   moved to `above_login` (Wagtail renders it between the messages region and
+   the form), and all presentation lives in
+   assets/static/css/wagtail-admin.css (loaded by the
+   insert_global_admin_css hook in apps/pages/branding/wagtail_hooks.py). #}
+{% block branding_login %}{% translate "Sign in to Operit Custom Platform Research" %}{% endblock %}
+
+{% block above_login %}
+    <div class="ctc-admin-brand">
+        <span class="ctc-admin-brand__eyebrow">[ STRUCTA CLOUD ]</span>
+        <img class="ctc-admin-brand__logo"
+             src="{% static 'images/logo-enhanced.svg' %}"
+             alt="Operit Custom Platform Research"
+             width="180"
+             height="48" />
+    </div>
+{% endblock %}

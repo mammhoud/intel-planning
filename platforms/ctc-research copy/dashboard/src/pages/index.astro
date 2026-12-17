@@ -1,0 +1,166 @@
+---
+import AdminLayout from '../layouts/AdminLayout.astro';
+import Skeleton from '../components/Skeleton.astro';
+---
+
+<AdminLayout title="Overview" eyebrow="Control room">
+  <section class="hero">
+    <div>
+      <p class="hero__eyebrow">Merged product</p>
+      <h2 class="hero__title">Events and courses, one workspace.</h2>
+      <p class="hero__copy">
+        Review the programme, approve submissions, watch registrations and keep the course
+        catalogue healthy — without leaving this dashboard.
+      </p>
+    </div>
+    <div class="hero__actions">
+      <a class="button button--primary" href="/events">Manage events</a>
+      <a class="button" href="/courses">Course catalogue</a>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="kpis-title">
+    <div class="section__head">
+      <h3 id="kpis-title">At a glance</h3>
+      <span class="section__hint" data-updated>Loading…</span>
+    </div>
+    <div data-kpis>
+      <Skeleton variant="kpis" />
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="next-title">
+    <div class="section__head">
+      <h3 id="next-title">Next events</h3>
+      <a class="section__link" href="/events">All events →</a>
+    </div>
+    <div data-next-events>
+      <Skeleton variant="table" rows={4} />
+    </div>
+  </section>
+</AdminLayout>
+
+<script>
+  import { fetchCourses, fetchOrganizerEvents, formatDate, type OrganizerEvent } from '../lib/api';
+
+  const kpiHost = document.querySelector<HTMLElement>('[data-kpis]');
+  const nextHost = document.querySelector<HTMLElement>('[data-next-events]');
+  const updated = document.querySelector<HTMLElement>('[data-updated]');
+
+  function kpi(label: string, value: string | number, hint: string): string {
+    return `<article class="kpi">
+      <p class="kpi__label">${label}</p>
+      <p class="kpi__value">${value}</p>
+      <p class="kpi__hint">${hint}</p>
+    </article>`;
+  }
+
+  function row(event: OrganizerEvent): string {
+    return `<tr>
+      <td><strong>${event.title}</strong><br /><span class="muted">${event.location || 'Online'}</span></td>
+      <td>${formatDate(event.start_date)}</td>
+      <td><span class="chip chip--${event.status}">${event.status.replace('_', ' ')}</span></td>
+      <td class="num">${event.seats_left ?? '—'}</td>
+      <td><a class="section__link" href="/registrations?event=${encodeURIComponent(event.slug)}">Attendees →</a></td>
+    </tr>`;
+  }
+
+  async function boot() {
+    try {
+      const [events, courses] = await Promise.all([fetchOrganizerEvents(), fetchCourses()]);
+      const published = events.filter((event) => event.status === 'published').length;
+      const pending = events.filter((event) => event.status === 'pending_review').length;
+      const drafts = events.filter((event) => event.status === 'draft').length;
+      const upcoming = [...events]
+        .filter((event) => event.start_date && new Date(event.start_date) >= new Date())
+        .sort((a, b) => String(a.start_date).localeCompare(String(b.start_date)));
+
+      if (kpiHost) {
+        kpiHost.innerHTML = `<div class="kpi-grid">
+          ${kpi('Events', events.length, `${published} published · ${pending} in review · ${drafts} drafts`)}
+          ${kpi('Courses', courses.length, 'Published catalogue entries')}
+          ${kpi('Registrations', events.reduce((sum, event) => sum + Number(event.registrations ?? 0), 0), 'Across all events')}
+          ${kpi('Revenue', events.reduce((sum, event) => sum + Number(event.revenue ?? 0), 0).toFixed(2), 'Paid registrations')}
+        </div>`;
+      }
+
+      if (nextHost) {
+        nextHost.innerHTML = upcoming.length
+          ? `<div class="panel"><table class="table"><thead><tr><th>Event</th><th>Date</th><th>Status</th><th class="num">Seats</th><th></th></tr></thead><tbody>${upcoming.slice(0, 5).map(row).join('')}</tbody></table></div>`
+          : '<div class="empty">No upcoming events yet — create one from the Events page.</div>';
+      }
+
+      if (updated) updated.textContent = `Updated ${new Date().toLocaleTimeString()}`;
+    } catch (error) {
+      if (kpiHost) kpiHost.innerHTML = `<div class="alert">${(error as Error).message}</div>`;
+    }
+  }
+
+  document.addEventListener('dashboard:session', () => void boot(), { once: true });
+</script>
+
+<style is:global>
+  .hero {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding: 1.5rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background:
+      radial-gradient(120% 140% at 0% 0%, rgba(214,69,69,0.16), transparent 60%),
+      var(--panel);
+  }
+  .hero__eyebrow { margin: 0 0 0.35rem; font-size: 0.68rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent-2); }
+  .hero__title { margin: 0; font-size: clamp(1.35rem, 2vw, 1.8rem); letter-spacing: -0.02em; }
+  .hero__copy { margin: 0.5rem 0 0; max-width: 52ch; color: var(--muted); }
+  .hero__actions { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+
+  .button {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    padding: 0.55rem 0.95rem;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--panel-2);
+    color: var(--ink);
+    font: inherit; font-size: 0.86rem; font-weight: 500;
+    text-decoration: none; cursor: pointer;
+    transition: transform 140ms ease, background 140ms ease, border-color 140ms ease;
+  }
+  .button:hover { transform: translateY(-1px); border-color: var(--accent); }
+  .button--primary { background: var(--accent); border-color: transparent; color: white; }
+  .button--ghost { background: transparent; }
+  .button:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+
+  .section { margin-top: 2rem; }
+  .section__head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-bottom: 0.85rem; }
+  .section__head h3 { margin: 0; font-size: 1rem; letter-spacing: -0.01em; }
+  .section__hint, .muted { color: var(--muted); font-size: 0.78rem; }
+  .section__link { color: var(--accent-2); font-size: 0.82rem; text-decoration: none; }
+  .section__link:hover { text-decoration: underline; }
+
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.9rem; }
+  .kpi { padding: 1rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
+  .kpi__label { margin: 0; font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+  .kpi__value { margin: 0.35rem 0 0; font-size: 1.6rem; font-weight: 600; letter-spacing: -0.02em; }
+  .kpi__hint { margin: 0.2rem 0 0; color: var(--muted); font-size: 0.75rem; }
+
+  .panel { border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); overflow: hidden; }
+  .table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+  .table th, .table td { padding: 0.7rem 0.9rem; text-align: left; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  .table th { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); font-weight: 500; }
+  .table tbody tr:last-child td { border-bottom: 0; }
+  .table tbody tr:hover { background: rgba(255,255,255,0.02); }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+
+  .chip { display: inline-block; padding: 0.15rem 0.55rem; border-radius: 999px; font-size: 0.7rem; text-transform: capitalize; border: 1px solid var(--line); color: var(--muted); }
+  .chip--published { color: var(--ok); border-color: rgba(57,179,124,0.4); background: rgba(57,179,124,0.1); }
+  .chip--pending_review { color: var(--warn); border-color: rgba(224,163,58,0.4); background: rgba(224,163,58,0.1); }
+  .chip--draft { color: var(--muted); }
+  .chip--cancelled { color: var(--accent); border-color: rgba(214,69,69,0.4); background: rgba(214,69,69,0.1); }
+
+  .empty, .alert { padding: 1rem; border: 1px dashed var(--line); border-radius: var(--radius); color: var(--muted); }
+  .alert { border-style: solid; border-color: rgba(214,69,69,0.4); color: #f3b4b4; background: rgba(214,69,69,0.08); }
+</style>

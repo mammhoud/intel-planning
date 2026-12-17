@@ -1,0 +1,232 @@
+---
+import AdminLayout from '../layouts/AdminLayout.astro';
+import Skeleton from '../components/Skeleton.astro';
+---
+
+<AdminLayout title="Registrations" eyebrow="Attendees">
+  <div class="toolbar">
+    <div class="field" style="min-width:260px">
+      <label for="event-picker">Event</label>
+      <select id="event-picker" data-event-picker>
+        <option value="">Loading events…</option>
+      </select>
+    </div>
+    <span class="spacer"></span>
+    <a class="button" data-export hidden href="#">Download CSV</a>
+    <span class="muted" data-count></span>
+  </div>
+
+  <div data-status class="alert" hidden></div>
+
+  <div data-rows>
+    <Skeleton variant="table" rows={8} />
+  </div>
+
+  <dialog data-refund-dialog>
+    <h4>Refund registration</h4>
+    <p class="muted" data-refund-summary></p>
+    <div data-refund-status class="alert" hidden></div>
+    <form data-refund-form class="form-grid">
+      <div class="field" style="grid-column:1/-1">
+        <label for="refund-reason">Reason (optional)</label>
+        <textarea id="refund-reason" name="reason" rows="2" maxlength="500" placeholder="Attendee request"></textarea>
+      </div>
+      <div class="dialog__actions" style="grid-column:1/-1">
+        <button class="button" type="button" data-refund-cancel>Keep registration</button>
+        <button class="button button--danger" type="submit">Refund &amp; cancel</button>
+      </div>
+    </form>
+  </dialog>
+</AdminLayout>
+
+<script>
+  import {
+    checkIn,
+    fetchOrganizerEvents,
+    fetchRegistrations,
+    refundRegistration,
+    registrationsExportUrl,
+    type OrganizerEvent,
+    type RegistrationRow,
+  } from '../lib/api';
+
+  const picker = document.querySelector<HTMLSelectElement>('[data-event-picker]');
+  const host = document.querySelector<HTMLElement>('[data-rows]');
+  const count = document.querySelector<HTMLElement>('[data-count]');
+  const exportLink = document.querySelector<HTMLAnchorElement>('[data-export]');
+  const status = document.querySelector<HTMLElement>('[data-status]');
+
+  const refundDialog = document.querySelector<HTMLDialogElement>('[data-refund-dialog]');
+  const refundForm = document.querySelector<HTMLFormElement>('[data-refund-form]');
+  const refundSummary = document.querySelector<HTMLElement>('[data-refund-summary]');
+  const refundStatus = document.querySelector<HTMLElement>('[data-refund-status]');
+
+  let events: OrganizerEvent[] = [];
+  let currentSlug = '';
+  let refundingId: number | string | null = null;
+
+  function esc(value: unknown): string {
+    return String(value ?? '').replace(/[&<>"']/g, (char) => (
+      { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char] ?? char
+    ));
+  }
+
+  function showError(message: string) {
+    if (!status) return;
+    status.textContent = message;
+    status.hidden = false;
+    window.setTimeout(() => { status.hidden = true; }, 6000);
+  }
+
+  function showInline(target: HTMLElement | null, message: string) {
+    if (!target) return;
+    target.textContent = message;
+    target.hidden = !message;
+  }
+
+  function cell(row: RegistrationRow, key: string): string {
+    const value = row[key];
+    return value === undefined || value === null || value === '' ? '—' : String(value);
+  }
+
+  function attendee(row: RegistrationRow): string {
+    if (typeof row.user === 'string') return row.user;
+    return row.user?.username || row.user?.email || '—';
+  }
+
+  function email(row: RegistrationRow): string {
+    if (row.contact_email) return String(row.contact_email);
+    return typeof row.user === 'string' ? '—' : (row.user?.email ?? '—');
+  }
+
+  function canRefund(row: RegistrationRow): boolean {
+    return !['refunded', 'cancelled'].includes(String(row.status ?? ''));
+  }
+
+  function render(rows: RegistrationRow[], slug: string) {
+    if (!host) return;
+    if (count) count.textContent = `${rows.length} registration${rows.length === 1 ? '' : 's'}`;
+    if (exportLink) {
+      exportLink.href = registrationsExportUrl(slug);
+      exportLink.hidden = false;
+    }
+    if (!rows.length) {
+      host.innerHTML = '<div class="empty">No registrations for this event yet.</div>';
+      return;
+    }
+    host.innerHTML = `<div class="panel"><table class="table">
+      <thead><tr><th>Attendee</th><th>Email</th><th>Tier</th><th>Status</th><th class="num">Qty</th><th class="num">Total</th><th></th></tr></thead>
+      <tbody>${rows.map((row) => `
+        <tr>
+          <td>${esc(attendee(row))}</td>
+          <td>${esc(email(row))}</td>
+          <td>${esc(cell(row, 'ticket'))}</td>
+          <td><span class="chip chip--${esc(row.status ?? '')}">${esc(cell(row, 'status'))}</span></td>
+          <td class="num">${esc(cell(row, 'quantity'))}</td>
+          <td class="num">${esc(cell(row, 'total'))}</td>
+          <td><div class="table__actions">
+            <button class="button button--sm" data-checkin="${esc(row.id)}">Check in</button>
+            ${canRefund(row) ? `<button class="button button--sm button--danger" data-refund="${esc(row.id)}"
+              data-label="${esc(attendee(row))}" data-total="${esc(cell(row, 'total'))}">Refund</button>` : ''}
+          </div></td>
+        </tr>`).join('')}
+      </tbody></table></div>`;
+  }
+
+  async function load(slug: string) {
+    if (!slug) return;
+    currentSlug = slug;
+    if (host) host.innerHTML = '<div class="panel" style="padding:1rem"><div class="muted">Loading registrations…</div></div>';
+    try {
+      render(await fetchRegistrations(slug), slug);
+    } catch (error) {
+      if (host) host.innerHTML = `<div class="alert">${esc((error as Error).message)}</div>`;
+    }
+  }
+
+  async function boot() {
+    try {
+      events = await fetchOrganizerEvents();
+    } catch (error) {
+      showError((error as Error).message);
+    }
+    if (picker) {
+      picker.innerHTML = events.length
+        ? events.map((event) => `<option value="${esc(event.slug)}">${esc(event.title)} (${esc(event.status)})</option>`).join('')
+        : '<option value="">No events</option>';
+      const requested = new URLSearchParams(window.location.search).get('event');
+      if (requested && events.some((event) => event.slug === requested)) picker.value = requested;
+      if (picker.value) void load(picker.value);
+      else if (host) host.innerHTML = '<div class="empty">Create an event first.</div>';
+    }
+  }
+
+  picker?.addEventListener('change', () => {
+    const url = new URL(window.location.href);
+    url.searchParams.set('event', picker.value);
+    window.history.replaceState({}, '', url);
+    void load(picker.value);
+  });
+
+  function openRefund(id: string, label: string, total: string) {
+    if (!refundDialog) return;
+    refundingId = id;
+    if (refundSummary) {
+      refundSummary.textContent = `${label} · ${total}. A paid registration is refunded through its original provider; an unpaid one is simply cancelled.`;
+    }
+    refundForm?.reset();
+    showInline(refundStatus, '');
+    refundDialog.showModal();
+  }
+
+  document.querySelector('[data-refund-cancel]')?.addEventListener('click', () => refundDialog?.close());
+  refundDialog?.addEventListener('click', (event) => {
+    if (event.target === refundDialog) refundDialog.close();
+  });
+
+  refundForm?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (refundingId === null || !currentSlug) return;
+    const data = new FormData(refundForm);
+    const submit = refundForm.querySelector<HTMLButtonElement>('button[type="submit"]');
+    submit?.setAttribute('disabled', 'true');
+    try {
+      await refundRegistration(currentSlug, refundingId, String(data.get('reason') ?? ''));
+      refundDialog?.close();
+      await load(currentSlug);
+    } catch (error) {
+      showInline(refundStatus, (error as Error).message);
+    } finally {
+      submit?.removeAttribute('disabled');
+    }
+  });
+
+  host?.addEventListener('click', async (event) => {
+    const target = event.target as HTMLElement;
+
+    const refund = target.closest<HTMLElement>('[data-refund]');
+    if (refund) {
+      openRefund(
+        String(refund.dataset.refund ?? ''),
+        String(refund.dataset.label ?? 'this registration'),
+        String(refund.dataset.total ?? ''),
+      );
+      return;
+    }
+
+    const button = target.closest<HTMLElement>('[data-checkin]');
+    if (!button) return;
+    const id = button.dataset.checkin;
+    if (!id || !currentSlug) return;
+    button.setAttribute('disabled', 'true');
+    try {
+      await checkIn(currentSlug, id);
+      button.textContent = 'Checked in';
+    } catch (error) {
+      showError((error as Error).message);
+      button.removeAttribute('disabled');
+    }
+  });
+
+  document.addEventListener('dashboard:session', () => void boot(), { once: true });
+</script>

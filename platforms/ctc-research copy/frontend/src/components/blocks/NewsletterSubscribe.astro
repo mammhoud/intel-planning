@@ -1,0 +1,18 @@
+---
+import { cachedSiteSettings } from '../../lib/api';
+
+let settings: unknown = {};
+try {
+  settings = await cachedSiteSettings();
+} catch { /* backend unreachable — default newsletter copy */ }
+const newsletter = (settings as unknown as { newsletter?: Record<string, string> }).newsletter ?? {};
+---
+
+<section class="newsletter-subscribe" id="bottom">
+  <h3>{newsletter.heading ?? 'Stay in touch'}</h3>
+  <p>{newsletter.body ?? 'Get the latest updates and news.'}</p>
+  <form class="newsletter-subscribe__form" data-netlify="true" netlify-honeypot="bot-field" name="newsletter">
+    <input type="email" name="email" placeholder="Email address" required aria-label="Email address" />
+    <button type="submit" class="btn btn--primary">{newsletter.cta ?? 'Subscribe'}</button>
+  </form>
+</section>

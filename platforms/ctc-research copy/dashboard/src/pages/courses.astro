@@ -1,0 +1,79 @@
+---
+import AdminLayout from '../layouts/AdminLayout.astro';
+import Skeleton from '../components/Skeleton.astro';
+---
+
+<AdminLayout title="Courses" eyebrow="Catalogue">
+  <div class="toolbar">
+    <div class="field" style="min-width:240px">
+      <label for="search">Search</label>
+      <input id="search" data-search type="search" placeholder="Title, language, difficulty…" />
+    </div>
+    <span class="spacer"></span>
+    <a class="button" href="/courses/" target="_blank" rel="noopener">Open public catalogue</a>
+    <span class="muted" data-count></span>
+  </div>
+
+  <div data-status class="alert" hidden></div>
+  <div data-rows><Skeleton variant="table" rows={8} /></div>
+</AdminLayout>
+
+<script>
+  import { fetchCourses, formatMoney, type CourseRow } from '../lib/api';
+
+  const host = document.querySelector<HTMLElement>('[data-rows]');
+  const count = document.querySelector<HTMLElement>('[data-count]');
+  const search = document.querySelector<HTMLInputElement>('[data-search]');
+  const status = document.querySelector<HTMLElement>('[data-status]');
+
+  let courses: CourseRow[] = [];
+
+  function render(rows: CourseRow[]) {
+    if (!host) return;
+    if (count) count.textContent = `${rows.length} course${rows.length === 1 ? '' : 's'}`;
+    if (!rows.length) {
+      host.innerHTML = '<div class="empty">No courses match this filter.</div>';
+      return;
+    }
+    host.innerHTML = `<div class="panel"><table class="table">
+      <thead><tr><th>Course</th><th>Language</th><th>Level</th><th class="num">Price</th><th class="num">Rating</th><th></th></tr></thead>
+      <tbody>${rows.map((course) => `
+        <tr>
+          <td><strong>${course.title}</strong>${course.is_featured ? ' <span class="chip chip--published">featured</span>' : ''}<br /><span class="muted">${course.slug}</span></td>
+          <td>${course.language ?? '—'}</td>
+          <td>${String(course.difficulty ?? '—').replace('_', ' ')}</td>
+          <td class="num">${formatMoney(course.price)}</td>
+          <td class="num">${course.rating ?? '—'}</td>
+          <td><div class="table__actions"><a class="button button--sm" href="/courses/${course.slug}/" target="_blank" rel="noopener">View</a></div></td>
+        </tr>`).join('')}
+      </tbody></table></div>`;
+  }
+
+  function applyFilter() {
+    const query = (search?.value || '').trim().toLowerCase();
+    if (!query) return render(courses);
+    render(
+      courses.filter((course) =>
+        [course.title, course.slug, course.language, course.difficulty]
+          .filter(Boolean)
+          .some((value) => String(value).toLowerCase().includes(query)),
+      ),
+    );
+  }
+
+  async function boot() {
+    try {
+      courses = await fetchCourses();
+      applyFilter();
+    } catch (error) {
+      if (status) {
+        status.textContent = (error as Error).message;
+        status.hidden = false;
+      }
+      if (host) host.innerHTML = '<div class="empty">The course API is unavailable.</div>';
+    }
+  }
+
+  search?.addEventListener('input', applyFilter);
+  document.addEventListener('dashboard:session', () => void boot(), { once: true });
+</script>
