@@ -76,6 +76,8 @@ TRUSTED_PROXY_NETWORKS = [
 ]
 
 INSTALLED_APPS = [
+    # Unfold must precede django.contrib.admin so its admin templates win.
+    "unfold",
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
@@ -153,7 +155,26 @@ INSTALLED_APPS = [
     # the shared domain model layer (contacts, locations, newsletter, teams).
     "apps.components",
     "apps.domain",
+    "apps.chat",
 ]
+
+# ── Operit admin theme (Unfold) ─────────────────────────────────────────────
+# One palette across the public site, Wagtail admin and Django admin.  The
+# values live in core.theme (mirrored by assets/static/css/admin_theme.css and
+# frontend/src/styles/globals.css) so every surface reads the same tokens.
+from core.theme import UNFOLD_SITE_LOGO, unfold_colors  # noqa: E402
+
+UNFOLD = {
+    "SITE_TITLE": "Operit Admin",
+    "SITE_HEADER": "Operit Admin",
+    "SITE_SUBHEADER": "Custom Platforms control room",
+    "SITE_URL": "/",
+    "SITE_LOGO": UNFOLD_SITE_LOGO,
+    "COLORS": unfold_colors(),
+    "SHOW_HISTORY": True,
+    "SHOW_VIEW_ON_SITE": True,
+    "SHOW_LANGUAGES": False,
+}
 
 # ── Dramatiq worker broker ───────────────────────────────────────────────────
 # django-dramatiq must be told to use the Redis broker explicitly; without

@@ -1,0 +1,29 @@
+<form class="learning-quiz__form"
+      hx-post="{% url 'learning:quiz_submit' lesson.pk quiz.pk %}"
+      hx-target="#quiz-panel-{{ quiz.pk }}"
+      hx-swap="innerHTML">
+  {% csrf_token %}
+  {% for question in quiz.active_questions %}
+  <fieldset class="learning-quiz__question">
+    <legend>
+      {{ forloop.counter }}. {{ question.question_text }}
+      <span class="learning-quiz__points">{{ question.points }} PT{{ question.points|pluralize }}</span>
+    </legend>
+    {% if question.hint %}<p class="learning-muted">Hint: {{ question.hint }}</p>{% endif %}
+    {% if question.question_type == "multiple_select" %}
+      {% for choice in question.choices.all %}
+      <label class="learning-quiz__choice"><input type="checkbox" name="question_{{ question.pk }}" value="{{ choice.pk }}" /> {{ choice.choice_text }}</label>
+      {% endfor %}
+    {% elif question.question_type == "short_answer" %}
+      <input class="learning-quiz__text" type="text" name="question_{{ question.pk }}" maxlength="500" autocomplete="off" />
+    {% else %}
+      {% for choice in question.choices.all %}
+      <label class="learning-quiz__choice"><input type="radio" name="question_{{ question.pk }}" value="{{ choice.pk }}" /> {{ choice.choice_text }}</label>
+      {% endfor %}
+    {% endif %}
+  </fieldset>
+  {% empty %}
+  <p class="learning-empty">Quiz has no active questions.</p>
+  {% endfor %}
+  <button class="learning-button learning-button--primary" type="submit">SUBMIT ANSWER</button>
+</form>

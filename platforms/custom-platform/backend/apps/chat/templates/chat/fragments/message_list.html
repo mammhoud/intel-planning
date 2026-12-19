@@ -1,0 +1,31 @@
+{% if messages %}
+<ol class="chat-messages">
+  {% for message in messages %}
+  <li class="chat-message{% if message.sender_id == request.user.id %} chat-message--mine{% endif %}" data-message-id="{{ message.pk }}">
+    <div class="chat-message__meta">
+      <strong>{{ message.sender.email|default:message.sender.username }}</strong>
+      <time datetime="{{ message.created_at|date:'c' }}">{{ message.created_at|date:"Y-m-d H:i" }}</time>
+    </div>
+    {% if message.body %}<p class="chat-message__body">{{ message.body|linebreaksbr }}</p>{% endif %}
+    {% if message.attachments %}
+    <ul class="chat-attachments">
+      {% for attachment in message.attachments %}
+      <li class="chat-attachment{% if attachment.is_image %} chat-attachment--image{% endif %}">
+        {% if attachment.is_image %}
+        <img src="{{ attachment.file.url }}" alt="{{ attachment.original_name }}" loading="lazy" />
+        {% else %}
+        <a href="{{ attachment.file.url }}" download="{{ attachment.original_name }}">
+          <span class="chat-attachment__name">{{ attachment.original_name|default:"file" }}</span>
+          <span class="chat-attachment__size">{{ attachment.human_size }}</span>
+        </a>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </li>
+  {% endfor %}
+</ol>
+{% else %}
+<p class="chat-empty chat-empty__title">Start the conversation.</p>
+{% endif %}

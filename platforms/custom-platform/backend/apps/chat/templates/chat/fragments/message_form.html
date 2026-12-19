@@ -1,0 +1,24 @@
+<form id="chat-composer" class="chat-composer"
+      hx-post="{% url 'chat:send_message' conversation.pk %}"
+      hx-target="#chat-messages"
+      hx-swap="innerHTML"
+      hx-on::after-request="if(event.detail.successful) this.reset()">
+  {% csrf_token %}
+  {% if error %}<p class="chat-error" role="alert">{{ error }}</p>{% endif %}
+  <label class="chat-kicker" for="chat-body">[ MESSAGE ]</label>
+  <textarea id="chat-body" name="body" rows="3" required maxlength="4000" placeholder="Write a message…"></textarea>
+
+  <fieldset class="chat-composer__files">
+    <legend class="chat-kicker">[ ATTACHMENTS ]</legend>
+    <input type="file" id="chat-attachment-input" name="attachment"
+           accept="image/*,.pdf,.txt,.csv,.zip,.doc,.docx,.xls,.xlsx" multiple />
+    <ul id="chat-attachment-list" class="chat-attachments" aria-live="polite"></ul>
+    <p class="chat-muted">Images, PDF, text and office files up to 20 MB.</p>
+  </fieldset>
+
+  <div class="chat-composer__actions">
+    <span class="chat-muted">Plain text · visible to conversation participants.</span>
+    <button class="chat-button chat-button--primary" type="submit">SEND →</button>
+  </div>
+</form>
+<script src="/static/js/chat-composer.js" defer></script>

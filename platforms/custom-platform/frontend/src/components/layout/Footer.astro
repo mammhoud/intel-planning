@@ -1,5 +1,4 @@
 ---
-import BrandMark from '@/components/ui/BrandMark.astro';
 import { browserApiUrl } from '@/lib/site';
 import { cachedFragmentRoutes } from '@/lib/api';
 import { htmxNavAttributes } from '@/fusion/nav';
@@ -45,12 +44,13 @@ const footerGroups = siteSettings?.footer_link_groups?.length
     <div class="grid grid-cols-1 gap-10 lg:grid-cols-3">
       <div class="lg:col-span-1">
         <a href="/" class="mb-4 flex items-center gap-2.5" aria-label={siteName}>
-          <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white ring-1 ring-black/5">
-            <BrandMark class="h-8 w-8" />
-          </span>
-          <span class="font-display text-xl font-bold leading-none tracking-tight">
-            <span class="text-[#173B5C] dark:text-op-ink">structa</span><span class="text-[#F26A21]">.cloud</span>
-          </span>
+          <img
+            src="/static/branding/operit/formints-logo-enhanced.svg"
+            alt="Operit"
+            class="h-9 w-auto"
+            width="144"
+            height="36"
+          />
         </a>
         <p class="mb-4 text-sm">{siteSettings?.footer_description || 'Full-stack engineering.'}</p>
         <!-- Newsletter signup — Alpine fetch to the backend API. Subscribers are

@@ -1,0 +1,39 @@
+{% extends "pages/base.html" %}
+{% load i18n static %}
+{% block title %}Edit description · {{ course.title }}{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/learning.css' %}" />{% endblock %}
+{% block content %}
+<main class="learning-surface">
+  {% include "learning/partials/learner_nav.html" %}
+  <section class="learning-sheet"><div class="container-fusion">
+    <nav class="learning-crumb" aria-label="Teaching navigation">
+      <a class="learning-link" href="{% url 'learning:teaching' %}">← Teaching dashboard</a>
+      <span class="learning-crumb__sep">/</span>
+      <a class="learning-link" href="{% url 'learning:course' course.slug %}">{{ course.title }}</a>
+    </nav>
+    <header class="learning-section-head">
+      <div>
+        <p class="learning-kicker">[ EDIT DESCRIPTION ]</p>
+        <h1 class="learning-hero__title">{{ course.title }}</h1>
+        <p class="learning-hero__intro">Changes are saved immediately and shown on the public course page.</p>
+      </div>
+    </header>
+    <form method="post" class="learning-description-form" hx-post="{% url 'learning:course_description_edit' course.slug %}">
+      {% csrf_token %}
+      {% if form.non_field_errors %}<div class="learning-alert" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+      {% for field in form %}
+      <div class="learning-field">
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% if field.help_text %}<p class="learning-muted">{{ field.help_text }}</p>{% endif %}
+        {% for error in field.errors %}<p class="learning-alert" role="alert">{{ error }}</p>{% endfor %}
+      </div>
+      {% endfor %}
+      <div class="learning-reader-actions">
+        <button class="learning-button learning-button--primary" type="submit">SAVE DESCRIPTION</button>
+        <a class="learning-button" href="{% url 'learning:course' course.slug %}">CANCEL</a>
+      </div>
+    </form>
+  </div></section>
+</main>
+{% endblock %}

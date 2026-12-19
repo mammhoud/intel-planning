@@ -10,12 +10,18 @@ class Command(BaseCommand):
 
     def handle(self, *args, **options):
         from core.catalogue import PLUGIN_ORDER, PLUGINS
+        from core.catalogue import disabled_plugin_names
 
+        try:
+            disabled = disabled_plugin_names()
+        except Exception:
+            disabled = set()
         for name in PLUGIN_ORDER:
             entry = PLUGINS[name]
             caps = ", ".join(sorted(entry.capabilities)) or "—"
+            state = "enabled" if name not in disabled else "disabled"
             self.stdout.write(
-                f"{entry.icon:<14} {name:<11} /{entry.url_prefix}/  [{caps}]"
+                f"{entry.icon:<14} {name:<11} /{entry.url_prefix}/  [{caps}]  ({state})"
             )
             if entry.description:
                 self.stdout.write(f"{'':<14} {entry.description}")

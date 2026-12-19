@@ -46,6 +46,63 @@ class Quiz(models.Model):
         help_text=_("0 for unlimited attempts"),
     )
 
+    max_attempts_per_day = models.PositiveIntegerField(
+        default=0,
+        verbose_name=_("Max attempts per day"),
+        help_text=_(
+            "Attempts allowed per learner in a rolling 24h window; 0 means "
+            "unlimited (see PL-136)."
+        ),
+    )
+
+    class VideoTrigger(models.TextChoices):
+        PAUSE = "pause", _("Pause at moment")
+        BADGE = "badge", _("Show inline marker only")
+        END = "end", _("At video end")
+
+    video_moment_seconds = models.PositiveIntegerField(
+        default=0,
+        verbose_name=_("Video moment (seconds)"),
+        help_text=_("Moment in the lesson video when this quiz is offered."),
+    )
+
+    video_trigger = models.CharField(
+        max_length=20,
+        choices=VideoTrigger.choices,
+        default=VideoTrigger.PAUSE,
+        verbose_name=_("Video trigger"),
+    )
+
+    auto_pause = models.BooleanField(
+        default=True,
+        verbose_name=_("Pause video"),
+        help_text=_("Pause playback when the quiz panel opens."),
+    )
+
+    allow_skip = models.BooleanField(
+        default=True,
+        verbose_name=_("Allow skipping"),
+        help_text=_("Learner may dismiss the quiz and continue watching."),
+    )
+
+    show_marker = models.BooleanField(
+        default=True,
+        verbose_name=_("Show video marker"),
+        help_text=_("Show a marker on the lesson video timeline."),
+    )
+
+    require_correct_to_continue = models.BooleanField(
+        default=False,
+        verbose_name=_("Require correct answer"),
+        help_text=_("Learner must answer correctly before continuing the video."),
+    )
+
+    show_explanation = models.BooleanField(
+        default=True,
+        verbose_name=_("Show explanation"),
+        help_text=_("Return question explanations after submission."),
+    )
+
     shuffle_questions = models.BooleanField(
         default=False,
         verbose_name=_("Shuffle Questions"),
@@ -116,6 +173,26 @@ class QuizQuestion(models.Model):
     points = models.PositiveIntegerField(default=1, verbose_name=_("Points"))
 
     order = models.PositiveIntegerField(default=0, verbose_name=_("Order"))
+
+    hint = models.CharField(
+        max_length=300,
+        blank=True,
+        verbose_name=_("Hint"),
+        help_text=_("Optional hint shown before the learner answers."),
+    )
+
+    case_sensitive = models.BooleanField(
+        default=False,
+        verbose_name=_("Case-sensitive answer"),
+        help_text=_("For short-answer questions, compare the answer case-sensitively."),
+    )
+
+    expected_answer = models.CharField(
+        max_length=500,
+        blank=True,
+        verbose_name=_("Expected short answer"),
+        help_text=_("Accepted answer for auto-graded short-answer questions."),
+    )
 
     is_active = models.BooleanField(default=True, verbose_name=_("Is Active"))
 
@@ -324,8 +401,19 @@ class QuizAnswer(models.Model):
             selected_ids = set(self.selected_choices.values_list("id", flat=True))
             self.is_correct = correct_ids == selected_ids
 
+        elif question.question_type == QuizQuestion.QuestionType.SHORT_ANSWER:
+            expected = (question.expected_answer or "").strip()
+            answer = (self.text_answer or "").strip()
+            if expected:
+                if question.case_sensitive:
+                    self.is_correct = answer == expected
+                else:
+                    self.is_correct = answer.lower() == expected.lower()
+            else:
+                # Short answer without an answer key needs manual grading.
+                self.is_correct = None
+
         else:
-            # Short answer - needs manual grading
             self.is_correct = None
 
         if self.is_correct:

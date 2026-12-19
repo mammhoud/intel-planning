@@ -15,6 +15,28 @@ class Lesson(Orderable, ClusterableModel):
     description = models.TextField(blank=True)
     content = RichTextField(blank=True)
     duration_minutes = models.PositiveIntegerField(default=0)
+    video_url = models.URLField(blank=True, verbose_name=_("Video URL"))
+    video_provider = models.CharField(
+        max_length=20,
+        choices=[
+            ("auto", _("Auto-detect")),
+            ("youtube", _("YouTube")),
+            ("vimeo", _("Vimeo")),
+            ("html5", _("HTML5 media URL")),
+        ],
+        default="auto",
+        verbose_name=_("Video provider"),
+        help_text=_("Auto-detect picks YouTube/Vimeo or falls back to HTML5 <video>."),
+    )
+    video_duration_seconds = models.PositiveIntegerField(
+        default=0,
+        verbose_name=_("Video duration (seconds)"),
+        help_text=_("0 when unknown; used to clamp video-moment quizzes."),
+    )
+    video_transcript = models.TextField(
+        blank=True,
+        verbose_name=_("Video transcript"),
+    )
     is_preview = models.BooleanField(default=False)
     is_active = models.BooleanField(default=True)
     order = models.PositiveIntegerField(default=0)
@@ -23,6 +45,10 @@ class Lesson(Orderable, ClusterableModel):
         FieldPanel("title"),
         FieldPanel("description"),
         FieldPanel("content"),
+        FieldPanel("video_url"),
+        FieldPanel("video_provider"),
+        FieldPanel("video_duration_seconds"),
+        FieldPanel("video_transcript"),
         FieldPanel("duration_minutes"),
         FieldPanel("is_preview"),
         FieldPanel("is_active"),

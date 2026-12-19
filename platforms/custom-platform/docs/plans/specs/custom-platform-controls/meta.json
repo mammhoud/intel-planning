@@ -1,0 +1,19 @@
+{
+  "feature": "custom-platform-controls",
+  "name": "Custom-platform controls, chat and video-moment quizzes",
+  "profile": "deep",
+  "state": "done",
+  "mode": "PLAN",
+  "created": "2026-12-18",
+  "updated": "2026-12-18",
+  "analysis_engine": "grep",
+  "spec_root": "platforms/custom-platform/docs/plans/specs/custom-platform-controls/",
+  "tags": { "plan_level": "PL-000", "first": "PL-121", "last": "PL-138", "followups": ["PL-139", "PL-140", "PL-141"] },
+  "gates": { "G1": true, "G2": true, "G3": true, "G4": true, "G5": true, "G6": true, "G7": true, "G8": true },
+  "history": [
+    { "state": "draft", "date": "2026-12-18" },
+    { "state": "designed", "date": "2026-12-18" },
+    { "state": "done", "date": "2026-12-18" },
+    { "state": "followups-delivered", "date": "2026-12-18" }
+  ]
+}

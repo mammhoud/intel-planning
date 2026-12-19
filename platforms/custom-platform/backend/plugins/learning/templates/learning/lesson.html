@@ -1,7 +1,8 @@
 {% extends "pages/base.html" %}
+{% load i18n %}
 {% load static wagtailcore_tags %}
 {% block title %}{{ lesson.title }} · {{ course.title }} · Learning{% endblock %}
-{% block extra_head %}<link rel="stylesheet" href="{% static 'css/learning.css' %}" />{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/learning.css' %}" /><script defer src="{% static 'js/learning-video.js' %}"></script>{% endblock %}
 {% block content %}
 <main class="learning-surface">
   <section class="learning-sheet learning-sheet--reader"><div class="container-fusion">
@@ -36,6 +37,43 @@
         {% if lesson.description %}<p class="learning-hero__intro">{{ lesson.description }}</p>{% endif %}
         <samp>{{ lesson.duration_minutes }} MIN / {{ enrollment.progress }}% COMPLETE</samp>
       </header>
+      {% if video %}
+      <section class="learning-video" data-provider="{{ video.provider }}">
+        <div class="learning-video__frame">
+          {% if video.is_iframe %}
+          <iframe src="{{ video.embed_url }}" title="{{ lesson.title }} video" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+          {% else %}
+          <video id="lesson-video" controls preload="metadata" src="{{ video.embed_url }}"></video>
+          {% endif %}
+        </div>
+        {% if lesson.video_duration_seconds %}<samp class="learning-video__meta">{{ lesson.video_duration_seconds }}s DURATION</samp>{% endif %}
+        {% if quizzes %}
+        <div class="learning-video__markers" role="group" aria-label="Video-moment quizzes">
+          {% for quiz in quizzes %}{% if quiz.show_marker %}
+          <button type="button" class="learning-marker" data-quiz-marker="{{ quiz.pk }}" data-moment="{{ quiz.video_moment_seconds }}" aria-controls="quiz-panel-{{ quiz.pk }}">{{ quiz.video_moment_seconds }}s · {{ quiz.title }}</button>
+          {% endif %}{% endfor %}
+        </div>
+        {% endif %}
+      </section>
+      {% else %}
+      <section class="learning-video learning-video--empty"><p class="learning-empty">No video attached to this lesson yet.</p></section>
+      {% endif %}
+      {% for quiz in quizzes %}
+      <section class="learning-quiz" id="quiz-panel-{{ quiz.pk }}" data-quiz-id="{{ quiz.pk }}" data-auto-pause="{{ quiz.auto_pause|yesno:'true,false' }}" data-allow-skip="{{ quiz.allow_skip|yesno:'true,false' }}" data-require-correct="{{ quiz.require_correct_to_continue|yesno:'true,false' }}" data-trigger="{{ quiz.video_trigger }}" data-moment="{{ quiz.video_moment_seconds }}" aria-label="{{ quiz.title }}">
+        <header class="learning-quiz__head">
+          <div>
+            <p class="learning-kicker">[ VIDEO MOMENT / {{ quiz.video_moment_seconds }}s · {{ quiz.get_video_trigger_display|upper }} ]</p>
+            <h2 class="learning-section-title">{{ quiz.title }}</h2>
+            {% if quiz.description %}<p class="learning-muted">{{ quiz.description }}</p>{% endif %}
+          </div>
+        </header>
+        {% include "learning/fragments/quiz_panel.html" %}
+        {% if quiz.allow_skip %}<button type="button" class="learning-button learning-quiz__skip" data-quiz-skip="{{ quiz.pk }}">SKIP QUIZ</button>{% endif %}
+      </section>
+      {% endfor %}
+      {% if lesson.video_transcript %}
+      <details class="learning-transcript"><summary>[ VIDEO TRANSCRIPT ]</summary><div class="learning-prose">{{ lesson.video_transcript|linebreaks }}</div></details>
+      {% endif %}
       {% if lesson.content %}<div class="learning-prose learning-prose--reader">{{ lesson.content|richtext }}</div>{% endif %}
       <div class="learning-reader-actions">
         <form hx-post="{% url 'learning:complete_lesson' lesson.pk %}" hx-target="#lesson-progress-reader" hx-swap="innerHTML">
@@ -46,7 +84,17 @@
           </button>
         </form>
         <span id="lesson-progress-reader">{% if completed %}<samp class="learning-alert">LESSON COMPLETE ✓</samp>{% endif %}</span>
+        {% if course.instructor %}
+        <form method="post" action="{% url 'chat:start_course' course.slug %}">
+          {% csrf_token %}
+          <button class="learning-button" type="submit">MESSAGE INSTRUCTOR</button>
+        </form>
+        {% endif %}
+        {% if can_manage_course %}
+        <a class="learning-button" href="{% url 'learning:course_description_edit' course.slug %}">EDIT DESCRIPTION</a>
+        {% endif %}
       </div>
+      {{ quiz_payload|json_script:"lesson-quiz-data" }}
       <nav class="learning-reader-nav" aria-label="Prev / next lesson">
         {% if prev_lesson %}
         <a class="learning-button" href="{% url 'learning:course_watch_lesson' course.slug prev_lesson.pk %}">← {{ prev_lesson.title|truncatechars:32 }}</a>

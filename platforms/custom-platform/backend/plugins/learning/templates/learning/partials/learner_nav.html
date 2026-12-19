@@ -1,3 +1,4 @@
+{% load i18n %}
 {% comment %}Learning surface navigation: direct learner routes, intentionally separate from the public marketing header.{% endcomment %}
 <nav class="learning-nav" aria-label="Learning sections">
   <div class="container-fusion learning-nav__inner">
@@ -6,6 +7,8 @@
       <a href="/learning/"{% if request.path == '/learning/' %} aria-current="page"{% endif %}><span>01</span> CATALOG</a>
       <a href="/learning/dashboard/"{% if request.path|slice:":19" == '/learning/dashboard' %} aria-current="page"{% endif %}><span>02</span> DASHBOARD</a>
       <a href="/learning/profile/"{% if request.path|slice:":17" == '/learning/profile' %} aria-current="page"{% endif %}><span>03</span> PROFILE</a>
+      <a href="/learning/teaching/"{% if request.path|slice:":18" == '/learning/teaching' %} aria-current="page"{% endif %}><span>04</span> TEACHING</a>
+      <a href="/chat/"{% if request.path|slice:":5" == '/chat' %} aria-current="page"{% endif %}><span>05</span> CHAT</a>
     </div>
     {% if request.user.is_authenticated %}<span class="learning-nav__identity">USER / {{ request.user.email }}</span>{% endif %}
   </div>

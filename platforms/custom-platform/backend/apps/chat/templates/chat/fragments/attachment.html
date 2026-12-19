@@ -1,0 +1,10 @@
+<li class="chat-attachment" data-attachment-id="{{ attachment.pk }}">
+  {% if attachment.is_image %}
+  <img src="{{ attachment.file.url }}" alt="{{ attachment.original_name }}" loading="lazy" />
+  {% else %}
+  <a href="{{ attachment.file.url }}" download="{{ attachment.original_name }}">
+    <span class="chat-attachment__name">{{ attachment.original_name|default:"file" }}</span>
+    <span class="chat-attachment__size">{{ attachment.human_size }}</span>
+  </a>
+  {% endif %}
+</li>

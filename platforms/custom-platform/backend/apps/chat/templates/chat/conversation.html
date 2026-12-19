@@ -1,0 +1,42 @@
+{% extends "pages/base.html" %}
+{% load i18n static %}
+{% block title %}{{ conversation.subject|default:"Conversation" }} · Chat{% endblock %}
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/chat.css' %}" />
+<script src="/static/js/chat-polling.js" defer></script>
+{% endblock %}
+{% block content %}
+<main class="chat-surface">
+  <div class="container-fusion">
+    <nav class="chat-nav" aria-label="Chat sections">
+      <a href="{% url 'chat:inbox' %}">← INBOX</a>
+      <span class="chat-nav__unread" id="chat-unread-badge"
+            hx-get="{% url 'chat:inbox_unread' %}" hx-trigger="every 20s"
+            hx-swap="innerHTML">
+        {% if unread_total %}{{ unread_total }} UNREAD{% else %}ALL READ{% endif %}
+      </span>
+    </nav>
+    <header class="chat-head">
+      <p class="chat-kicker">[ CONVERSATION #{{ conversation.pk }} ]</p>
+      <h1>{{ conversation.subject|default:"Conversation" }}</h1>
+      <p class="chat-muted">
+        {% if conversation.course %}Course · <a href="{% url 'learning:course' conversation.course.slug %}">{{ conversation.course.title }}</a>{% endif %}
+        {% if conversation.workspace %}Workspace · {{ conversation.workspace.name }}{% endif %}
+      </p>
+      <ul class="chat-participants">
+        {% for participant in conversation.participants.all %}
+        <li>{{ participant.user.email|default:participant.user.username }} <span class="chat-badge">{{ participant.get_role_display|upper }}</span></li>
+        {% endfor %}
+      </ul>
+    </header>
+    <section class="chat-thread" aria-label="Messages">
+      <div id="chat-messages"
+           data-chat-poll-url="{% url 'chat:conversation_messages_since' conversation.pk %}"
+           data-chat-poll-interval="12000">
+        {% include "chat/fragments/message_list.html" with messages=messages %}
+      </div>
+      {% include "chat/fragments/message_form.html" with conversation=conversation error=error %}
+    </section>
+  </div>
+</main>
+{% endblock %}

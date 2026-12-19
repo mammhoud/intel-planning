@@ -19,6 +19,8 @@ from .enrollment import (
 )
 from .lessons import complete_lesson, course_continue, course_watch, lesson_navigate
 from .profile import dashboard, profile_dashboard
+from .quizzes import submit_quiz
+from .teaching import edit_course_description, teaching_dashboard
 from .wishlist import toggle_wishlist
 
 __all__ = [
@@ -43,6 +45,11 @@ __all__ = [
     # profile
     "dashboard",
     "profile_dashboard",
+    # quizzes
+    "submit_quiz",
+    # teaching
+    "edit_course_description",
+    "teaching_dashboard",
     # wishlist
     "toggle_wishlist",
 ]

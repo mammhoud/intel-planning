@@ -91,4 +91,54 @@ export default async function globalSetup() {
       stdio: 'inherit',
     },
   );
+
+  // ── PL-138 role matrix: teacher + editor accounts ──────────────────────
+  // The controls/messaging pass added role-gated surfaces: the teaching
+  // dashboard and course-description editor (object-level: instructor or
+  // `course.manage`), the chat inbox/thread (course + workspace), and the
+  // lesson video/quiz player. Those need three identities besides the default
+  // learner: a course instructor, an Editor (course manager without
+  // ownership), and the Moderator already seeded above.
+  const teacherEmail = process.env.E2E_TEACHER_EMAIL || 'e2e-teacher@custom-platform';
+  const teacherPassword = process.env.E2E_TEACHER_PASSWORD || E2E_USER_PASSWORD;
+  process.env.E2E_TEACHER_EMAIL = teacherEmail;
+  process.env.E2E_TEACHER_PASSWORD = teacherPassword;
+
+  const editorEmail = process.env.E2E_EDITOR_EMAIL || 'e2e-editor@custom-platform';
+  const editorPassword = process.env.E2E_EDITOR_PASSWORD || E2E_USER_PASSWORD;
+  process.env.E2E_EDITOR_EMAIL = editorEmail;
+  process.env.E2E_EDITOR_PASSWORD = editorPassword;
+
+  // The flagship seeded course is the teaching/quiz/chat fixture. Both the
+  // teacher and the learner are enrolled in it: the enrollment is what opens
+  // the lesson reader and the course conversation for each identity, while
+  // `--instructor-of` decides who may edit the description. The editor account
+  // is a course manager without owning (or watching) any course.
+  const courseSlug = process.env.E2E_LEARNING_COURSE_SLUG || 'ship-django-products';
+
+  for (const [email, password, extraArgs] of [
+    [teacherEmail, teacherPassword, ['--instructor-of', courseSlug, '--enroll-in', courseSlug]],
+    [editorEmail, editorPassword, ['--role', 'Editor']],
+    [email, password, ['--enroll-in', courseSlug]],
+  ] as Array<[string, string, string[]]>) {
+    execFileSync(
+      resolvePython(),
+      [
+        'manage.py',
+        'seed_e2e_user',
+        '--email',
+        email,
+        '--password',
+        password,
+        ...extraArgs,
+        ...(process.env.E2E_SEED_FORCE === '1' ? ['--force'] : []),
+      ],
+      {
+        cwd: BACKEND_DIR,
+        env: { ...process.env, E2E_USER_EMAIL: email, E2E_USER_PASSWORD: password },
+        stdio: 'inherit',
+      },
+    );
+  }
+  process.env.E2E_LEARNING_COURSE_SLUG = courseSlug;
 }

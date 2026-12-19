@@ -1,0 +1,70 @@
+{% extends "pages/base.html" %}
+{% load i18n static %}
+{% block title %}Chat · Operit{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/chat.css' %}" />{% endblock %}
+{% block content %}
+<main class="chat-surface">
+  <div class="container-fusion">
+    <nav class="chat-nav" aria-label="Chat sections">
+      <a href="{% url 'chat:inbox' %}" aria-current="page">CHAT / INBOX</a>
+      <a href="{% url 'learning:catalog' %}">CATALOG</a>
+      <span class="chat-nav__unread" id="chat-unread-badge"
+            hx-get="{% url 'chat:inbox_unread' %}" hx-trigger="every 20s"
+            hx-swap="innerHTML">
+        {% include "chat/fragments/unread.html" with unread_total=unread_total %}
+      </span>
+    </nav>
+    <header class="chat-head">
+      <p class="chat-kicker">[ MESSAGES / COURSE + WORKSPACE ]</p>
+      <h1>Inbox</h1>
+      <p class="chat-muted">Conversations with course instructors and workspace owners.</p>
+    </header>
+    <section class="chat-list" aria-label="Conversations">
+      {% for conversation in conversations %}
+      <article class="chat-list__row">
+        <div>
+          <a class="chat-list__subject" href="{% url 'chat:conversation' conversation.pk %}">{{ conversation.subject|default:conversation }}</a>
+          <p class="chat-list__meta">
+            {% if conversation.course %}Course · {{ conversation.course.title }}{% endif %}
+            {% if conversation.workspace %}Workspace · {{ conversation.workspace.name }}{% endif %}
+            {% if conversation.is_archived %}<span class="chat-badge">ARCHIVED</span>{% endif %}
+          </p>
+        </div>
+        <div class="chat-list__side">
+          <time datetime="{{ conversation.last_message_at|date:'c' }}">{% if conversation.last_message_at %}{{ conversation.last_message_at|date:"Y-m-d H:i" }}{% else %}NO MESSAGES{% endif %}</time>
+          <a class="chat-button" href="{% url 'chat:conversation' conversation.pk %}">OPEN →</a>
+        </div>
+      </article>
+      {% empty %}
+      <div class="chat-empty">
+        <p class="chat-kicker">[ INBOX / EMPTY ]</p>
+        <p class="chat-empty__title">No conversations yet.</p>
+        <p class="chat-muted">Open an enrolled course lesson and choose <strong>Message instructor</strong> to start one.</p>
+        <a class="chat-button chat-button--primary" href="{% url 'learning:catalog' %}">FIND A COURSE →</a>
+      </div>
+      {% endfor %}
+    </section>
+    <section class="chat-workspaces" aria-label="Workspace conversations">
+      <p class="chat-kicker">[ WORKSPACES / START A CONVERSATION ]</p>
+      {% if workspaces %}
+      <div class="chat-list">
+        {% for workspace in workspaces %}
+        <article class="chat-list__row">
+          <div>
+            <span class="chat-list__subject">{{ workspace.name }}</span>
+            <p class="chat-list__meta">{{ workspace.get_module_display }} · {{ workspace.creator_name|default:"Unassigned owner" }}</p>
+          </div>
+          <form method="post" action="{% url 'chat:start_workspace' workspace.pk %}">
+            {% csrf_token %}
+            <button class="chat-button" type="submit">MESSAGE WORKSPACE →</button>
+          </form>
+        </article>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="chat-muted">No active workspaces yet.</p>
+      {% endif %}
+    </section>
+  </div>
+</main>
+{% endblock %}

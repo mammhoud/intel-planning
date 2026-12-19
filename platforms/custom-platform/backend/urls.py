@@ -107,6 +107,9 @@ urlpatterns = [
         include((learning_application.urlpatterns, "learning"), namespace="learning"),
     ),
 
+    # ── Chat — course/workspace inbox, thread and HTMX messaging ──────
+    path("chat/", include("apps.chat.urls")),
+
     # ── Webinars — public catalog detail route ─────────────────────────────
     # The Astro webinar dossier lives at /webinars/<slug>/; mount the same
     # canonical Course view there so the Django road serves the identical URL

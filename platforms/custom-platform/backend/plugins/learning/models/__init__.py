@@ -25,6 +25,7 @@ from .courses import (
     Specialization,
 )
 from .enrollment import Enrollment
+from .quiz import Quiz, QuizAnswer, QuizAttempt, QuizChoice, QuizQuestion
 from .review import Review
 from .wishlist import Wishlist
 
@@ -42,6 +43,11 @@ __all__ = [
     "Specialization",
     "Enrollment",
     "Certificate",
+    "Quiz",
+    "QuizAnswer",
+    "QuizAttempt",
+    "QuizChoice",
+    "QuizQuestion",
     "Review",
     "Wishlist",
 ]

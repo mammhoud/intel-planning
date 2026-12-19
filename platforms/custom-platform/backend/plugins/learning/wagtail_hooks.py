@@ -7,10 +7,26 @@ from .models import (
     CourseSnippetViewSet,
     CourseTranslation,
     Enrollment,
+    Quiz,
     Review,
     Wishlist,
 )
 from .snippets import CourseTagSnippetViewSet, SpecializationSnippetViewSet
+
+
+class QuizSnippetViewSet(SnippetViewSet):
+    model = Quiz
+    menu_label = _("Quizzes")
+    menu_icon = "help"
+    list_display = [
+        "title",
+        "lesson",
+        "video_moment_seconds",
+        "video_trigger",
+        "is_active",
+    ]
+    list_filter = ["is_active", "video_trigger"]
+    search_fields = ["title", "description", "lesson__title"]
 
 
 class CourseTranslationSnippetViewSet(SnippetViewSet):
@@ -76,6 +92,7 @@ class LearningAdminGroup(SnippetViewSetGroup):
         CourseTranslationSnippetViewSet,
         SpecializationSnippetViewSet,
         CourseTagSnippetViewSet,
+        QuizSnippetViewSet,
         EnrollmentSnippetViewSet,
         CertificateSnippetViewSet,
         ReviewSnippetViewSet,

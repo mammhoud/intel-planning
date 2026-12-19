@@ -1,15 +1,27 @@
 from __future__ import annotations
 
 from django.db import transaction
+from django.db.models import Prefetch
 from django.http import Http404, HttpResponse, HttpResponseRedirect, JsonResponse
 from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
 from django.views.decorators.http import require_GET, require_POST
 
+from core.permissions import can
 from plugins.learning.management.services.enrollments import EnrollmentService
-from plugins.learning.models import Course, Enrollment, Lesson, LessonProgress, ModuleProgress
+from plugins.learning.models import (
+    Course,
+    Enrollment,
+    Lesson,
+    LessonProgress,
+    ModuleProgress,
+    Quiz,
+    QuizChoice,
+    QuizQuestion,
+)
 
 from .common import _hx_or_json, learning_login_required
+from .quizzes import quiz_payload, resolve_video
 
 
 @learning_login_required
@@ -126,6 +138,21 @@ def course_watch(request, slug, lesson_id=None):
         ).values_list("lesson_id", flat=True)
     )
 
+    active_questions = (
+        QuizQuestion.objects.filter(is_active=True)
+        .order_by("order")
+        .prefetch_related(
+            Prefetch("choices", queryset=QuizChoice.objects.order_by("order"))
+        )
+    )
+    quizzes = list(
+        Quiz.objects.filter(lesson=lesson, is_active=True)
+        .order_by("video_moment_seconds", "id")
+        .prefetch_related(
+            Prefetch("questions", queryset=active_questions, to_attr="active_questions")
+        )
+    )
+
     return render(
         request,
         "learning/lesson.html",
@@ -144,6 +171,13 @@ def course_watch(request, slug, lesson_id=None):
             "next_lesson": next_lesson,
             "lesson_index": index + 1,
             "lesson_total": len(lessons),
+            "video": resolve_video(lesson),
+            "quizzes": quizzes,
+            "quiz_payload": [quiz_payload(quiz) for quiz in quizzes],
+            "can_manage_course": (
+                course.instructor_id == request.user.id
+                or can(request.user, "course.manage")
+            ),
         },
     )
 

@@ -20,6 +20,9 @@ from plugins.learning.models import (
     Lesson,
     LessonResource,
     Module,
+    Quiz,
+    QuizChoice,
+    QuizQuestion,
     Review,
     Specialization,
 )
@@ -812,6 +815,57 @@ class Command(BaseCommand):
                 "is_published": True,
             },
         )
+
+        # ── Demo video-moment quiz (idempotent; does not alter lesson counts) ──
+        first_lesson = (
+            Lesson.objects.filter(module__course=course)
+            .order_by("module__order", "order")
+            .first()
+        )
+        if first_lesson is not None:
+            quiz, quiz_created = Quiz.objects.get_or_create(
+                lesson=first_lesson,
+                title="Video moment check",
+                defaults={
+                    "description": "Pause at the first key idea and check your understanding.",
+                    "passing_score": 70,
+                    "video_moment_seconds": 45,
+                    "video_trigger": Quiz.VideoTrigger.PAUSE,
+                    "auto_pause": True,
+                    "allow_skip": True,
+                    "show_marker": True,
+                    "show_explanation": True,
+                },
+            )
+            if quiz_created:
+                question, q_created = QuizQuestion.objects.get_or_create(
+                    quiz=quiz,
+                    order=0,
+                    defaults={
+                        "question_type": QuizQuestion.QuestionType.MULTIPLE_CHOICE,
+                        "question_text": "What should a custom platform control first?",
+                        "hint": "Think about the critical path.",
+                        "explanation": "Controls protect the critical path before optional polish.",
+                        "points": 1,
+                    },
+                )
+                if q_created:
+                    QuizChoice.objects.get_or_create(
+                        question=question,
+                        order=0,
+                        defaults={
+                            "choice_text": "The critical path",
+                            "is_correct": True,
+                        },
+                    )
+                    QuizChoice.objects.get_or_create(
+                        question=question,
+                        order=1,
+                        defaults={
+                            "choice_text": "Optional visual polish",
+                            "is_correct": False,
+                        },
+                    )
 
         self.stdout.write(
             self.style.SUCCESS(

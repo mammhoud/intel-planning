@@ -40,4 +40,8 @@ live in the central registry at [`docs/plans/custom-platforms/`](../../../docs/p
 - Do not put credentials or a production `.env` in this documentation tree.
 - Generated ERD output is not a replacement for the Django model source.
 
+## Operator Guides
+
+- [Controls & Messaging](plans/controls-and-messaging.md) — Admin controls, chat, video-moment quizzes, teacher editing, shared Operit tokens (PL-121–PL-134)
+
 <!-- AI-generated: review needed -->

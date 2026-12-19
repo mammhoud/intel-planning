@@ -1,5 +1,4 @@
 ---
-import BrandMark from '@/components/ui/BrandMark.astro';
 import ThemeToggle from '@/components/ui/ThemeToggle.astro';
 import LanguageSwitcher from '@/components/ui/LanguageSwitcher.astro';
 import { cachedFragmentRoutes } from '@/lib/api';
@@ -134,12 +133,13 @@ const displayNav = navItems && navItems.length > 0
     <div class="flex h-16 items-center justify-between">
       <!-- Wordmark: cloud/cube mark + custom-platform lockup -->
       <a href="/" class="flex items-center gap-2.5" aria-label={siteName}>
-        <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white ring-1 ring-black/5">
-          <BrandMark class="h-7 w-7" />
-        </span>
-        <span class="font-display text-[1.05rem] font-bold leading-none tracking-tight">
-          <span class="text-[#173B5C] dark:text-op-ink">structa</span><span class="text-[#F26A21]">.cloud</span>
-        </span>
+        <img
+          src="/static/branding/operit/formints-logo-enhanced.svg"
+          alt="Operit"
+          class="h-8 w-auto"
+          width="128"
+          height="32"
+        />
       </a>
 
       <!-- Desktop Navigation — lg and up. Below lg the 7-item nav plus the

@@ -1,84 +1,94 @@
-/* Custom Platforms — shared Wagtail admin color theme.
+/* Custom Platforms — shared Wagtail admin colour theme.
  *
- * Loaded by core/wagtail_hooks.py (insert_global_admin_css) on every
- * admin page. One palette: deep navy #1B263B (primary) + teal #2F6F6B
- * (secondary) — the same pair used by the django-fusion Module branding.
- * Values ride Wagtail's CSS custom properties, so light AND dark schemes
- * stay coherent; dark-mode overrides only adjust surfaces, never hues.
+ * Loaded by core/wagtail_hooks.py (insert_global_admin_css) on every Wagtail
+ * admin page.  One palette for every admin surface and the public site:
+ * Operit paper #FCFCFA + ink #1A1917 with hypermedia blue #0B57D0 and marker
+ * yellow #FFE14D.  Exact values mirror core/theme.py and
+ * frontend/src/styles/globals.css; dark mode only adjusts surfaces.
  */
 
 :root {
-  --w-color-primary: #2f6f6b;
-  --w-color-primary-dark: #1b263b;
-  --w-color-primary-hover: #255955;
-  --w-color-primary-dark-thin: #1b263b;
-  --w-color-secondary: #1b263b;
-  --w-color-secondary-dark: #131a29;
-  --w-color-input-focus: #2f6f6b;
-  --w-color-button: #2f6f6b;
-  --w-color-button-hover: #255955;
-  --w-color-button-outline: #2f6f6b;
+  --op-paper: #fcfcfa;
+  --op-ink: #1a1917;
+  --op-muted: #6f6d66;
+  --op-line: #e6e3da;
+  --op-card: #ffffff;
+  --op-link: #0b57d0;
+  --op-link-dark: #0a49af;
+  --op-mark: #ffe14d;
+  --op-live: #1e9e50;
+
+  --w-color-primary: #0b57d0;
+  --w-color-primary-dark: #0a49af;
+  --w-color-primary-hover: #083b8c;
+  --w-color-primary-dark-thin: #1a1917;
+  --w-color-secondary: #1a1917;
+  --w-color-secondary-dark: #131312;
+  --w-color-input-focus: #0b57d0;
+  --w-color-button: #0b57d0;
+  --w-color-button-hover: #0a49af;
+  --w-color-button-outline: #0b57d0;
 }
 
 /* Brand mark + header ------------------------------------------------- */
 .wm-clr-primary {
-  color: #2f6f6b;
+  color: #0b57d0;
 }
 
 .w-sidebar,
 .w-sidebar .w-breadcrumbs {
-  background-color: #1b263b;
+  background-color: #1a1917;
 }
 
 .w-sidebar a,
 .w-sidebar .w-breadcrumbs a,
 .w-sidebar .w-breadcrumbs__current {
-  color: #e7ecef;
+  color: #fcfcfa;
 }
 
 .w-sidebar a:hover,
 .w-sidebar a:focus {
-  color: #7fd1cb;
+  color: #ffe14d;
 }
 
 /* Buttons ------------------------------------------------------------- */
 .w-button,
 button.w-button,
 input[type="submit"].w-button {
-  background-color: #2f6f6b;
-  border-color: #2f6f6b;
-  color: #fff;
+  background-color: #0b57d0;
+  border-color: #0b57d0;
+  color: #ffffff;
 }
 
 .w-button:hover,
 button.w-button:hover,
 input[type="submit"].w-button:hover {
-  background-color: #255955;
-  border-color: #255955;
+  background-color: #0a49af;
+  border-color: #0a49af;
 }
 
 .w-button--secondary {
-  background-color: #1b263b;
-  border-color: #1b263b;
+  background-color: #1a1917;
+  border-color: #1a1917;
 }
 
 /* Tables & listings --------------------------------------------------- */
 .w-panel .wTable th a:hover {
-  color: #2f6f6b;
+  color: #0b57d0;
 }
 
 .w-breadcrumbs__divider {
-  color: #2f6f6b;
+  color: #0b57d0;
 }
 
 /* Footer keeps the palette consistent -------------------------------- */
 .w-footer {
-  background-color: #f4f7f7;
-  border-top: 2px solid #2f6f6b;
+  background-color: #fcfcfa;
+  border-top: 2px solid #0b57d0;
 }
 
 @media (prefers-color-scheme: dark) {
   .w-footer {
-    background-color: #131a29;
+    background-color: #131312;
   }
 }

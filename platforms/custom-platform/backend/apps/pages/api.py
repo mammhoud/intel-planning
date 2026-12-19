@@ -1342,6 +1342,26 @@ def auth_status_api(request):
         except Exception:
             logger.exception("auth_status person lookup failed")
 
+    roles: list[str] = []
+    can_manage_courses = False
+    if user:
+        try:
+            from core.permissions import can, user_has_role
+
+            can_manage_courses = can(user, "course.manage")
+            if user_has_role(user, "Moderator") or user.is_staff or user.is_superuser:
+                roles.append("moderator")
+            if user_has_role(user, "Editor") or can_manage_courses:
+                roles.append("editor")
+            from plugins.learning.models import Course, Enrollment
+
+            if Course.objects.filter(instructor=user).exists():
+                roles.append("teacher")
+            if Enrollment.objects.filter(user=user).exists():
+                roles.append("student")
+        except Exception:
+            logger.exception("auth_status role summary failed")
+
     return JsonResponse({
         "authenticated": user is not None,
         "user": {
@@ -1351,6 +1371,8 @@ def auth_status_api(request):
         } if user else None,
         "learning": learning,
         "modules": modules,
+        "roles": roles,
+        "can_manage_courses": can_manage_courses,
     })
 
 

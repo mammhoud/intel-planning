@@ -47,6 +47,10 @@ def course_detail(request, slug):
         for module in course.modules.all()
         for lesson in module.lessons.all()
     )
+    from core.permissions import can
+    from plugins.learning.views.teaching import can_manage_course
+
+    can_manage_course_flag = can_manage_course(request.user, course)
     return render(
         request,
         "learning/course_detail.html",
@@ -56,5 +60,9 @@ def course_detail(request, slug):
             "completed_lesson_ids": completed_lesson_ids,
             "reviews": reviews,
             "resources_count": resources_count,
+            "can_manage_course": can_manage_course_flag,
+            "can_manage_courses": can(request.user, "course.manage")
+            if request.user.is_authenticated
+            else False,
         },
     )

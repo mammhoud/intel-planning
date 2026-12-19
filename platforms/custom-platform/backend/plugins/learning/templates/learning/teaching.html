@@ -1,0 +1,41 @@
+{% extends "pages/base.html" %}
+{% load i18n static %}
+{% block title %}Teaching · Learning{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/learning.css' %}" />{% endblock %}
+{% block content %}
+<main class="learning-surface">
+  {% include "learning/partials/learner_nav.html" %}
+  <section class="learning-sheet"><div class="container-fusion">
+    <header class="learning-section-head">
+      <div>
+        <p class="learning-kicker">[ TEACHING / COURSE DESCRIPTIONS ]</p>
+        <h1 class="learning-hero__title">Teaching dashboard</h1>
+        <p class="learning-hero__intro">{% if can_manage_all %}As a course manager you can edit every course description.{% else %}Courses you instruct. Edit the short and full description learners see.{% endif %}</p>
+      </div>
+      <span class="learning-section-code">{{ courses|length }} COURSE{{ courses|length|pluralize:"S" }}</span>
+    </header>
+    <div class="learning-progress-grid">
+      {% for course in courses %}
+      <article class="learning-progress-card">
+        <header>
+          <span class="learning-stamp">COURSE / {{ forloop.counter|stringformat:"02d" }}</span>
+          <span class="learning-progress-value">{{ course.lesson_count }} LESSONS</span>
+        </header>
+        <h2>{{ course.title }}</h2>
+        <p class="learning-hero__intro">{{ course.short_description|default:"No short description yet." }}</p>
+        <div class="learning-reader-actions">
+          <a class="learning-button learning-button--primary" href="{% url 'learning:course_description_edit' course.slug %}">EDIT DESCRIPTION</a>
+          <a class="learning-button" href="{% url 'learning:course' course.slug %}">VIEW COURSE</a>
+        </div>
+      </article>
+      {% empty %}
+      <div class="learning-empty learning-empty--wide">
+        <p class="learning-kicker">[ TEACHING / EMPTY ]</p>
+        <p class="learning-empty__title">No courses assigned yet.</p>
+        <p>Ask a course manager to set you as the instructor of a course.</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div></section>
+</main>
+{% endblock %}

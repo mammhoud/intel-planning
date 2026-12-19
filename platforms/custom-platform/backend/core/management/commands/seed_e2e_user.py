@@ -54,6 +54,22 @@ class Command(BaseCommand):
             help="Optional seeded role group (e.g. Editor) to grant this account.",
         )
         parser.add_argument(
+            "--instructor-of",
+            default=os.environ.get("E2E_USER_INSTRUCTOR_OF"),
+            help=(
+                "Course slug this account should teach (sets Course.instructor). "
+                "Used by the Playwright teaching/role matrix (PL-138)."
+            ),
+        )
+        parser.add_argument(
+            "--enroll-in",
+            default=os.environ.get("E2E_USER_ENROLL_IN"),
+            help=(
+                "Course slug to enroll this account in (active enrollment) so the "
+                "chat/lesson surfaces have an entitled learner (PL-138)."
+            ),
+        )
+        parser.add_argument(
             "--force",
             action="store_true",
             help="Allow the command when DEBUG is off.",
@@ -158,10 +174,61 @@ class Command(BaseCommand):
             # Cart cascades to its items, and the spec re-seeds what it needs.
             self._reset_cart(user)
 
+        # ── PL-138 role matrix wiring ────────────────────────────────────
+        instructor_slug = (options.get("instructor_of") or "").strip()
+        if instructor_slug:
+            self._assign_instructor(user, instructor_slug)
+        enroll_slug = (options.get("enroll_in") or "").strip()
+        if enroll_slug:
+            self._enroll(user, enroll_slug)
+
         action = "Created" if created else "Updated"
         self.stdout.write(
             self.style.SUCCESS(
                 f"{action} verified E2E user {email} (id={user.pk}). "
                 "Set E2E_USER_EMAIL and E2E_USER_PASSWORD for Playwright."
+            )
+        )
+
+    def _assign_instructor(self, user, slug: str) -> None:
+        """Make the seeded account the instructor of a course (PL-138)."""
+        from plugins.learning.models import Course
+
+        course = Course.objects.filter(slug=slug).first()
+        if course is None:
+            self.stderr.write(
+                self.style.WARNING(
+                    f"--instructor-of {slug!r}: no course with that slug yet"
+                )
+            )
+            return
+        course.instructor = user
+        course.save(update_fields=["instructor"])
+        self.stdout.write(
+            self.style.SUCCESS(f"Set {user.email} as instructor of {slug!r}.")
+        )
+
+    def _enroll(self, user, slug: str) -> None:
+        """Attach an active enrollment so the learner surfaces are reachable."""
+        from plugins.learning.models import Course, Enrollment
+
+        course = Course.objects.filter(slug=slug).first()
+        if course is None:
+            self.stderr.write(
+                self.style.WARNING(f"--enroll-in {slug!r}: no course with that slug yet")
+            )
+            return
+        enrollment, created = Enrollment.objects.get_or_create(
+            user=user,
+            course=course,
+            defaults={"status": Enrollment.Status.ACTIVE},
+        )
+        if not created and enrollment.status == Enrollment.Status.CANCELLED:
+            enrollment.status = Enrollment.Status.ACTIVE
+            enrollment.save(update_fields=["status"])
+        self.stdout.write(
+            self.style.SUCCESS(
+                f"{'Enrolled' if created else 'Ensured active enrollment for'} "
+                f"{user.email} in {slug!r}."
             )
         )

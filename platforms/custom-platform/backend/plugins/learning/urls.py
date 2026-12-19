@@ -18,9 +18,21 @@ urlpatterns = [
     path("course/<slug:slug>/continue/", views.course_continue, name="course_continue"),
     path("dashboard/", views.dashboard, name="dashboard"),
     path("profile/", views.profile_dashboard, name="profile"),
+    # ── Teaching ───────────────────────────────────────────────────────
+    path("teaching/", views.teaching_dashboard, name="teaching"),
+    path(
+        "course/<slug:slug>/edit-description/",
+        views.edit_course_description,
+        name="course_description_edit",
+    ),
     # ── Lesson actions ─────────────────────────────────────────────────
     path("lesson/<int:lesson_id>/complete/", views.complete_lesson, name="complete_lesson"),
     path("lesson/<int:lesson_id>/navigate/", views.lesson_navigate, name="lesson_navigate"),
+    path(
+        "lesson/<int:lesson_id>/quizzes/<int:quiz_id>/submit/",
+        views.submit_quiz,
+        name="quiz_submit",
+    ),
     # ── Enrollment ─────────────────────────────────────────────────────
     path("course/<slug:slug>/enroll/", views.enroll, name="enroll"),
     path("enrollment/list/", views.enrollment_list, name="enrollment_list"),

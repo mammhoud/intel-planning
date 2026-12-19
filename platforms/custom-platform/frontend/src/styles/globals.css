@@ -748,11 +748,11 @@
   /* Brand identity — one muted hue per product (see tokens above). The
      mark glyph + chip border inherit the brand colour; the chip face gets
      a faint brand wash so each product reads as its own identity. */
-  .product-logo[data-brand="structa"]     { color: hsl(var(--brand-structa));     border-color: hsl(var(--brand-structa) / 0.35);     background: hsl(var(--brand-structa) / 0.06); }
-  .product-logo[data-brand="signalroom"]  { color: hsl(var(--brand-signalroom));  border-color: hsl(var(--brand-signalroom) / 0.35);  background: hsl(var(--brand-signalroom) / 0.06); }
-  .product-logo[data-brand="runbook"]     { color: hsl(var(--brand-runbook));     border-color: hsl(var(--brand-runbook) / 0.35);     background: hsl(var(--brand-runbook) / 0.06); }
-  .product-logo[data-brand="seatmap"]     { color: hsl(var(--brand-seatmap));     border-color: hsl(var(--brand-seatmap) / 0.35);     background: hsl(var(--brand-seatmap) / 0.06); }
-  .product-logo[data-brand="debrief"]     { color: hsl(var(--brand-debrief));     border-color: hsl(var(--brand-debrief) / 0.35);     background: hsl(var(--brand-debrief) / 0.06); }
+  .product-logo[data-brand="operit"]      { color: hsl(var(--op-brand-operit));      border-color: hsl(var(--op-brand-operit) / 0.35);      background: hsl(var(--op-brand-operit) / 0.06); }
+  .product-logo[data-brand="signalroom"]  { color: hsl(var(--op-brand-signalroom));  border-color: hsl(var(--op-brand-signalroom) / 0.35);  background: hsl(var(--op-brand-signalroom) / 0.06); }
+  .product-logo[data-brand="runbook"]     { color: hsl(var(--op-brand-runbook));     border-color: hsl(var(--op-brand-runbook) / 0.35);     background: hsl(var(--op-brand-runbook) / 0.06); }
+  .product-logo[data-brand="seatmap"]     { color: hsl(var(--op-brand-seatmap));     border-color: hsl(var(--op-brand-seatmap) / 0.35);     background: hsl(var(--op-brand-seatmap) / 0.06); }
+  .product-logo[data-brand="debrief"]     { color: hsl(var(--op-brand-debrief));     border-color: hsl(var(--op-brand-debrief) / 0.35);     background: hsl(var(--op-brand-debrief) / 0.06); }
   a:hover .product-logo {
     border-color: currentColor;
   }

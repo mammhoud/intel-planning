@@ -2,10 +2,9 @@
 
 Registers a single site-local stylesheet through Wagtail's
 ``insert_global_admin_css`` hook (rendered by ``admin_base.html`` via
-``{% hook_output %}``). The CSS restyles the admin with the Custom Platforms
-palette (deep navy ``#1B263B`` + teal ``#2F6F6B`` — the same pair
-``core.catalogue.build_module`` passes as Module colors) and honours
-dark mode through Wagtail's own CSS variables.
+``{% hook_output %}``). The CSS restyles the admin with the shared Operit
+palette defined in :mod:`core.theme` (also used by Unfold's ``COLORS`` and the
+public Astro tokens) and honours dark mode through Wagtail's own CSS variables.
 
 Owned here (core) so every plugin admin screen and the base Wagtail
 admin share the identical theme without per-app copies.
@@ -15,7 +14,26 @@ from __future__ import annotations
 
 from django.templatetags.static import static
 from django.utils.html import format_html
+from django.utils.translation import gettext_lazy as _
 from wagtail import hooks
+from wagtail.snippets.models import register_snippet
+from wagtail.snippets.views.snippets import SnippetViewSet
+
+from .models import PluginState
+
+
+class PluginStateSnippetViewSet(SnippetViewSet):
+    """Wagtail CMS control for persisted plugin toggles."""
+
+    model = PluginState
+    menu_label = _("Plugin toggles")
+    menu_icon = "toggle-on"
+    list_display = ["plugin_name", "enabled", "updated_at"]
+    list_filter = ["enabled"]
+    search_fields = ["plugin_name"]
+
+
+register_snippet(PluginStateSnippetViewSet)
 
 
 @hooks.register("insert_global_admin_css")

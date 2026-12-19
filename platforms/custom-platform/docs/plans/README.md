@@ -1129,3 +1129,4 @@ production code.
 5. **D5 (signing + CI)** is the only item that cannot ship late: without it, D3 would
    publish unsigned artefacts.
 
+- [Controls & Messaging](controls-and-messaging.md) — Admin controls, chat, video-moment quizzes, teacher editing, shared Operit tokens (PL-121–PL-134)

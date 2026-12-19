@@ -133,22 +133,54 @@ PLUGINS: dict[str, PluginEntry] = {
 }
 
 
+def disabled_plugin_names() -> set[str]:
+    """Plugin names disabled in the database, or an empty set when unavailable.
+
+    ``manage.py check``, ``migrate`` and first boot query the URLconf before
+    the ``core`` table exists; fall back to "all declared plugins enabled" in
+    that case instead of crashing startup.
+    """
+    try:
+        from django.db import DatabaseError
+
+        from .models import PluginState
+
+        return set(
+            PluginState.objects.filter(enabled=False).values_list(
+                "plugin_name", flat=True
+            )
+        )
+    except (ImportError, DatabaseError):
+        return set()
+    except Exception:  # pragma: no cover - defensive; never break URLconf build
+        logger.debug("Could not read PluginState toggles", exc_info=True)
+        return set()
+
+
+def plugin_is_enabled(name: str) -> bool:
+    """Return whether a declared plugin is currently enabled."""
+    return name not in disabled_plugin_names()
+
+
 def enabled_plugins() -> tuple[PluginEntry, ...]:
-    """Every declared plugin, in canonical order.
+    """Every declared plugin that is not disabled, in canonical order.
 
     A plugin whose ``Application`` cannot be imported is reported and skipped
     so one broken plugin cannot take the whole URLconf down; ``plugins_check``
     is the command that fails loudly on the same condition.
     """
+    disabled = disabled_plugin_names()
     ordered: list[PluginEntry] = []
     for name in PLUGIN_ORDER:
         entry = PLUGINS.get(name)
         if entry is None:
             logger.warning("PLUGIN_ORDER lists unknown plugin %r", name)
             continue
+        if name in disabled:
+            continue
         ordered.append(entry)
     for name, entry in PLUGINS.items():
-        if name not in PLUGIN_ORDER:
+        if name not in PLUGIN_ORDER and name not in disabled:
             ordered.append(entry)
     return tuple(ordered)
 
@@ -187,11 +219,13 @@ def build_module(*, force: bool = False) -> Any:
         except Exception:
             logger.exception("Plugin %r could not be loaded — skipping its routes", entry.name)
 
+    from core.theme import PALETTE
+
     _module = Module(
         title=_("Custom Platforms"),
         icon="hub",
-        primary_color="#1B263B",
-        secondary_color="#2F6F6B",
+        primary_color=PALETTE["link"],
+        secondary_color=PALETTE["ink"],
         viewsets=viewsets,
     )
     return _module
