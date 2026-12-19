@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =============================================================================
-# Structa Cloud — Database Restore Script
+# Operit Platforms — Database Restore Script
 # =============================================================================
 # Restores PostgreSQL databases from SQL dumps created by:
 #   docker exec postgres pg_dump -U admin -d <db> --clean --if-exists
@@ -21,8 +21,7 @@ set -euo pipefail
 
 # Map backup filenames to target database names
 declare -A DB_MAP=(
-    ["ctc_db.sql"]="db_structa_ctc"
-    ["lms_db.sql"]="db_structa_lms"
+    ["lms_db.sql"]="db_operit_lms"
 )
 
 # PostgreSQL container and credentials
@@ -51,8 +50,7 @@ OPTIONS:
   -h, --help    Show this help message
 
 DATABASE MAPPING:
-  ctc_db.sql      → db_structa_ctc      (CTC Research)
-  lms_db.sql      → db_structa_lms      (LMS Demo / Structa)
+  lms_db.sql      → db_operit_lms      (Operit LMS)
 
 ENVIRONMENT:
   PG_CONTAINER    PostgreSQL container name (default: postgres)
@@ -113,7 +111,7 @@ fi
 # ── Validation ──────────────────────────────────────────────────────────────
 
 echo -e "${CYAN}═══════════════════════════════════════════${NC}"
-echo -e "${CYAN}  Structa Cloud — Database Restore${NC}"
+echo -e "${CYAN}  Operit Platforms — Database Restore${NC}"
 echo -e "${CYAN}═══════════════════════════════════════════${NC}"
 echo ""
 echo "Backup directory: $BACKUP_DIR"
