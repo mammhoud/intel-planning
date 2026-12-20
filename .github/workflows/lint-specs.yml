@@ -28,6 +28,21 @@ jobs:
       - name: Lint source and tests
         run: python -m ruff check src scripts tests
 
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Install OpenCode plugin dependencies
+        working-directory: packages/opencode-plugin
+        run: bun install
+
+      - name: Typecheck OpenCode plugin
+        working-directory: packages/opencode-plugin
+        run: bun run typecheck
+
+      - name: Test OpenCode plugin prompts
+        working-directory: packages/opencode-plugin
+        run: bun test
+
       - name: Lint repository spec plans when present
         run: |
           python - <<'PY'
