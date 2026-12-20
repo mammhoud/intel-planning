@@ -1,10 +1,19 @@
-# Intel Planning — References
+# Intel Planning references
 
-## References
+Reference documents define reusable contracts used by the skill. Start with [the numbered documentation index](../docs/00-index.md).
 
-| File | Purpose |
-|------|---------|
-| `execution-tracking.md` | Track execution across all active specs |
-| `spec-integration.md` | How intel-planning integrates with spec-plan-docs |
-| `mcp-integration.md` | MCP tool preset registration for specs |
-| `simulation-guide.md` | Guide to project design simulation |
+| Reference | Purpose |
+|---|---|
+| `plan-template.md` | Spec metadata, use case, and plan schema |
+| `usecase-design-state.md` | Design state lifecycle |
+| `project-analysis.md` | Evidence-based analysis |
+| `discovery.md` | Documentation placement and directory classification |
+| `skill-discovery.md` | Skill discovery and activation rules |
+| `progress-tracking.md` | Progress evidence per PL tag |
+| `project-design.md` | Project design and simulation |
+| `doc-template.md` | Project documentation structure |
+| `component-prompt.md` | Component hand-off prompts |
+| `execution-tracking.md` | Tracking across specs |
+| `spec-integration.md` | Unified planning workflow |
+| `mcp-integration.md` | MCP tool preset integration |
+| `simulation-guide.md` | Simulation output contract |
