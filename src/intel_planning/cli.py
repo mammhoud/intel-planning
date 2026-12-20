@@ -240,7 +240,7 @@ def main() -> None:
         "CLOSE", "REFINE", "AUTO"])
     run.add_argument("--tag")
     run.add_argument("--repo-root", default=".")
-    profiles = sub.add_parser("profiles", help="list planning and tasking profiles")
+    sub.add_parser("profiles", help="list planning and tasking profiles")
     evidence = sub.add_parser("evidence", help="create or verify source evidence hashes")
     evidence_sub = evidence.add_subparsers(dest="evidence_action", required=True)
     snapshot = evidence_sub.add_parser("snapshot", help="hash selected source files")
