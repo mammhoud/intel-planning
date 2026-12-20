@@ -3,7 +3,7 @@ from dataclasses import replace
 
 import pytest
 
-from intel_planning.evidence import manifest_digest, snapshot_files, verify_manifest
+from intel_planning.evidence import snapshot_files, verify_manifest
 from intel_planning.memory import ProjectMemory
 from intel_planning.profiles import (
     get_planning_profile, get_tasking_profile, recommend_profiles,
@@ -37,14 +37,13 @@ def test_project_memory_links_to_code_evidence(tmp_path):
     (tmp_path / "module.py").write_text("x = 1", encoding="utf-8")
     manifest = snapshot_files(tmp_path, ["module.py"])
     memory = ProjectMemory()
-    memory.remember(
+    memory.remember_from_manifest(
         "Keep the public API stable", "Existing clients depend on the response shape",
-        evidence_manifest_sha256=manifest_digest(manifest),
-        source_hashes={item["path"]: item["sha256"] for item in manifest["files"]},
-        tags=["api", "compatibility"],
+        manifest, tags=["api", "compatibility"],
     )
     restored = ProjectMemory.from_jsonl(memory.to_jsonl())
     assert restored.verify() == (True, "chain verified")
+    assert restored.verify_against_manifest(str(tmp_path), manifest)[0]
     assert len(restored.find("public api")) == 1
 
 
@@ -62,3 +61,15 @@ def test_profiles_and_recommendations():
                                uncertainty="high") == ("critical", "gated")
     assert recommend_profiles(risk="low", scope="single",
                                uncertainty="low") == ("micro", "atomic")
+
+    
+def test_project_memory_detects_stale_source_evidence(tmp_path):
+    source = tmp_path / "module.py"
+    source.write_text("x = 1", encoding="utf-8")
+    manifest = snapshot_files(tmp_path, ["module.py"])
+    memory = ProjectMemory()
+    memory.remember_from_manifest("Preserve behavior", "Compatibility requirement", manifest)
+    source.write_text("x = 2", encoding="utf-8")
+    valid, findings = memory.verify_against_manifest(str(tmp_path), manifest)
+    assert not valid
+    assert "SHA-256 mismatch" in findings[0]
