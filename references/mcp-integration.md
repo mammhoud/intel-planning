@@ -1,10 +1,10 @@
 # MCP Integration
 
-Register MCP tool presets and validate stdio commands for spec-plan-docs workflows.
+Register MCP tool presets and validate stdio commands for intel-planning workflows.
 
 ## MCP Tool Presets (from notes project)
 
-These presets are available for use with spec-plan-docs tasks:
+These presets are available for use with intel-planning tasks:
 
 | Preset | Type | Command | Purpose |
 |--------|------|---------|---------|

@@ -1,6 +1,6 @@
 # Plan Template
 
-Template for `meta.json`, `usecase.md`, `analysis.md`, `plan.md` in spec-plan-docs.
+Template for `meta.json`, `usecase.md`, `analysis.md`, `plan.md` in intel-planning.
 
 ## meta.json schema
 

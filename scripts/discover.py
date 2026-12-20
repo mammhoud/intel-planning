@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""discover.py — Discover project structure for spec-plan-docs.
+"""discover.py — Discover project structure for intel-planning.
 
 Read-only. Reports:
 - Docs root and spec root
@@ -24,7 +24,7 @@ from _common import (  # noqa: E402
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Discover project structure for spec-plan-docs")
+    parser = argparse.ArgumentParser(description="Discover project structure for intel-planning")
     parser.add_argument("--repo-root", default=".", help="Repository root (default: cwd)")
     parser.add_argument("--area", help="Area filter for doc placement hints")
     parser.add_argument("--tags", help="Comma-separated PL-### tags to include")

@@ -39,7 +39,7 @@ Each state change appends to `meta.json["history"]`:
 
 | State | Trigger | Next State | Agent Action |
 |-------|---------|------------|--------------|
-| idle | user invokes spec-plan-docs | idle | show mode options |
+| idle | user invokes intel-planning | idle | show mode options |
 | idle | PLAN feature=<slug> | drafting | create spec dir, write usecase.md |
 | drafting | lint passes | designed | request G1 approval |
 | designed | APPROVE | approved | write plan.md, progress.md |

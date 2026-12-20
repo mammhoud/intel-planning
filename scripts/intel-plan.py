@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """intel-plan.py — Orchestrator: INTAKE, status, run-mode delegation.
 
-Delegates to spec-plan-docs scripts:
+Delegates to intel-planning scripts:
   discover.py, skills_probe.py, tags.py, lint_plan.py, project_design.py
 """
 
@@ -96,7 +96,7 @@ def cmd_status(args: argparse.Namespace) -> int:
 
 
 def cmd_run_mode(args: argparse.Namespace) -> int:
-    """Run a spec-plan-docs mode on a spec by delegating to the appropriate script."""
+    """Run a intel-planning mode on a spec by delegating to the appropriate script."""
     spec = args.spec
     mode = args.mode.upper()
 
@@ -174,7 +174,7 @@ def main() -> int:
     p_status = sub.add_parser("status", help="Show execution status across all specs")
     p_status.add_argument("--repo-root", default=".")
 
-    p_run = sub.add_parser("run-mode", help="Run a spec-plan-docs mode on a spec")
+    p_run = sub.add_parser("run-mode", help="Run a intel-planning mode on a spec")
     p_run.add_argument("--spec", required=True)
     p_run.add_argument(
         "--mode",

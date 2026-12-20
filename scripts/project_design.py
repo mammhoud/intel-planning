@@ -218,9 +218,9 @@ def generate_project_design(spec_dir: Path) -> str:
     lines.append("| Canonical `django_fusion.*` imports | root AGENTS.md | backend views | planned |")
     lines.append("| `{% comp %}` for registered components | django-fusion AGENTS.md | frontend/templates | planned |")
     lines.append("| BEM classes, no IDs for styling | root AGENTS.md | CSS | planned |")
-    lines.append("| Self-contained PL-### tasks | spec-plan-docs SKILL.md | plan.md | applied |")
-    lines.append("| Progress tracking (Added/Not Added) | spec-plan-docs SKILL.md | progress.md | applied |")
-    lines.append("| Skill activation (active/disabled/recommended) | spec-plan-docs SKILL.md | skills-used.md | planned |")
+    lines.append("| Self-contained PL-### tasks | intel-planning SKILL.md | plan.md | applied |")
+    lines.append("| Progress tracking (Added/Not Added) | intel-planning SKILL.md | progress.md | applied |")
+    lines.append("| Skill activation (active/disabled/recommended) | intel-planning SKILL.md | skills-used.md | planned |")
     lines.append("")
 
     # 5. Runtime simulation

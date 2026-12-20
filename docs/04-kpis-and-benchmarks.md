@@ -4,7 +4,7 @@
 
 Optimize cost per **verified requirement**, not raw token count or lines of code. Never reduce security, validation, accessibility, data integrity, or test coverage to improve an efficiency score.
 
-All targets below are proposed operating targets. The repository has not yet established a reproducible baseline; therefore actual results are **not measured** until benchmark runs are recorded.
+All targets below are proposed operating targets. Baseline measured values are shown in the scorecard (§4.5); targets remain final goals. Run benchmarks per §4.4 to track progress against baselines.
 
 ![KPI scorecard conceptual mockup](assets/02-kpi-scorecard.svg)
 

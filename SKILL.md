@@ -3,12 +3,12 @@
 - **Name:** intel-planning
 - **Version:** 0.3.0
 - **Repository:** https://github.com/mammhoud/intel-planning (branch `generic`) — single canonical source
-- **Replaces:** spec-plan-docs (fully merged; no delegate skill, no external instructions)
+- **Replaces:** intel-planning (fully merged; no delegate skill, no external instructions)
 
-# Intel Planning — Strategic Planning & Execution Intelligence (merged with spec-plan-docs)
+# Intel Planning — Strategic Planning & Execution Intelligence (merged with intel-planning)
 
 > This repository is the **only** home for these instructions. Everything that used to
-> live in `spec-plan-docs` (spec → plan → docs loop, skill discovery, progress tracking,
+> live in `intel-planning` (spec → plan → docs loop, skill discovery, progress tracking,
 > project design simulation, lint_plan, tags, discover, project_design) is contained here
 > in full: `SKILL.md`, `scripts/`, `references/`, `examples/`, `assets/`, `spec-template/`,
 > `src/intel_planning/`, and `tests/`. There are no delegates and no external skill
@@ -16,7 +16,7 @@
 
 ## Purpose
 
-End-to-end strategic planning, analysis, execution tracking, documentation intelligence, and spec-to-docs automation for complex monorepo projects. This skill merges **intel-planning** (orchestration, execution tracking, dependency mapping, MCP integration, predictive analysis, hash-chained timelines) with **spec-plan-docs** (spec → plan → docs loop, skill discovery, progress tracking, project design simulation).
+End-to-end strategic planning, analysis, execution tracking, documentation intelligence, and spec-to-docs automation for complex monorepo projects. This skill merges **intel-planning** (orchestration, execution tracking, dependency mapping, MCP integration, predictive analysis, hash-chained timelines) with **intel-planning** (spec → plan → docs loop, skill discovery, progress tracking, project design simulation).
 
 Core capabilities:
 
@@ -240,7 +240,7 @@ print(gantt_diagram([
 | `references/doc-template.md` | enhancing project docs |
 | `references/component-prompt.md` | component requests |
 | `references/execution-tracking.md` | tracking across specs |
-| `references/spec-integration.md` | intel-planning ↔ spec-plan-docs integration |
+| `references/spec-integration.md` | intel-planning ↔ intel-planning integration |
 | `references/mcp-integration.md` | MCP tool presets |
 | `references/simulation-guide.md` | simulation format |
 | `examples/README.md` | example spec layout |

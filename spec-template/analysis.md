@@ -13,9 +13,9 @@
 
 | Constraint | Detail | Source |
 |------------|--------|--------|
-| PLAN mode must not edit source code | Spec files only | spec-plan-docs SKILL.md |
-| Tags append-only, unique | PL-### never reused | spec-plan-docs SKILL.md |
-| No graphify; skill-discovery + rg/git | Engine = skill-discovery | spec-plan-docs SKILL.md |
+| PLAN mode must not edit source code | Spec files only | intel-planning SKILL.md |
+| Tags append-only, unique | PL-### never reused | intel-planning SKILL.md |
+| No graphify; skill-discovery + rg/git | Engine = skill-discovery | intel-planning SKILL.md |
 
 ## Risks
 
@@ -29,7 +29,7 @@
 
 | Decision | Rationale | Evidence |
 |----------|-----------|----------|
-| Engine: skill-discovery | No graphify install needed | spec-plan-docs SKILL.md |
+| Engine: skill-discovery | No graphify install needed | intel-planning SKILL.md |
 | Tags: PL-### via tags.py | Append-only, unique | scripts/tags.py |
 
 ## Open Questions
