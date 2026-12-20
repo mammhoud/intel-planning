@@ -69,7 +69,7 @@ def compare_options(options: Iterable[PlanOption]) -> OptionComparison:
                 + (10 - x.dependencies / max_deps * 10) * .10)
 
     ranked = tuple(sorted(((x, score(x)) for x in items), key=lambda pair: pair[1], reverse=True))
-    winner, value = ranked[0]
+    _winner, value = ranked[0]
     rejected = ", ".join(x.name for x, _ in ranked[1:]) or "none"
     reason = (f"It has the strongest weighted score ({value:.2f}/10), balancing benefits, risk, "
               f"effort, cost, and dependencies. Lower-ranked alternatives: {rejected}. "
