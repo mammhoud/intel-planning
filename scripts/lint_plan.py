@@ -175,11 +175,11 @@ def check_task_deprecations(tasks: list[dict]) -> None:
     today = date.today()
     for task in tasks:
         content = task["content"]
-        lifecycle_match = re.search(r"(?mi)^(?:Lifecycle|lifecycle)\s*:\s*(active|deprecated|sunset|removed|superseded|blocked)\s*$", content)
+        lifecycle_match = re.search(r"(?mi)^[ \\t]*(?:Lifecycle|lifecycle)\s*:\s*(active|deprecated|sunset|removed|superseded|blocked)\s*$", content)
         if not lifecycle_match:
             continue
         lifecycle = lifecycle_match.group(1).lower()
-        tags_match = re.search(r"(?mi)^(?:Tags|tags)\s*:\s*(.+)$", content)
+        tags_match = re.search(r"(?mi)^[ \\t]*(?:Tags|tags)\s*:\s*(.+)$", content)
         tags = tags_match.group(1).lower() if tags_match else ""
         if lifecycle in {"deprecated", "sunset", "removed", "superseded"} and lifecycle not in tags:
             error(f"{task['tag']}: Lifecycle '{lifecycle}' must also appear in Tags:")
@@ -198,7 +198,8 @@ def check_task_deprecations(tasks: list[dict]) -> None:
             for alias in aliases:
                 match = re.search(rf"(?mi)^{re.escape(alias)}\s*:\s*(.+)$", content)
                 if match:
-                    fields[key] = match.group(1).strip().strip(chr(34) + chr(39))
+                    value = match.group(1).strip().strip(chr(34) + chr(39))
+                    fields[key] = "" if value.lower() in {"null", "none", "n/a", "-"} else value
                     break
         for key in ("Announced at", "Effective from", "Removal on", "Last verified at", "Deprecation source", "Deprecation reason"):
             if not fields.get(key):
