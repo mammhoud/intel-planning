@@ -1,9 +1,8 @@
 """Tests for evidence fingerprints, linked project memory, and profiles."""
-from dataclasses import replace
 
 import pytest
 
-from intel_planning.evidence import snapshot_files, verify_manifest
+from intel_planning.evidence import manifest_digest, snapshot_files, verify_manifest
 from intel_planning.memory import ProjectMemory
 from intel_planning.profiles import (
     get_planning_profile, get_tasking_profile, recommend_profiles,
