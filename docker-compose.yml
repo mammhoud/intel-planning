@@ -1,0 +1,20 @@
+version: '3.8'
+
+services:
+  intel-planning:
+    build: .
+    volumes:
+      - ./docs/plans/specs:/app/docs/plans/specs:ro
+      - ./scripts:/app/scripts:ro
+    environment:
+      - INTEL_PLANNING_SCRIPTS=/app/scripts
+    command: ["intel-planning", "status", "--repo-root", "/app"]
+
+  lint-specs:
+    build: .
+    volumes:
+      - .:/app:ro
+    command: >
+      sh -c "for spec in docs/plans/specs/*/; do
+               python scripts/lint_plan.py \"$spec\" || exit 1;
+             done"

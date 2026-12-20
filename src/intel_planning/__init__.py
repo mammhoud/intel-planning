@@ -1,5 +1,45 @@
 """Intel Planning public package API."""
-from .options import PlanOption, OptionComparison, compare_options
 
-__all__ = ["PlanOption", "OptionComparison", "compare_options"]
-__version__ = "0.1.0"
+from .options import PlanOption, OptionComparison, compare_options
+from .timeline import HashChain, TimelineRecord, GENESIS_HASH
+from .tags import validate_tags
+from .discovery import discover_skills
+from .predictive import Forecast, forecast
+from .diagrams import dependency_diagram, gantt_diagram
+from .config import load_and_validate_config, ConfigValidationError
+from .config_schema import SPEC_PLAN_SCHEMA, EXAMPLE_CONFIG
+from .mcp.presets import MCP_PRESETS, INTEL_PLANNING_PRESETS, ALLOWED_STDIO_COMMANDS, UNSAFE_ARG_PATTERNS
+from .mcp.validation import is_command_allowed, are_args_safe, validate_stdio_server, find_preset, prepare_preset_install
+from .mcp.router import list_presets, install_preset
+
+__all__ = [
+    "PlanOption",
+    "OptionComparison",
+    "compare_options",
+    "HashChain",
+    "TimelineRecord",
+    "GENESIS_HASH",
+    "validate_tags",
+    "discover_skills",
+    "Forecast",
+    "forecast",
+    "dependency_diagram",
+    "gantt_diagram",
+    "load_and_validate_config",
+    "ConfigValidationError",
+    "SPEC_PLAN_SCHEMA",
+    "EXAMPLE_CONFIG",
+    "MCP_PRESETS",
+    "INTEL_PLANNING_PRESETS",
+    "ALLOWED_STDIO_COMMANDS",
+    "UNSAFE_ARG_PATTERNS",
+    "is_command_allowed",
+    "are_args_safe",
+    "validate_stdio_server",
+    "find_preset",
+    "prepare_preset_install",
+    "list_presets",
+    "install_preset",
+]
+
+__version__ = "0.2.0"

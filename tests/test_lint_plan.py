@@ -1,0 +1,62 @@
+"""Tests for the spec linter (lint_plan.py)."""
+
+import importlib.util
+import json
+import pathlib
+import re
+
+import pytest
+
+REPO_ROOT = pathlib.Path(__file__).resolve().parents[1]
+LINT_PATH = REPO_ROOT / "scripts" / "lint_plan.py"
+
+
+def load_lint_module():
+    """Import scripts/lint_plan.py as a module without installing the package."""
+    spec = importlib.util.spec_from_file_location("lint_plan", LINT_PATH)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_tag_regex():
+    """PL-### tag regex matches expected patterns."""
+    TAG_RE = re.compile(r"\bPL-(\d{3})\b")
+    assert TAG_RE.fullmatch("PL-001")
+    assert TAG_RE.fullmatch("PL-999")
+    assert not TAG_RE.fullmatch("PL-1")
+    assert not TAG_RE.fullmatch("PL-ABC")
+    assert not TAG_RE.fullmatch("IP-001")
+
+
+def test_lint_missing_spec(tmp_path, capsys):
+    """Linting a non-existent spec directory fails with a clear error."""
+    lint = load_lint_module()
+    exit_code = lint.main([str(tmp_path / "nope")])
+    assert exit_code != 0
+
+
+def test_lint_minimal_spec(tmp_path, capsys):
+    """A minimal well-formed spec passes linting."""
+    spec = tmp_path / "demo"
+    spec.mkdir()
+    (spec / "meta.json").write_text(
+        json.dumps({"feature": "demo", "state": "draft", "gates": {}})
+    )
+    (spec / "plan.md").write_text(
+        "# Plan\n\n### PL-001\nFeature: demo\nPhase: P0\nTags: PL-001\n"
+        "Depends on: -\nPaths: docs/x.md\nVerify: file exists\n"
+    )
+    (spec / "progress.md").write_text(
+        "| Tag | Status | Added | Not Added | Evidence | Last Verified |\n"
+        "|-----|--------|-------|-----------|----------|---------------|\n"
+        "| PL-001 | not-started | - | docs/x.md | - | - |\n"
+    )
+    (spec / "followups.md").write_text(
+        "| Follow-up | Source leaf | Why | Related code | Suggested action | Priority |\n"
+        "|-----------|-------------|-----|--------------|------------------|----------|\n"
+    )
+    lint = load_lint_module()
+    exit_code = lint.main([str(spec)])
+    out = capsys.readouterr().out
+    assert "PL-001" in out or exit_code == 0

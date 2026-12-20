@@ -1,20 +1,42 @@
 # Changelog
 
-## Unreleased
-- Initial repository baseline.
-- Alternative plan comparison, hash-chained timelines, skill discovery, predictive reporting, diagrams, and release documentation.
-- Merged with spec-plan-docs: full OpenCode skill integration (SKILL.md + scripts/)
+## 0.2.0
+
+### Merged with spec-plan-docs
+- Full OpenCode skill integration (SKILL.md + scripts/) — single canonical repository, no delegate skills.
 - Added spec → plan → docs loop modes: INTAKE, ANALYZE, PLAN, DESIGN, EXECUTE, DOCUMENT, FOLLOWUP, CLOSE, REORG-DOCS, MCP-INTEGRATE, AUTO, STATUS
 - Added progress tracking (progress.md with Added/Not Added per PL-### tag)
 - Added project design simulation (project-design.md + simulation.md)
 - Added agent/path impact analysis and docs impact trace tables
 - Added completion gates G1-G10
 - Added skill activation rules (active/disabled/recommended) via skills_probe.py
+
+### Scripts
 - Added scripts: intel-plan.py, discover.py, skills_probe.py, tags.py, lint_plan.py, project_design.py, _common.py
+- Added cross-spec tag analysis: cross_spec_tags.py
+- Added spec export/import: spec_export.py, spec_import.py
+
+### References & Examples
 - Added references: plan-template, usecase-design-state, project-analysis, discovery, skill-discovery, progress-tracking, project-design, doc-template, component-prompt, execution-tracking, spec-integration, mcp-integration, simulation-guide, graphify-integration
 - Added examples: team-invitations complete lint-clean sample spec
 - Added assets: spec-plan.config.example.json
+
+### Python Package
+- Version bumped to 0.2.0
+- Added CLI entry point: intel_planning.cli:main
+- Added config validation: config.py, config_schema.py
+- Added dashboard: dashboard.py (JSON/Markdown/HTML output)
+- Added MCP integration: mcp/ (presets, validation, router)
+- Added py.typed marker for type hints
+
+### Documentation
+- Added docs/versioning.md and docs/publishing.md
+- Added docs/mcp.md for MCP presets documentation
 - Updated README with full skill documentation and usage examples
+- Added .gitignore for Python artifacts
+
+### Testing
+- Added comprehensive test suite: test_core.py, test_discovery.py, test_predictive.py, test_tags.py, test_diagrams.py, test_config.py, test_lint_plan.py, test_scripts.py
 
 ## 0.1.0
 Initial alpha source baseline. Not yet published to a package registry.

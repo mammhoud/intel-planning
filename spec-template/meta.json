@@ -1,0 +1,26 @@
+{
+  "feature": "<feature-slug>",
+  "name": "<Feature Name>",
+  "state": "draft",
+  "profile": "standard",
+  "engine": "skill-discovery",
+  "skills": [],
+  "tags": { "first": "PL-001", "last": "PL-0NN" },
+  "gates": {
+    "G1_usecase_approved": false,
+    "G2_plan_linted": false,
+    "G3_agent_impact": false,
+    "G4_docs_impact": false,
+    "G5_tasks_verified": false,
+    "G6_progress_current": false,
+    "G7_project_design": false,
+    "G8_docs_refactored": false,
+    "G9_leaf_followups": false,
+    "G10_learning_log": false
+  },
+  "history": [
+    { "state": "draft", "at": "<ISO-8601>", "by": "agent", "note": "initial intake" }
+  ],
+  "created": "<ISO-8601>",
+  "updated": "<ISO-8601>"
+}

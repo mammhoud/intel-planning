@@ -20,6 +20,7 @@ Usage:
 
 from __future__ import annotations
 
+import argparse
 import json
 import re
 import sys
@@ -125,7 +126,7 @@ def check_plan_tasks(spec_dir: Path) -> tuple[dict[int, str], list[dict]]:
         content = task["content"]
         # Check required fields
         for field in REQUIRED_TASK_FIELDS:
-            if not re.search(rf"(?m)^{re.field if False else field}\s*:", content):
+            if not re.search(rf"(?m)^{re.escape(field)}\s*:", content):
                 warning(f"{tag}: missing or empty field '{field}'")
 
         # Check Tags: field contains this tag
@@ -167,18 +168,29 @@ def check_plan_tasks(spec_dir: Path) -> tuple[dict[int, str], list[dict]]:
     return tag_map, tasks
 
 
-def check_orphan_tags(spec_dir: Path, tag_map: dict[int, str]) -> None:
-    """Find PL-### tags referenced in docs but not defined as tasks."""
+def check_orphan_tags(spec_dir: Path, tag_map: dict[int, str], state: str = "draft") -> None:
+    """Find PL-### tags referenced in docs but not defined as tasks.
+
+    Tags that only appear in followups.md are follow-up identifiers rather than
+    task tags, so they are reported as warnings instead of errors. A spec still
+    in ``draft`` is allowed to reference tags it has not defined yet.
+    """
     all_refs: set[int] = set()
+    followup_refs: set[int] = set()
     for p in spec_dir.rglob("*.md"):
         if p.name == "plan.md":
             continue
-        all_refs |= find_tags_in_text(p.read_text(errors="ignore"))
+        refs = find_tags_in_text(p.read_text(errors="ignore"))
+        all_refs |= refs
+        if p.name == "followups.md":
+            followup_refs |= refs
 
     defined = set(tag_map.keys())
     orphans = all_refs - defined - {0}  # PL-000 is plan-level, OK to reference
-    if orphans:
-        for n in sorted(orphans):
+    for n in sorted(orphans):
+        if n in followup_refs or state == "draft":
+            warning(f"follow-up tag not defined as a task: PL-{n:03d}")
+        else:
             error(f"orphan tag referenced but not defined as a task: PL-{n:03d}")
 
 
@@ -217,16 +229,61 @@ def check_leaf_tasks(spec_dir: Path, tasks: list[dict]) -> None:
             warning(f"PL-{n:03d}: leaf task with no follow-up decision (Remarks/Comments/Follow-up)")
 
 
+PROGRESS_COLUMNS = ["Tag", "Status", "Added", "Not Added", "Evidence", "Last Verified"]
+VALID_PROGRESS_STATUS = {
+    "not-started", "in-progress", "added", "partial", "blocked", "done", "skipped",
+}
+
+
+def _parse_table_rows(text: str) -> tuple[list[str], list[dict[str, str]]]:
+    """Parse the first markdown table in text into (headers, rows)."""
+    lines = [ln.strip() for ln in text.splitlines() if ln.strip().startswith("|")]
+    if len(lines) < 2:
+        return [], []
+    headers = [c.strip() for c in lines[0].strip("|").split("|")]
+    rows: list[dict[str, str]] = []
+    for line in lines[2:]:  # skip header + separator
+        cells = [c.strip() for c in line.strip("|").split("|")]
+        if len(cells) != len(headers):
+            continue
+        rows.append(dict(zip(headers, cells)))
+    return headers, rows
+
+
 def check_progress(spec_dir: Path, tag_map: dict[int, str]) -> None:
     progress = spec_dir / "progress.md"
     if not progress.is_file():
         error("missing progress.md (required for progress tracking)")
         return
     text = progress.read_text()
+    # Validate the required table layout
+    headers, rows = _parse_table_rows(text)
+    if not headers:
+        error("progress.md: no table found (expected a | Tag | Status | Added | Not Added | Evidence | Last Verified | table)")
+        return
+    missing_cols = [c for c in PROGRESS_COLUMNS if c not in headers]
+    if missing_cols:
+        error(f"progress.md: table missing columns: {', '.join(missing_cols)}")
+
+    tags_in_table: set[str] = set()
+    for row in rows:
+        tag = row.get("Tag", "").strip("`").strip()
+        if not TAG_RE.fullmatch(tag):
+            warning(f"progress.md: invalid tag cell '{tag}'")
+            continue
+        tags_in_table.add(tag)
+        status = row.get("Status", "").strip().lower()
+        if status not in VALID_PROGRESS_STATUS:
+            error(f"progress.md: {tag}: invalid status '{status}' (expected one of {sorted(VALID_PROGRESS_STATUS)})")
+        if not row.get("Added", "").strip():
+            warning(f"progress.md: {tag}: empty Added cell")
+        if not row.get("Not Added", "").strip():
+            warning(f"progress.md: {tag}: empty Not Added cell")
+
     # Check each PL-### tag has a row in progress.md
     for n in sorted(tag_map.keys()):
         tag = f"PL-{n:03d}"
-        if tag not in text:
+        if tag not in tags_in_table:
             warning(f"progress.md: missing row for {tag}")
 
 
@@ -241,10 +298,12 @@ def check_skills_used(spec_dir: Path) -> None:
         warning("skills-used.md: does not reference skill activation states")
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
+    ERRORS.clear()
+    WARNINGS.clear()
     parser = argparse.ArgumentParser(description="Lint a spec plan directory")
     parser.add_argument("spec_dir", help="Path to the spec directory")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     spec_dir = Path(args.spec_dir).resolve()
     if not spec_dir.is_dir():
@@ -260,9 +319,10 @@ def main() -> int:
     print()
 
     meta = check_meta(spec_dir)
+    state = (meta or {}).get("state", "draft")
     check_required_files(spec_dir)
     tag_map, tasks = check_plan_tasks(spec_dir)
-    check_orphan_tags(spec_dir, tag_map)
+    check_orphan_tags(spec_dir, tag_map, state)
     check_leaf_tasks(spec_dir, tasks)
     check_progress(spec_dir, tag_map)
     check_skills_used(spec_dir)
