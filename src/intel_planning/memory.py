@@ -38,14 +38,17 @@ class ProjectMemory:
         if not source_hashes:
             raise ValueError("at least one source hash is required")
         for path, digest in source_hashes.items():
-            if not path.strip() or not _SHA256.fullmatch(digest):
+            if not isinstance(path, str) or not path.strip() or not isinstance(digest, str) or not _SHA256.fullmatch(digest):
                 raise ValueError(f"invalid source hash for {path!r}")
+        normalized_tags = tags or []
+        if any(not isinstance(tag, str) or not tag.strip() for tag in normalized_tags):
+            raise ValueError("tags must contain non-empty strings")
         payload: dict[str, Any] = {
             "decision": decision,
             "rationale": rationale,
             "evidence_manifest_sha256": evidence_manifest_sha256,
             "source_hashes": dict(sorted(source_hashes.items())),
-            "tags": sorted(set(tags or [])),
+            "tags": sorted(set(normalized_tags)),
         }
         return self.chain.append("memory.decision", payload)
 
