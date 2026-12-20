@@ -19,7 +19,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 from _common import (  # noqa: E402
     find_docs_root, spec_root, load_config, find_agents_md,
-    find_skills_installed, git_status, git_log, SKILL_DIR,
+    find_skills_installed, git_status, git_log,
 )
 
 
