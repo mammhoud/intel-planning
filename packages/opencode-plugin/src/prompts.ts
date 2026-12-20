@@ -12,15 +12,15 @@ export function buildCommandPrompt(mode: PlanningMode, userText = ""): string {
   const instructions: Record<PlanningMode, string> = {
     plan: [
       "Use the intel-planning skill for this request.",
-      "Start with the lowest risk-appropriate profile: quick, standard, or deep.",
-      "Inspect repository instructions and git status before proposing changes.",
+      "Select planning depth independently from tasking: micro, quick, standard, deep, or critical; pair with atomic, sequential, parallel, or gated.",
+      "Inspect repository instructions and git status before proposing changes. Discover and cite actual paths/symbols; never invent paths.",
       "PLAN mode is read-only for product source code. Produce numbered requirements,",
-      "acceptance criteria, PL task tags, dependencies, risks, and focused verification.",
+      "acceptance criteria, PL task tags, dependencies, risks, and focused verification. During ANALYZE, fingerprint relevant source/test files with evidence snapshot and record explicit decisions in hash-chained project memory linked to the manifest digest.",
       "Do not implement until the plan is linted and explicitly approved.",
     ].join(" "),
     review: [
       "Use the intel-planning skill to audit the current feature or change.",
-      "Trace each requirement to implementation and test evidence.",
+      "Trace each requirement to implementation and test evidence. Verify the relevant evidence manifest before reusing analysis; treat changed hashes as stale findings. Verify project-memory chains and revalidate their referenced source evidence before relying on stored decisions.",
       "Classify findings as release-blocking gap, risk, or optional enhancement.",
       "Never mark a requirement verified without concrete code and test evidence.",
       "Return prioritized findings with impact, evidence, fix, and acceptance criteria.",
