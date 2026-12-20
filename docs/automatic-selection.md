@@ -62,7 +62,7 @@ Do not pass guesses as repository signals. A filename alone does not prove runti
 
 ## Lens catalog
 
-The selector supports workflow-matrix lenses plus requirements, provenance, recovery, compatibility, and performance. Unknown lens names fail validation. Full definitions remain in references/workflow-matrix.md.
+The selector supports workflow-matrix lenses plus requirements, provenance, recovery, compatibility, performance, and freshness. Unknown lens names fail validation. Full definitions remain in references/workflow-matrix.md.
 
 ## Limits
 
