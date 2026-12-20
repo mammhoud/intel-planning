@@ -57,8 +57,10 @@ def git_log(repo_root: Path | str = Path.cwd(), n: int = 5) -> str:
 def rg_search(pattern: str, path: Path | str = None, include: str = None) -> str:
     """Run ripgrep search and return stdout or an empty string."""
     cmd = ["rg", pattern]
-    if include: cmd.extend(["-g", include])
-    if path: cmd.append(str(path))
+    if include:
+        cmd.extend(["-g", include])
+    if path:
+        cmd.append(str(path))
     return run_cmd(cmd).stdout.strip()
 
 def find_agents_md(repo_root: Path | str = Path.cwd()) -> list[Path]:
@@ -74,7 +76,8 @@ def find_skills_installed(skills_dir: Path | str = None) -> list[Path]:
     It never crawls parent directories or assumes that a parent belongs to the workspace.
     """
     root = Path(skills_dir).expanduser() if skills_dir is not None else Path.home() / ".agents" / "skills"
-    if not root.is_dir(): return []
+    if not root.is_dir():
+        return []
     candidates = [root] if (root / "SKILL.md").is_file() else []
     candidates.extend(child for child in root.iterdir() if child.is_dir() and (child / "SKILL.md").is_file())
     return sorted({path.resolve() for path in candidates})
