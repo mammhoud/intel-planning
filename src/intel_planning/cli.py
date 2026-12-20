@@ -1,7 +1,7 @@
 """Intel Planning Python CLI.
 
-The wheel supports intake, init, and status. Repository-script modes require a
-source checkout or INTEL_PLANNING_SCRIPTS pointing to the scripts directory.
+Evidence hashing and profile commands are package-native. Repository-script
+modes require a source checkout or INTEL_PLANNING_SCRIPTS pointing to scripts.
 """
 from __future__ import annotations
 import argparse
