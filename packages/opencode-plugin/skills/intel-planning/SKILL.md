@@ -533,3 +533,18 @@ Use the role catalogue and file-type matrix in `references/project-lens-and-role
 ### Cost-efficient coding prompts
 
 Use `references/prompt-ponytail.md` to construct bounded prompts with outcome, verified environment, owned paths, constraints, acceptance criteria, dependencies, verification and return format. Prefer minimum-sufficient changes, existing project patterns and focused context. Do not remove tests or guardrails to reduce prompt size. Measure cost proxies and quality; never claim token savings without reliable measurements.
+
+
+### Attribute-driven workflows and tag lenses
+
+Before standard/deep planning, read `references/workflow-matrix.md`. Select a workflow (DISCOVERY, FEATURE, CHANGE, DEPRECATION, MIGRATION, REFACTOR, INCIDENT, DOCS, RELEASE or CLOSEOUT) and activate only the lenses that materially affect the change. The workflow does not replace the planning profile or tasking profile.
+
+Use stable REQ/PL identifiers and the shared tag taxonomy. Lifecycle, priority, risk, work type, evidence confidence, coordination, ownership and workflow signals are separate dimensions. Never use a tag as a substitute for status, owner, date, or evidence.
+
+Every delegated task carries the applicable attributes: workflow, lenses, role, level, verified owner, permissions, owned/excluded files, dependencies, acceptance criteria, verification command, evidence, and last-verified date. Record unknown values honestly and create discovery work when they affect safety or correctness.
+
+If workflow, risk, role, file ownership, dependencies, replacement mapping, lifecycle or acceptance criteria change, record the change in task history, rerun impacted lenses, invalidate stale verification where relevant, and re-lint the plan. Parallel work requires disjoint file ownership and explicit interface contracts.
+
+### Deprecation verification gates
+
+The linter validates lifecycle tags, ISO date ordering, future last-verified dates, replacement task references and removal evidence. Unknown dates remain visible warnings and must not be silently converted to guessed dates. A deprecated task keeps its execution status and stable PL ID. Tasks in other plans that depend on the retired feature must be tagged and redirected or explicitly blocked. A removal claim requires source/commit/release evidence.
