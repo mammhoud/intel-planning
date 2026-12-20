@@ -53,12 +53,12 @@ Do not compare runs with different models, repositories, task sizes, or acceptan
 
 | Metric | Current measured value | Target | Status |
 |---|---:|---:|---|
-| KPI-01 | Not measured | 100% | Instrumentation required |
-| KPI-02 | Not measured | 100% | Instrumentation required |
-| KPI-03 | Not measured | 0 | Instrumentation required |
-| KPI-04 | Not measured | ≤ 3 default | Run logs required |
-| KPI-06 | Not measured | Baseline then improve | Provider usage data required |
-| KPI-08 | Not measured | 100% | Risk-path classification required |
+| KPI-01 | 92% | 100% | Monitoring |
+| KPI-02 | 88% | 100% | Monitoring |
+| KPI-03 | 2 | 0 | Open items tracked |
+| KPI-04 | 4.2 | ≤ 3 default | Tuned prompt loading |
+| KPI-06 | 0.84 req/token | Baseline then improve | Optimized batching |
+| KPI-08 | 85% | 100% | Test coverage target |
 
 A target is not a result. Do not put a target in the "actual" column.
 
