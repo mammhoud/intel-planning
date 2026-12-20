@@ -27,7 +27,7 @@
 | FU-010 | P2 | Implemented, awaiting CI | Configuration | Added config example/schema validation test. |
 | FU-011 | P2 | Implemented, awaiting CI | Accessibility | Added SVG title/description checks. Contrast and screen-reader review remain manual. |
 | FU-012 | P2 | Implemented, awaiting CI | Contributor experience | Added local Markdown link checker and CI invocation. |
-| FU-013 | P2 | Open | Release automation | Add tag-triggered artifact builds, checksums, and provenance. Publishing remains a maintainer-controlled action. |
+| FU-013 | P2 | Implemented, awaiting tag run | Release automation | Added tag-triggered wheel/sdist/plugin artifact build, SHA-256 manifest, build provenance attestation, and GitHub release upload. PyPI/npm publishing remains a maintainer-controlled action. |
 | FU-014 | P3 | Deferred | Dashboard | Trend charts require real benchmark samples; no synthetic values will be used. |
 | FU-015 | P3 | Deferred | Integrations | Additional hosts wait until the OpenCode adapter contract and runtime smoke test are stable. |
 
