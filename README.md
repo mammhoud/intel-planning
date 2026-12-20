@@ -339,7 +339,7 @@ A manifest contains relative paths, byte sizes, and SHA-256 hashes, not source c
 
 ```python
 from pathlib import Path
-from intel_planning.evidence import manifest_digest, read_manifest
+from intel_planning.evidence import read_manifest
 from intel_planning.memory import ProjectMemory
 
 manifest = read_manifest(".intel-planning/timeline.evidence.json")
