@@ -3,9 +3,9 @@
 - **Name:** intel-planning
 - **Version:** 0.3.0
 - **Repository:** https://github.com/mammhoud/intel-planning (branch `generic`) — single canonical source
-- **Replaces:** intel-planning (fully merged; no delegate skill, no external instructions)
+- **Distribution:** Canonical portable skill; the OpenCode package bundles this exact file.
 
-# Intel Planning — Strategic Planning & Execution Intelligence (merged with intel-planning)
+# Intel Planning — Evidence-Driven Planning & Delivery Intelligence
 
 > This repository is the **only** home for these instructions. Everything that used to
 > live in `intel-planning` (spec → plan → docs loop, skill discovery, progress tracking,
@@ -16,7 +16,7 @@
 
 ## Purpose
 
-End-to-end strategic planning, analysis, execution tracking, documentation intelligence, and spec-to-docs automation for complex monorepo projects. This skill merges **intel-planning** (orchestration, execution tracking, dependency mapping, MCP integration, predictive analysis, hash-chained timelines) with **intel-planning** (spec → plan → docs loop, skill discovery, progress tracking, project design simulation).
+End-to-end strategic planning, analysis, execution tracking, documentation intelligence, and spec-to-docs automation for complex monorepo projects. This skill coordinates repository-aware planning, requirement traceability, implementation evidence, documentation, and follow-up. See `docs/10-brand-system.md` for product identity and `docs/11-follow-up-roadmap.md` for the maintained improvement register.
 
 Core capabilities:
 
@@ -42,8 +42,8 @@ The skill includes an installable Python package (see `pyproject.toml`):
 | Module | Purpose |
 |--------|---------|
 | `intel_planning.options` | `PlanOption`, `compare_options` — weighted execution-option comparison |
-| `intel_planning.tags` | `validate_tags` — validate IP-### task IDs |
-| `intel_planning.discovery` | `discover_skills` — bounded skill discovery with token-overlap ranking |
+| `intel_planning.tags` | `validate_tags` — validate PL-### task IDs |
+| `intel_planning.discovery` | `discover_skills` — bounded skill discovery with deterministic skill-name/domain relevance scoring |
 | `intel_planning.timeline` | `HashChain` — SHA-256 hash-chained execution timeline |
 | `intel_planning.predictive` | `forecast` — evidence-aware impact forecasts |
 | `intel_planning.diagrams` | `dependency_diagram`, `gantt_diagram` — Mermaid diagram generation |
@@ -69,11 +69,11 @@ python -m pip install "git+https://github.com/mammhoud/intel-planning.git"
 - **Verify paths before writing them.** Open the file, search the symbol, check `git status`. A path that will be created is marked `(new)`. Never invent a path.
 - **Skill output and grep output are leads, not proof.** Confirm with the file itself before it enters a task.
 - **Tags are append-only and unique.** Allocate with `scripts/tags.py`; never reuse a tag for a different task.
-- **Approval gates are mandatory.** No code changes until `lint_plan.py` passes and the plan is approved.
+- **Approval gates are mandatory.** No code changes until `lint_plan.py` passes and a human approves the plan.
 - **Do not auto-edit this skill.** Propose skill patches; apply them only with approval.
 - **Progress tracking is mandatory.** Every spec must maintain `progress.md` showing added/not-added state per PL-### tag.
 
-## Modes
+## Modes (capability boundaries)
 
 | Mode | Writes allowed | Stops after |
 |---|---|---|
@@ -87,8 +87,8 @@ python -m pip install "git+https://github.com/mammhoud/intel-planning.git"
 | `FOLLOWUP` | `followups.md` only | Follow-ups are recorded |
 | `CLOSE` | `_learning-log.md`, `meta.json` done state, archive move | Spec closed |
 | `REORG-DOCS` | docs/ tree reorganization, dedupe, merge files | Docs reorg complete |
-| `MCP-INTEGRATE` | mcp_presets.ts, mcp_validation.ts, mcp_router.py, agent configs | MCP tools active |
-| `AUTO` | All of the above, behind gates | Docs and follow-ups complete |
+| `MCP-INTEGRATE` | `src/intel_planning/mcp/` package and agent configuration, agent configs | MCP tools active |
+| `AUTO` | Partial orchestration: discovery, plan lint, and design only | Review output; execution and closeout remain manual |
 
 ## Artifact layout
 
@@ -321,3 +321,20 @@ Do not assume a Ponytail dependency or invent an API. If Ponytail is a named fra
 This skill is distributed with a native OpenCode V2 plugin under `packages/opencode-plugin/`. The plugin registers this workflow in OpenCode's skill registry and exposes `/intel-plan`, `/intel-review`, and `/intel-status`. See `docs/02-opencode-installation.md` and `docs/03-opencode-plugin.md`.
 
 The plugin is a host adapter, not a separate planning engine. It must not bypass approval gates or execute shell commands and source edits on its own.
+
+
+## Implementation boundary and evidence policy
+
+The skill is an instruction layer, not an autonomous workflow engine. Python scripts provide bounded deterministic utilities; the OpenCode V2 plugin registers prompts and commands; the host agent may perform work only under its own tool permissions and the approval rules in the target project. `AUTO` is not end-to-end automation: it currently runs discovery, plan linting, and design generation, then stops for review. EXECUTE, DOCUMENT, FOLLOWUP, and CLOSE remain guided/manual modes. Never claim that a gate is automatically enforced unless a tested command actually enforces it.
+
+Use `REQ-###` for requirements and `PL-###` for plan tasks. A requirement is `verified` only when acceptance criteria, implementation evidence, and test evidence are all recorded. Keep forecast outputs explicitly heuristic and distinguish observed facts from assumptions.
+
+## Supported CLI reference
+
+- `python scripts/skills_probe.py --feature <slug> [--name <name>] [--domain <comma-separated-domains>] [--repo-root <path>] [--output <path>] [--skills-dir <path>] [--limit <n>]`
+- `python scripts/discover.py [--repo-root <path>] [--area <area>] [--tags <PL-tags>] [--edition <edition>] [--verify-commands]`
+- `python scripts/intel-plan.py intake --name <name> --goal <goal> [--repo-root <path>]`
+- `python scripts/intel-plan.py status [--repo-root <path>]`
+- `python scripts/intel-plan.py run-mode --spec <spec-dir> --mode <ANALYZE|PLAN|DESIGN|EXECUTE|DOCUMENT|FOLLOWUP|CLOSE|REFINE|AUTO> [--tag PL-###]`
+
+The installed Python console script currently exposes `intake`, `init`, `status`, and `run-mode`; repository scripts/templates are not yet guaranteed to be bundled in a wheel. For source-checkout workflows, use the scripts directly. Consult `docs/07-release-readiness.md` before relying on wheel portability.
