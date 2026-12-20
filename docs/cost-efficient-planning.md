@@ -154,3 +154,22 @@ Assign each task a responsibility role and competency level (L1 guided through L
 ## Bounded coding prompts and Ponytail-inspired execution
 
 Use [the prompt contract](../references/prompt-ponytail.md): outcome, verified context, role/level, owned paths, constraints, acceptance criteria, dependencies, verification and return format. Send targeted excerpts, not full repositories or entire skills. Prefer existing project patterns and the smallest complete implementation. Keep tests, validation, accessibility, security and rollback safeguards. Track reliable token counts where available, otherwise cost proxies; compare rework and correctness before claiming efficiency gains.
+
+
+## Workflow and delegation cost controls
+
+Use the workflow matrix in [references/workflow-matrix.md](../references/workflow-matrix.md) to select only the lenses required by the change. Do not run every lens for every task.
+
+- **Micro/quick:** inspect only touched paths, nearest tests, relevant instructions and one matching role profile.
+- **Standard:** inspect dependency edges, relevant manifests, scoped instructions and all direct consumers; create a compact environment snapshot.
+- **Deep/critical:** inspect transitive dependencies, migration/rollback paths, threat boundaries and independent review requirements.
+- **Deprecation:** search aliases and dependent plans before editing; reconcile dates and replacement links before changing implementation.
+- **Parallel delegation:** split by disjoint files and stable interfaces. If file ownership overlaps, use sequential execution instead.
+- **Prompt reuse:** build one reusable project context capsule from verified manifests, commands and conventions; reference concise evidence paths rather than pasting repeated source excerpts.
+- **Prompt trimming:** remove irrelevant repository history, unrelated files and duplicated instructions, never acceptance criteria, security constraints or verification steps.
+
+Record cost proxies per work item: files and bytes inspected, skills read, prompt bytes/tokens when available, changed files, test commands, review cycles and rework. Compare equivalent tasks only. Smaller prompts count as improvement only when correctness and rework remain stable or improve.
+
+## Deprecation as a planning workflow
+
+Select DEPRECATION when a feature, API, package, configuration key, document or workflow is being retired. Use the deprecation lens to inspect source decisions, release dates, aliases, reverse dependencies and plans. Keep migration bridge tasks explicit. A plan that deletes a feature must trigger reconciliation of every active task that builds on it; dependent tasks receive lifecycle tags and replacement/dependency links rather than being silently deleted.
