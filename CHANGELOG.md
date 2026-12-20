@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.3.0
+
+### OpenCode V2 integration
+- Added a native OpenCode V2 server plugin package with canonical bundled skill registration.
+- Added `/intel-plan`, `/intel-review`, and `/intel-status` command adapters.
+- Added conservative plugin boundaries: no shell execution, automatic source edits, telemetry, or remote project-data transfer.
+- Added adapter prompt tests and TypeScript configuration.
+
+### Documentation and measurement
+- Rebuilt README with installation, command, architecture, and verification guidance.
+- Added numbered documentation set (00–08), KPI definitions, benchmark protocol, security guidance, troubleshooting, and release gates.
+- Added original SVG diagrams and conceptual UI/KPI mockups, clearly labelled as illustrative rather than captured runtime screenshots.
+- Added Ponytail-inspired minimum-sufficient engineering guidance without copying code or claiming its benchmark results.
+- Bumped Python and skill version to 0.3.0.
+
+
 ## 0.2.0
 
 ### Merged with spec-plan-docs
