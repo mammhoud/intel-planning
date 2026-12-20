@@ -1,5 +1,8 @@
 # Automatic Attribute Selection
 
+![Evidence-driven automatic attribute selection pipeline](assets/06-automatic-selection.svg)
+
+
 ## What is selected
 
 The selector recommends a workflow, planning profile, tasking profile, prompt profile, lenses, and classification tags from the task statement plus explicitly observed repository signals and changed paths.
