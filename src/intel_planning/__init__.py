@@ -4,7 +4,8 @@ from .options import PlanOption, OptionComparison, compare_options
 from .timeline import HashChain, TimelineRecord, GENESIS_HASH
 from .evidence import snapshot_files, verify_manifest, manifest_digest
 from .memory import ProjectMemory
-from .selector import SelectionRequest, SelectionEvidence, AttributeSelection, select_attributes, VALID_LENSES\nfrom .context import ContextAssembler, ContextBundle, ContextItem
+from .selector import SelectionRequest, SelectionEvidence, AttributeSelection, select_attributes, VALID_LENSES
+from .context import ContextAssembler, ContextBundle, ContextItem
 from .prompt_compiler import PromptCompiler, PromptCompilation, PromptSection, PROMPT_PROFILES
 from .workflow_blocks import WorkflowBlock, WORKFLOW_BLOCKS, get_workflow_block
 from .result_tuning import (ResultTuner, TuningProfile, TuningReport, TuningIssue, TUNING_PROFILES, tune_markdown)
@@ -21,7 +22,8 @@ from .mcp.validation import is_command_allowed, are_args_safe, validate_stdio_se
 from .mcp.router import list_presets, install_preset
 
 __all__ = [
-    "SelectionRequest", "SelectionEvidence", "AttributeSelection", "select_attributes", "VALID_LENSES",\n    "ContextAssembler", "ContextBundle", "ContextItem",
+    "SelectionRequest", "SelectionEvidence", "AttributeSelection", "select_attributes", "VALID_LENSES",
+    "ContextAssembler", "ContextBundle", "ContextItem",
     "PromptCompiler", "PromptCompilation", "PromptSection", "PROMPT_PROFILES",
     "WorkflowBlock", "WORKFLOW_BLOCKS", "get_workflow_block",
     "ResultTuner",
