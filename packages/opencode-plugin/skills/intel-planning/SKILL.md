@@ -1,0 +1,313 @@
+# Skill: intel-planning
+
+- **Name:** intel-planning
+- **Version:** 0.2.0
+- **Repository:** https://github.com/mammhoud/intel-planning (branch `generic`) — single canonical source
+- **Replaces:** spec-plan-docs (fully merged; no delegate skill, no external instructions)
+
+# Intel Planning — Strategic Planning & Execution Intelligence (merged with spec-plan-docs)
+
+> This repository is the **only** home for these instructions. Everything that used to
+> live in `spec-plan-docs` (spec → plan → docs loop, skill discovery, progress tracking,
+> project design simulation, lint_plan, tags, discover, project_design) is contained here
+> in full: `SKILL.md`, `scripts/`, `references/`, `examples/`, `assets/`, `spec-template/`,
+> `src/intel_planning/`, and `tests/`. There are no delegates and no external skill
+> dependencies — install this repository and nothing else is required.
+
+## Purpose
+
+End-to-end strategic planning, analysis, execution tracking, documentation intelligence, and spec-to-docs automation for complex monorepo projects. This skill merges **intel-planning** (orchestration, execution tracking, dependency mapping, MCP integration, predictive analysis, hash-chained timelines) with **spec-plan-docs** (spec → plan → docs loop, skill discovery, progress tracking, project design simulation).
+
+Core capabilities:
+
+1. **Strategic intake** — Parse business goals into features, epics, and executable specs.
+2. **Spec-plan-docs loop** — Run the full spec → plan → docs cycle (ANALYZE → PLAN → DESIGN → EXECUTE → DOCUMENT → FOLLOWUP → CLOSE).
+3. **Skill discovery & activation** — Find installed skills via find-skills, map them to PL-### tasks, activate/disable/recommend.
+4. **Progress tracking** — `progress.md` records Added/Not Added per PL-### tag.
+5. **Project design simulation** — `project-design.md` + `simulation.md` simulate planned vs implemented, code, architecture, and runtime behavior.
+6. **Execution tracking** — Monitor plan task completion, tag coverage, and gate status across all active specs.
+7. **Dependency & impact mapping** — rg/git-based impact analysis across AGENTS.md scopes, skill directories, and product boundaries.
+8. **Documentation automation** — Reorg, dedupe, merge, and enhance docs per DOC-GROUPING / DOC-CASCADE-CONTRACT / DOC-MAKE-CONTRACT contracts.
+9. **MCP integration** — Register MCP tool presets, validate stdio commands, connect agent tools to specs.
+10. **Learning & improvement** — Maintain `_learning-log.md`, track skill patches, refine based on execution evidence.
+11. **Option comparison** — Compare execution options by effort, cost, risk, dependencies, benefits (weighted scoring).
+12. **Hash-chained timelines** — Append-only SHA-256 hash-chained decision/task timelines with tamper detection.
+13. **Predictive impact forecasts** — Evidence-aware heuristic forecasts with confidence, risks, and suggested tests.
+14. **Mermaid diagrams** — Dependency flowcharts and Gantt charts for plan visualization.
+
+## Python package (`src/intel_planning/`)
+
+The skill includes an installable Python package (see `pyproject.toml`):
+
+| Module | Purpose |
+|--------|---------|
+| `intel_planning.options` | `PlanOption`, `compare_options` — weighted execution-option comparison |
+| `intel_planning.tags` | `validate_tags` — validate IP-### task IDs |
+| `intel_planning.discovery` | `discover_skills` — bounded skill discovery with token-overlap ranking |
+| `intel_planning.timeline` | `HashChain` — SHA-256 hash-chained execution timeline |
+| `intel_planning.predictive` | `forecast` — evidence-aware impact forecasts |
+| `intel_planning.diagrams` | `dependency_diagram`, `gantt_diagram` — Mermaid diagram generation |
+
+Install from the skill directory:
+
+```bash
+cd /Users/mammhoud/.agents/skills/intel-planning
+python -m pip install -e ".[dev]"
+pytest
+```
+
+Or install directly from GitHub:
+
+```bash
+python -m pip install "git+https://github.com/mammhoud/intel-planning.git"
+```
+
+## Non-negotiables
+
+- **PLAN mode must not edit source code.** It writes only spec files. Installing tools or editing `AGENTS.md`, `.opencode/` or `opencode.json` changes agent behaviour and needs approval: propose it as a task.
+- **Every task is self-contained.** Repeat the requirement, paths, sample change and verification inside the task. Never write "see design.md" or "see above". The `PL-###` tag is the only allowed shorthand.
+- **Verify paths before writing them.** Open the file, search the symbol, check `git status`. A path that will be created is marked `(new)`. Never invent a path.
+- **Skill output and grep output are leads, not proof.** Confirm with the file itself before it enters a task.
+- **Tags are append-only and unique.** Allocate with `scripts/tags.py`; never reuse a tag for a different task.
+- **Approval gates are mandatory.** No code changes until `lint_plan.py` passes and the plan is approved.
+- **Do not auto-edit this skill.** Propose skill patches; apply them only with approval.
+- **Progress tracking is mandatory.** Every spec must maintain `progress.md` showing added/not-added state per PL-### tag.
+
+## Modes
+
+| Mode | Writes allowed | Stops after |
+|---|---|---|
+| `INTAKE` | feature brief, stakeholder list, success criteria | Brief approved |
+| `ANALYZE` | `analysis.md`, `agent-impact.md`, `docs-impact.md`, `skills-used.md` | Analysis accepted |
+| `PLAN` | `usecase.md`, `analysis.md`, `plan.md`, impact files, prompt files, `meta.json`, `skills-used.md`, `progress.md` | Plan is approved |
+| `DESIGN` | `project-design.md`, `simulation.md` (planned vs implemented, code/architecture simulation) | Project design accepted |
+| `REFINE` | `plan.md` only (and `meta.json` state) | Updated plan is approved |
+| `EXECUTE` | Source code and `plan.md` task status, `progress.md` updates | All tags done or blocked |
+| `DOCUMENT` | Project docs under the docs root, agent docs, learning log | Documentation is accepted |
+| `FOLLOWUP` | `followups.md` only | Follow-ups are recorded |
+| `CLOSE` | `_learning-log.md`, `meta.json` done state, archive move | Spec closed |
+| `REORG-DOCS` | docs/ tree reorganization, dedupe, merge files | Docs reorg complete |
+| `MCP-INTEGRATE` | mcp_presets.ts, mcp_validation.ts, mcp_router.py, agent configs | MCP tools active |
+| `AUTO` | All of the above, behind gates | Docs and follow-ups complete |
+
+## Artifact layout
+
+```text
+<docs_root>/specs/
+├── _learning-log.md
+└── <feature-slug>/
+    ├── meta.json          # state, gates, tag range, engine (schema: references/plan-template.md)
+    ├── usecase.md         # actors, flows, design section, EARS criteria, PL-000 remarks
+    ├── analysis.md        # footprint, constraints, risks, decisions, evidence
+    ├── plan.md            # phases, tasks, tag map, gates
+    ├── agent-impact.md    # before / after
+    ├── docs-impact.md     # where docs go and why
+    ├── skills-used.md     # skills discovered, mapped to tasks, active/disabled state
+    ├── progress.md        # progress tracker: added/not-added per PL-### tag
+    ├── project-design.md  # general project design: planned vs implemented simulation
+    ├── simulation.md      # code/architecture simulation of what actually happens
+    ├── followups.md       # follow-up register
+    └── requirement-coverage.md # REQ-to-acceptance-to-code/test traceability
+    └── prompts/PL-###.md  # component hand-off prompts
+```
+
+## Design state
+
+A spec moves through `draft -> designed -> approved -> in-progress -> verified -> documented -> done`
+(plus `blocked` and `superseded`). The state lives in `meta.json` and the `Status:` lines, changes only when
+the exit gate holds, and is logged in `meta.json` `history`.
+
+## Skill activation rules
+
+- A skill is **active** only if it is both installed AND its domain matches the feature's paths/tasks AND it is referenced in a project config (e.g. `skills-lock.json`, `.spec-plan.json`, `opencode.json`).
+- A skill is **disabled** if installed but not referenced in any project config, or its domain does not match the planned paths.
+- A skill is **recommended** if not installed but its domain matches the feature. Offer `npx skills add <owner/repo@skill>` as an optional task — never auto-install.
+
+## Progress tracking (`progress.md`)
+
+Every spec maintains `progress.md` which records, per PL-### tag:
+
+| Tag | Status | Added | Not Added | Evidence | Last Verified |
+|---|---|---|---|---|---|
+| PL-001 | in-progress | `backend/urls.py` route | `frontend/src/pages/` route | `rg "^path.*urls" backend/urls.py` | 2026-12-20 |
+
+## General project design (`project-design.md`)
+
+The `DESIGN` mode produces a complete simulation of the project: Planned vs Implemented matrix, code simulation, architecture simulation, best practices table, and runtime simulation.
+
+## Recommended skills for documentation & spec projects
+
+| Skill | Domain | Why relevant |
+|---|---|---|
+| documentation-writer | Technical documentation (Diátaxis) | Writing/enhancing docs under docs root |
+| writing-for-agents | Writing documents for agents (AGENTS.md, skills) | Updating AGENTS.md and SKILL.md files |
+| web-design-guidelines | UI/web interface review | Reviewing docs site UI and navigation |
+| writing-guidelines | Prose/writing style review | Checking docs voice and tone |
+| intel-planning | Spec → plan → docs loop | This skill itself |
+| find-skills | Skill discovery | Finding relevant skills for tasks |
+| code-review | Review changes since fixed point | Reviewing docs reorganization diffs |
+| process-docs | SOPs, playbooks, runbooks | Documenting new docs workflows |
+| better-accessibility | WCAG 2.2 accessibility | Checking docs site accessibility |
+
+## Invocation examples
+
+```text
+intel-planning INTAKE name="<Feature Name>" goal="<Goal>"
+intel-planning ANALYZE feature=<slug>
+intel-planning PLAN feature=<slug> name="<Feature Name>"
+intel-planning DESIGN feature=<slug>          # produce project-design.md + simulation.md
+intel-planning REFINE feature=<slug>          # enhance and re-lint an existing plan
+intel-planning EXECUTE feature=<slug> tag=PL-###
+intel-planning COMPONENT feature=<slug> add=<ComponentName> path=<path> sample="<ComponentName prop={value} />"
+intel-planning DOCUMENT feature=<slug>
+intel-planning FOLLOWUP feature=<slug>
+intel-planning CLOSE feature=<slug>
+intel-planning REORG-DOCS feature=docs-reorganization
+intel-planning MCP-INTEGRATE project=notes
+intel-planning AUTO feature=<slug> name="<Feature Name>" profile=standard
+intel-planning STATUS                          # execution status across all specs
+```
+
+## Python package API examples
+
+```python
+# Option comparison
+from intel_planning.options import PlanOption, compare_options
+
+result = compare_options([
+    PlanOption("incremental", "Incremental", 5, 1200, 2, 1, 8),
+    PlanOption("rewrite", "Rewrite", 9, 4000, 8, 4, 9),
+])
+print(result.render())
+
+# Hash-chained timeline
+from intel_planning.timeline import HashChain
+
+timeline = HashChain()
+timeline.append("task.completed", {"task_id": "PL-001"})
+print(timeline.verify())
+
+# Skill discovery
+from intel_planning.discovery import discover_skills
+
+skills = discover_skills(["/Users/mammhoud/.agents/skills/"], query="documentation planning")
+
+# Predictive forecast
+from intel_planning.predictive import forecast
+
+report = forecast(".", "docs-reorganization", ["docs/plans/README.md", "docs/new-doc.md"])
+print(report.render())
+
+# Mermaid diagrams
+from intel_planning.diagrams import dependency_diagram, gantt_diagram
+
+print(dependency_diagram([
+    {"id": "PL_001", "name": "Analyze", "depends_on": []},
+    {"id": "PL_002", "name": "Plan", "depends_on": ["PL_001"]},
+]))
+print(gantt_diagram([
+    {"name": "Discovery", "start": "2026-12-21", "duration": "2d"},
+    {"name": "Build", "start": "after discovery", "duration": "5d"},
+]))
+```
+
+## Scripts
+
+| Script | Purpose |
+|--------|---------|
+| `intel-plan.py` | Orchestrator: INTAKE, status, run-mode delegation |
+| `discover.py` | Discover project structure (docs root, AGENTS.md, skills, git status) |
+| `skills_probe.py` | Probe installed skills; write skills-used.md |
+| `tags.py` | Allocate collision-free PL-### tags |
+| `lint_plan.py` | Lint a spec plan directory |
+| `project_design.py` | Generate project-design.md and simulation.md |
+| `_common.py` | Shared constants and discovery helpers |
+
+## References
+
+| File | Read when |
+|---|---|
+| `references/plan-template.md` | writing meta.json, usecase.md, plan.md |
+| `references/usecase-design-state.md` | design section, state transitions |
+| `references/project-analysis.md` | writing analysis.md |
+| `references/discovery.md` | placing docs, classifying directories |
+| `references/skill-discovery.md` | find-skills, skill activation |
+| `references/progress-tracking.md` | maintaining progress.md |
+| `references/project-design.md` | writing project-design.md + simulation.md |
+| `references/doc-template.md` | enhancing project docs |
+| `references/component-prompt.md` | component requests |
+| `references/execution-tracking.md` | tracking across specs |
+| `references/spec-integration.md` | intel-planning ↔ spec-plan-docs integration |
+| `references/mcp-integration.md` | MCP tool presets |
+| `references/simulation-guide.md` | simulation format |
+| `examples/README.md` | example spec layout |
+| `assets/spec-plan.config.example.json` | config override example |
+
+## Completion gates
+
+| Gate | Requirement | Evidence |
+|---|---|---|
+| G1 | Use case approved | developer approval; state `designed` -> `approved` |
+| G2 | Plan is self-contained and tags are mapped | `lint_plan.py` passes |
+| G3 | Agent and path impact complete | `agent-impact.md` Before/After |
+| G4 | Documentation impact complete | `docs-impact.md` names a target for each doc change |
+| G5 | Every task verified or explicitly blocked | all `[x]` or `[!]` with reason |
+| G6 | Progress tracker current | `progress.md` reflects Added/Not Added per tag |
+| G7 | Project design complete (if DESIGN mode) | `project-design.md` + `simulation.md` exist |
+| G8 | Docs refactored and old docs enhanced | doc trace table rows `documented` |
+| G9 | Leaf tasks and follow-ups recorded | `followups.md` |
+| G10 | Learning log appended | `_learning-log.md` entry |
+
+Stop and report if any gate fails.
+
+Base directory: /Users/mammhoud/.agents/skills/intel-planning
+Relative paths in this skill (e.g., scripts/, references/, examples/, assets/) are relative to this base directory.
+
+## Cost-efficient planning and quality assurance (v0.3)
+
+Use spec-template/requirement-coverage.md for the mandatory REQ traceability matrix in standard/deep profiles. Quick profile may use a compact inline matrix, but must preserve the same evidence and status semantics.
+
+Use the lowest planning profile that covers the risk:
+
+- **quick**: one bounded, low-risk change with known paths; brief, tasks, acceptance checks and gaps.
+- **standard**: cross-file work or moderate uncertainty; requirement traceability, focused impact analysis and relevant diagrams.
+- **deep**: security, data migration, architecture, broad integration or high uncertainty; alternatives, risk analysis, simulation and staged verification.
+
+### Context budget rules
+
+1. Read root instructions and only nested AGENTS.md / CLAUDE.md files governing affected paths.
+2. Record branch, base commit and dirty files before planning.
+3. Search narrowly; inspect only relevant files and symbols. Prefer excerpts and line ranges over whole-file dumps.
+4. Discover skills once per planning run. Read at most three highly relevant skills by default, and map each to a concrete task.
+5. Reuse analysis and evidence while the source commit and requirements remain unchanged. Revalidate after either changes.
+6. Avoid duplicate diagrams, duplicate prompts and repeated artifact prose. Group related tasks into component hand-offs.
+7. Do not claim token savings without measurements. Record cost proxies such as files and bytes scanned, skills read, and artifacts reused.
+8. Escalate from quick to standard/deep only when repository evidence or risk requires it.
+
+### Requirement coverage and implementation proof
+
+Assign stable REQ-### identifiers. Every requirement must map to observable acceptance criteria, one or more PL-### tasks, implementation evidence, and test evidence.
+
+Use statuses: covered, partial, gap, blocked, deferred, verified. **Covered means planned; verified means implemented and independently checked.** A plan task is never proof of implementation.
+
+Review applicable edge cases: invalid/missing/duplicate inputs, authorization and tenant isolation, persistence and idempotency, concurrency, migration and rollback, error handling, observability, accessibility, performance, configuration, deployment and documentation.
+
+Before closing, produce a requirement coverage matrix and identify every unmapped requirement, missing acceptance criterion, implementation gap, and untested behavior. Release-blocking gaps must remain open or blocked; do not reclassify them as optional follow-ups.
+
+### Verification-driven completion
+
+- Capture the baseline: branch, commit, dirty state, existing failures.
+- Lint and obtain approval before source changes.
+- Implement one coherent task at a time and update progress.md immediately.
+- Run focused tests, then relevant integration, type, lint and build checks.
+- Link every verified requirement to concrete paths/symbols and actual command results.
+- Mark a feature done only when required gates pass and no release-blocking requirement is unresolved.
+- Report partial completion honestly, including blocked tasks and residual risks.
+
+### Follow-up contract
+
+Each follow-up must include source REQ/PL tag, observed evidence, impact, action, priority, owner, trigger, and measurable acceptance condition. Separate defects/requirements gaps from risk-reduction work and optional enhancements.
+
+### Ponytail / prompt-tail compatibility
+
+Do not assume a Ponytail dependency or invent an API. If Ponytail is a named framework/runtime in a target project, first verify its package, version, lifecycle hooks, schemas and test harness. Until then, apply the framework-neutral context-budget and output-quality rules in docs/cost-efficient-planning.md.
