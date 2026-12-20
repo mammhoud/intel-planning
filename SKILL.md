@@ -101,6 +101,7 @@ The evidence module records relative paths, file sizes, SHA-256 digests, an opti
 Use ProjectMemory to preserve decisions that should inform later planning. Every decision must cite a verified evidence manifest digest and source-file hashes:
 
 ```python
+from pathlib import Path
 from intel_planning.evidence import read_manifest
 from intel_planning.memory import ProjectMemory
 
@@ -112,6 +113,16 @@ memory.remember_from_manifest(
     manifest,
     tags=["api", "compatibility"],
 )
+Path(".intel-planning/project-memory.jsonl").write_text(
+    memory.to_jsonl() + "\n", encoding="utf-8"
+)
+
+restored = ProjectMemory.from_jsonl(
+    Path(".intel-planning/project-memory.jsonl").read_text(encoding="utf-8")
+)
+valid, reason = restored.verify()
+assert valid, reason
+assert restored.verify_against_manifest(".", manifest)[0]
 ```
 
 Persist the JSONL timeline with `memory.to_jsonl()`. On a later run, load it with `ProjectMemory.from_jsonl(...)`, call `verify()` before searching or using it, and use `find("keyword")` to retrieve relevant decisions. Call `verify_against_manifest(root, manifest)` to validate both the memory chain and current source files before treating an old decision as current.
