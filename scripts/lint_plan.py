@@ -196,7 +196,7 @@ def check_task_deprecations(tasks: list[dict]) -> None:
         fields = {}
         for key, aliases in keys.items():
             for alias in aliases:
-                match = re.search(rf"(?mi)^{re.escape(alias)}\\s*:\\s*(.+)$", content)
+                match = re.search(rf"(?mi)^{re.escape(alias)}\s*:\s*(.+)$", content)
                 if match:
                     fields[key] = match.group(1).strip().strip(chr(34) + chr(39))
                     break
