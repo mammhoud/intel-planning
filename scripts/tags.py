@@ -15,7 +15,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
-from _common import spec_root, find_docs_root  # noqa: E402
+from _common import spec_root  # noqa: E402
 
 TAG_RE = re.compile(r"PL-(\d{3})")
 
