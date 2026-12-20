@@ -121,7 +121,7 @@ the exit gate holds, and is logged in `meta.json` `history`.
 
 - A skill is **active** only if it is both installed AND its domain matches the feature's paths/tasks AND it is referenced in a project config (e.g. `skills-lock.json`, `.spec-plan.json`, `opencode.json`).
 - A skill is **disabled** if installed but not referenced in any project config, or its domain does not match the planned paths.
-- A skill is **recommended** if not installed but its domain matches the feature. Offer `npx skills add <owner/repo@skill>` as an optional task — never auto-install.
+- A capability is a **discovery candidate** when its keywords match the feature. This is not proof that a skill exists or is installable. Verify the exact owner, repository, skill identifier, license, and source before suggesting an install command. Never invent package IDs or auto-install.
 
 ## Progress tracking (`progress.md`)
 
