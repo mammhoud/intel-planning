@@ -3,17 +3,13 @@
 from __future__ import annotations
 
 import json
+from importlib.util import find_spec
 from pathlib import Path
 from typing import Any
 
 from .config_schema import SPEC_PLAN_SCHEMA
 
-try:
-    import jsonschema
-
-    _HAS_JSONSCHEMA = True
-except ImportError:  # pragma: no cover - optional dependency
-    _HAS_JSONSCHEMA = False
+_HAS_JSONSCHEMA = find_spec("jsonschema") is not None
 
 
 class ConfigValidationError(Exception):
