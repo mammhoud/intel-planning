@@ -63,7 +63,7 @@ LENS_RULES = {
     "performance": (r"\bperformance\b", r"\blatency\b", r"\bthroughput\b", r"\bmemory usage\b", r"\bscale\b"),
 }
 CRITICAL = (r"\bfinancial integrity\b", r"\bpayment settlement\b", r"\bproduction outage\b", r"\bcredential exposure\b", r"\bpersonal data breach\b", r"\bcompliance\b", r"\bcritical security\b", r"\bdata loss\b")
-HIGH = (r"\bsecurity\b", r"\bauthori[sz]ation\b", r"\bprivacy\b", r"\bpersonal data\b", r"\bproduction\b", r"\bmigration\b", r"\bpayment\b", r"\brollback\b")
+HIGH = (r"\bsecurity\b", r"\bauth\b", r"\bauthori[sz]ation\b", r"\bpermissions?\b", r"\biam\b", r"\bprivacy\b", r"\bpersonal data\b", r"\bproduction\b", r"\bmigration\b", r"\bpayments?\b", r"\bledger\b", r"\brollback\b")
 UNCERTAIN = (r"\bunknown\b", r"\bunclear\b", r"\binvestigat", r"\bnot sure\b", r"\bdiscover\b", r"\bexplore\b", r"\bno known path\b")
 CROSS = (r"\bcross.?system\b", r"\bmultiple services\b", r"\bend.?to.?end\b", r"\bfull stack\b", r"\bmonorepo wide\b", r"\bplatform wide\b")
 
