@@ -101,7 +101,7 @@ The evidence module records relative paths, file sizes, SHA-256 digests, an opti
 Use ProjectMemory to preserve decisions that should inform later planning. Every decision must cite a verified evidence manifest digest and source-file hashes:
 
 ```python
-from intel_planning.evidence import manifest_digest, read_manifest
+from intel_planning.evidence import read_manifest
 from intel_planning.memory import ProjectMemory
 
 manifest = read_manifest(".intel-planning/feature.evidence.json")
