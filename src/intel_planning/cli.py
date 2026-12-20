@@ -205,7 +205,7 @@ def cmd_tune(args: argparse.Namespace) -> int:
     report = tune_markdown(
         content, profile=args.profile, required_headings=args.require_heading
     )
-    destination = Path(args.output) if args.output else source
+    destination = Path(args.output) if args.output else source.with_name(f"{source.stem}.tuned{source.suffix}")
     destination.parent.mkdir(parents=True, exist_ok=True)
     destination.write_text(report.tuned, encoding="utf-8")
     payload = report.to_dict()
