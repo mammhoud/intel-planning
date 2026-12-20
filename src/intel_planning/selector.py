@@ -245,10 +245,20 @@ def select_attributes(request: SelectionRequest) -> AttributeSelection:
     if not task:
         raise ValueError("task must be non-empty")
     combined = " ".join((task, *request.repository_signals)).casefold()
+    risk_context = " ".join((task, *request.changed_paths)).casefold()
     workflow, confidence, evidence = _workflow(task.casefold(), request.changed_paths, request.workflow)
-    risk, risk_reason = _risk(combined, request.risk)
+    risk, risk_reason = _risk(risk_context, request.risk)
     scope, scope_reason = _scope(task, request.changed_paths, request.scope)
     uncertainty, uncertainty_reason = _uncertainty(task, request.changed_paths, request.uncertainty)
+    valid_planning = {"micro", "quick", "standard", "deep", "critical"}
+    valid_tasking = {"atomic", "sequential", "parallel", "gated"}
+    valid_prompt = {"minimal", "standard", "comprehensive"}
+    if request.planning_profile and request.planning_profile not in valid_planning:
+        raise ValueError(f"unknown planning profile: {request.planning_profile}")
+    if request.tasking_profile and request.tasking_profile not in valid_tasking:
+        raise ValueError(f"unknown tasking profile: {request.tasking_profile}")
+    if request.prompt_profile and request.prompt_profile not in valid_prompt:
+        raise ValueError(f"unknown prompt profile: {request.prompt_profile}")
     suggested_planning, suggested_tasking = recommend_profiles(risk=risk, scope=scope, uncertainty=uncertainty)
     planning = request.planning_profile or suggested_planning
     tasking = request.tasking_profile or suggested_tasking
