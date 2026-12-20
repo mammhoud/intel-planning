@@ -2,24 +2,281 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Intel Planning benchmark run",
   "type": "object",
-  "required": ["schema_version", "run_id", "recorded_at", "repository", "commit", "feature", "profile", "model", "tokens", "requirements", "tasks", "blockers", "tests", "elapsed_seconds", "tool_calls"],
+  "required": [
+    "schema_version",
+    "run_id",
+    "recorded_at",
+    "repository",
+    "commit",
+    "feature",
+    "profile",
+    "model",
+    "tokens",
+    "requirements",
+    "tasks",
+    "blockers",
+    "tests",
+    "elapsed_seconds",
+    "tool_calls"
+  ],
   "properties": {
-    "schema_version": {"const": "1.0"},
-    "run_id": {"type": "string", "minLength": 1},
-    "recorded_at": {"type": "string", "format": "date-time"},
-    "repository": {"type": "string", "minLength": 1},
-    "commit": {"type": "string", "pattern": "^[0-9a-fA-F]{7,64}$"},
-    "feature": {"type": "string", "minLength": 1},
-    "profile": {"type": "string", "minLength": 1},
-    "model": {"type": "string", "minLength": 1},
-    "tokens": {"type": "object", "required": ["input", "output", "total"], "properties": {"input": {"type": "integer", "minimum": 0}, "output": {"type": "integer", "minimum": 0}, "total": {"type": "integer", "minimum": 0}}, "additionalProperties": false},
-    "requirements": {"type": "object", "required": ["in_scope", "verified"], "properties": {"in_scope": {"type": "integer", "minimum": 0}, "verified": {"type": "integer", "minimum": 0}}, "additionalProperties": false},
-    "tasks": {"type": "object", "required": ["planned", "verified", "reopened"], "properties": {"planned": {"type": "integer", "minimum": 0}, "verified": {"type": "integer", "minimum": 0}, "reopened": {"type": "integer", "minimum": 0}}, "additionalProperties": false},
-    "blockers": {"type": "object", "required": ["release_blocking"], "properties": {"release_blocking": {"type": "integer", "minimum": 0}}, "additionalProperties": false},
-    "tests": {"type": "object", "required": ["executed", "passed", "failed"], "properties": {"executed": {"type": "integer", "minimum": 0}, "passed": {"type": "integer", "minimum": 0}, "failed": {"type": "integer", "minimum": 0}}, "additionalProperties": false},
-    "elapsed_seconds": {"type": "number", "minimum": 0},
-    "tool_calls": {"type": "integer", "minimum": 0},
-    "notes": {"type": "string"}
+    "schema_version": {
+      "const": "1.0"
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "recorded_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "repository": {
+      "type": "string",
+      "minLength": 1
+    },
+    "commit": {
+      "type": "string",
+      "pattern": "^[0-9a-fA-F]{7,64}$"
+    },
+    "feature": {
+      "type": "string",
+      "minLength": 1
+    },
+    "profile": {
+      "type": "string",
+      "minLength": 1
+    },
+    "model": {
+      "type": "string",
+      "minLength": 1
+    },
+    "tokens": {
+      "type": "object",
+      "required": [
+        "input",
+        "output",
+        "total"
+      ],
+      "properties": {
+        "input": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "output": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "total": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "requirements": {
+      "type": "object",
+      "required": [
+        "in_scope",
+        "verified"
+      ],
+      "properties": {
+        "in_scope": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "verified": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "tasks": {
+      "type": "object",
+      "required": [
+        "planned",
+        "verified",
+        "reopened"
+      ],
+      "properties": {
+        "planned": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "verified": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "reopened": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "blockers": {
+      "type": "object",
+      "required": [
+        "release_blocking"
+      ],
+      "properties": {
+        "release_blocking": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "tests": {
+      "type": "object",
+      "required": [
+        "executed",
+        "passed",
+        "failed"
+      ],
+      "properties": {
+        "executed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "passed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "failed": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "elapsed_seconds": {
+      "type": "number",
+      "minimum": 0
+    },
+    "tool_calls": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "notes": {
+      "type": "string"
+    },
+    "context": {
+      "type": "object",
+      "properties": {
+        "inspected_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "included_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "omitted_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "recovered_items": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "quality": {
+      "type": "object",
+      "properties": {
+        "coverage_percent": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "regressions": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "escaped_defects": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "rework_iterations": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "cost": {
+      "type": "object",
+      "properties": {
+        "provider_cost_usd": {
+          "type": "number",
+          "minimum": 0
+        },
+        "measurement": {
+          "enum": [
+            "measured",
+            "estimated",
+            "unknown"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "cache": {
+      "type": "object",
+      "properties": {
+        "input_read_tokens": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "input_write_tokens": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "cache_busts": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "recovery": {
+      "type": "object",
+      "properties": {
+        "requested": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "restored": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "failures": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "execution": {
+      "type": "string",
+      "enum": [
+        "local",
+        "agent",
+        "parallel",
+        "hybrid"
+      ]
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    }
   },
   "additionalProperties": false
-}
+}\n
