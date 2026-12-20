@@ -2,9 +2,9 @@
 
 ## Unreleased
 
-### Documentation, brand, and product integrity
-- Standardized the Intel Planning positioning, visual identity, terminology, and installation guidance.
-- Added a brand system, follow-up roadmap, canonical documentation index, and repository mark.
+### Documentation and product integrity
+- Standardized product terminology and installation guidance.
+- Added a follow-up roadmap and canonical documentation index.
 - Corrected skill discovery CLI documentation and removed the unsupported forecast CLI example.
 - Replaced unsupported KPI actuals with Not measured and corrected token-efficiency units.
 - Clarified the actual AUTO-mode boundary and the distinction between instruction, script, package, and plugin behavior.
@@ -21,7 +21,7 @@
 
 ### Documentation and measurement
 - Rebuilt README with installation, command, architecture, and verification guidance.
-- Added numbered documentation set (00–11), including action logic, brand system, and follow-up roadmap, KPI definitions, benchmark protocol, security guidance, troubleshooting, and release gates.
+- Added numbered documentation set (00–11), including action logic and follow-up roadmap, KPI definitions, benchmark protocol, security guidance, troubleshooting, and release gates.
 - Added original SVG diagrams and conceptual UI/KPI mockups, clearly labelled as illustrative rather than captured runtime screenshots.
 - Added Ponytail-inspired minimum-sufficient engineering guidance without copying code or claiming its benchmark results.
 - Bumped Python and skill version to 0.3.0.
