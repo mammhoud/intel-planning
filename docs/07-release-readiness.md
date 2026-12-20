@@ -20,6 +20,9 @@ Python package:
 python -m pip install -e ".[dev]"
 python -m pytest
 python -m ruff check src scripts tests
+intel-planning profiles
+intel-planning evidence snapshot --repo-root . --paths <verified-source-paths> --output .intel-planning/evidence.json
+intel-planning evidence verify --repo-root . --manifest .intel-planning/evidence.json
 python -m build
 ```
 
@@ -40,6 +43,26 @@ Host integration:
 4. Verify no source writes occur during planning.
 5. Verify normal permissions still gate execution.
 6. Restart/reload and confirm no duplicate registrations or stale skill content.
+
+Evidence and project memory:
+
+```python
+from intel_planning.evidence import read_manifest
+from intel_planning.memory import ProjectMemory
+
+manifest = read_manifest(".intel-planning/evidence.json")
+memory = ProjectMemory()
+memory.remember_from_manifest(
+    "Document the reviewed implementation decision",
+    "Link the decision to the exact source evidence.",
+    manifest,
+    tags=["release-review"],
+)
+assert memory.verify()[0]
+assert memory.verify_against_manifest(".", manifest)[0]
+```
+
+Only reuse a stored decision after its memory chain and referenced source manifest verify against the current checkout. Hash matches do not replace tests, independent review, or release approval.
 
 ## 7.3 Release checklist
 
