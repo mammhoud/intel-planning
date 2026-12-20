@@ -1,44 +1,45 @@
 # Intel Planning for OpenCode V2
 
-This package provides a native OpenCode V2 server plugin and the bundled `intel-planning` skill.
+This package provides the OpenCode V2 plugin implementation and the bundled Intel Planning skill.
 
 ## Requirements
 
-- OpenCode 2.x with the V2 plugin API.
+- OpenCode with the V2 plugin API.
 - Bun runtime supported by the OpenCode installation.
-- No Python dependency for skill registration or slash commands. Python is required only for the optional Intel Planning CLI/package features.
+- Python is not required for plugin/skill registration. It is required only for the optional Python CLI and repository scripts.
 
-## Install from a local checkout
+## Install from this repository
 
-Add the local plugin directory to your project `opencode.json` or `opencode.jsonc`:
+The repository already contains the local plugin entrypoint at .opencode/plugins/intel-planning/index.ts. OpenCode automatically discovers local plugins placed in .opencode/plugins, so do not add this same local plugin path to opencode.json as well.
 
-```json
-{
-  "plugins": [
-    { "package": "./.opencode/plugins/intel-planning" }
-  ]
-}
-```
+When copying this adapter into another project, preserve both:
+- .opencode/plugins/intel-planning/index.ts
+- packages/opencode-plugin/src and its package metadata
 
-The repository includes a thin local entrypoint at `.opencode/plugins/intel-planning/index.ts` that re-exports this package implementation. When copying the adapter into another project, preserve both the local entrypoint directory and the `packages/opencode-plugin/` directory, or install this package from its published registry location once a release is available. Add the OpenCode plugin runtime dependency to `.opencode/package.json`:
+Add the runtime dependency to the target project's .opencode/package.json:
 
 ```json
 {
+  "private": true,
   "dependencies": {
     "@opencode/plugin": "2.6.3"
   }
 }
 ```
 
-Restart OpenCode after installing dependencies.
+Run bun install from the target project root and restart OpenCode. Confirm the plugin is loaded using the OpenCode logs and debug configuration. The version is intentionally pinned to the tested V2 SDK line; update it only with a corresponding typecheck and host-runtime test.
+
+## Install as a published package
+
+The package can be installed through the OpenCode plugin registry after a maintainer publishes a release. No registry publication is implied by the source checkout or GitHub release-artifact workflow.
 
 ## Commands
 
 | Command | Purpose |
 |---|---|
-| `/intel-plan` | Produce a quick, standard, or deep plan with approval gates |
-| `/intel-review` | Audit requirement coverage against code and tests |
-| `/intel-status` | Report progress, blockers, gates, and follow-ups |
+| /intel-plan | Produce a quick, standard, or deep plan with approval gates |
+| /intel-review | Audit requirement coverage against code and tests |
+| /intel-status | Report progress, blockers, gates, and follow-ups |
 
 The plugin also registers the bundled skill in OpenCode's skill registry.
 
