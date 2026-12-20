@@ -1,7 +1,7 @@
 # Skill: intel-planning
 
 - **Name:** intel-planning
-- **Version:** 0.2.0
+- **Version:** 0.3.0
 - **Repository:** https://github.com/mammhoud/intel-planning (branch `generic`) — single canonical source
 - **Replaces:** spec-plan-docs (fully merged; no delegate skill, no external instructions)
 
