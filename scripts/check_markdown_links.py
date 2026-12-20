@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Check repository-local Markdown links and image references."""
 from __future__ import annotations
-import argparse, re, sys
+import argparse
+import re
+import sys
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 

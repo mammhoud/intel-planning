@@ -1,7 +1,11 @@
 #!/usr/bin/env python3
 """Source-checkout Intel Planning orchestrator; execution modes remain manual."""
 from __future__ import annotations
-import argparse, json, re, subprocess, sys
+import argparse
+import json
+import re
+import subprocess
+import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 from _common import spec_root  # noqa: E402

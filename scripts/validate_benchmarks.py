@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Validate Intel Planning benchmark JSONL records against a versioned schema."""
 from __future__ import annotations
-import argparse, json, sys
+import argparse
+import json
+import sys
 from pathlib import Path
 from jsonschema import Draft202012Validator, FormatChecker
 
