@@ -10,7 +10,7 @@ import re
 import sys
 from pathlib import Path
 
-from .evidence import read_manifest, snapshot_files, verify_manifest, write_manifest
+from .evidence import manifest_digest, read_manifest, snapshot_files, verify_manifest, write_manifest
 from .profiles import PLANNING_PROFILES, TASKING_PROFILES
 
 
@@ -190,7 +190,7 @@ def cmd_profiles(args: argparse.Namespace) -> int:
     for item in PLANNING_PROFILES.values():
         print(f"- **{item.name}**: {item.purpose}. Use when: {item.use_when}")
         print(f"  Outputs: {', '.join(item.required_outputs)}")
-    print("\\n# Tasking profiles")
+    print("\n# Tasking profiles")
     for item in TASKING_PROFILES.values():
         print(f"- **{item.name}**: {item.purpose}. Use when: {item.use_when}")
         print(f"  Coordination: {item.coordination}")
@@ -206,7 +206,7 @@ def cmd_evidence(args: argparse.Namespace) -> int:
         )
         write_manifest(manifest, args.output)
         print(f"Wrote evidence manifest: {args.output}")
-        print(f"Manifest SHA-256: {__import__('intel_planning.evidence', fromlist=['manifest_digest']).manifest_digest(manifest)}")
+        print(f"Manifest SHA-256: {manifest_digest(manifest)}")
         return 0
     manifest = read_manifest(args.manifest)
     valid, findings = verify_manifest(root, manifest)
