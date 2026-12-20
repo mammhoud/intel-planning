@@ -73,3 +73,5 @@ These additions adopt design principles, not a Caveman runtime dependency or cop
 - Workflow blocks: each block declares trigger, lenses, steps, and exit evidence.
 - Evaluation: benchmark records separate provider-measured data from estimates and preserve correctness/rework signals.
 - Privacy: runtime telemetry and durable recovery remain blocked until storage, retention, access control, and opt-in contracts are reviewed.
+
+| FU-026 | P0 | Implemented, awaiting CI | Automatic attribute selection | Added deterministic selection of workflow, profiles, lenses and tags with explicit overrides, evidence, confidence, conservative fallbacks and mandatory review gates. |
