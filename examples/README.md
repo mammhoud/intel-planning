@@ -1,12 +1,12 @@
-# spec-plan-docs Examples
+# Examples
 
-This directory contains complete, lint-clean samples for the spec-plan-docs skill.
+This directory contains example planning artifacts. Example content demonstrates document shape and status semantics; it is not evidence of a live repository scan or a completed implementation in another project.
 
 | Example | Description |
-|---------|-------------|
-| `team-invitations/` | Full sample spec: usecase, analysis, plan, progress, docs-impact, agent-impact, skills-used, learning log |
+|---|---|
+| `team-invitations/` | Sample spec with use case, analysis, plan, impact, skills, progress, simulation, and follow-ups |
 
-Each example follows the artifact layout:
+## Artifact structure
 
 ```text
 <spec-slug>/
@@ -18,10 +18,11 @@ Each example follows the artifact layout:
 ├── docs-impact.md
 ├── skills-used.md
 ├── progress.md
-├── project-design.md     (DESIGN mode)
-├── simulation.md         (DESIGN mode)
+├── project-design.md
+├── simulation.md
+├── requirement-coverage.md
 ├── followups.md
 └── prompts/PL-###.md
 ```
 
-See `team-invitations/README.md` for the complete sample content.
+See [team-invitations/README.md](team-invitations/README.md) for the sample. Use [spec-template/](../spec-template/README.md) for a fresh feature.
