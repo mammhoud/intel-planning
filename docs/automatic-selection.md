@@ -64,6 +64,19 @@ Do not pass guesses as repository signals. A filename alone does not prove runti
 
 The selector supports workflow-matrix lenses plus requirements, provenance, recovery, compatibility, performance, and freshness. Unknown lens names fail validation. Full definitions remain in references/workflow-matrix.md.
 
+## Reading the selection report
+
+- `workflow` identifies the dominant change shape; inspect `evidence` when several workflow signals compete.
+- `risk`, `scope`, and `uncertainty` are separate dimensions. A multi-file task is not automatically cross-system, and a multi-file task is not automatically parallel.
+- `planning_profile` controls analysis depth, `tasking_profile` controls coordination, and `prompt_profile` controls hand-off detail. They must not be treated as synonyms.
+- `lenses` are the required inspection concerns. Workflow-required and high-risk safeguards remain selected even when an ordinary exclusion is supplied.
+- `tags` are derived metadata, not task status, owner, due date, or proof of completion.
+- `needs_review` is a stop-and-check signal, not a warning to ignore. Resolve missing facts before execution.
+
+## Review triggers
+
+Review is required when confidence is below the configured threshold, risk is high/critical, uncertainty is high, signals conflict, or an important repository fact is absent. Re-run selection after requirements, changed paths, risk, dependencies, or repository facts change. Invalidate prior approvals and verification that depend on the old selection.
+
 ## Limits
 
 The engine uses facts supplied by its caller. It does not crawl a repository, parse AST/call graphs, inspect manifests, run tests, or infer agent capabilities. The host must collect those facts and provide them as signals. No accuracy percentage is claimed until a labeled evaluation dataset and confusion-matrix report exist.
