@@ -2,6 +2,10 @@
 
 from .options import PlanOption, OptionComparison, compare_options
 from .timeline import HashChain, TimelineRecord, GENESIS_HASH
+from .evidence import snapshot_files, verify_manifest, manifest_digest
+from .memory import ProjectMemory
+from .profiles import (PlanningProfile, TaskingProfile, PLANNING_PROFILES, TASKING_PROFILES,
+                       get_planning_profile, get_tasking_profile, recommend_profiles)
 from .tags import validate_tags
 from .discovery import discover_skills
 from .predictive import Forecast, forecast
@@ -17,6 +21,17 @@ __all__ = [
     "OptionComparison",
     "compare_options",
     "HashChain",
+    "snapshot_files",
+    "verify_manifest",
+    "manifest_digest",
+    "ProjectMemory",
+    "PlanningProfile",
+    "TaskingProfile",
+    "PLANNING_PROFILES",
+    "TASKING_PROFILES",
+    "get_planning_profile",
+    "get_tasking_profile",
+    "recommend_profiles",
     "TimelineRecord",
     "GENESIS_HASH",
     "validate_tags",
