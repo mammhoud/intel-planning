@@ -10,7 +10,7 @@ VALID_LENSES = frozenset({
     "environment", "architecture", "dependency", "deprecation", "security",
     "data", "quality", "operations", "accessibility", "documentation", "cost",
     "context", "retrieval", "prompt", "evaluation", "privacy", "requirements",
-    "provenance", "recovery", "compatibility", "performance",
+    "provenance", "recovery", "compatibility", "performance", "freshness",
 })
 WORKFLOW_RULES = {
     "DEPRECATION": (r"\bdeprecat", r"\bretir", r"\bsunset\b", r"\bremove (?:the )?(?:legacy|old|deprecated)\b"),
