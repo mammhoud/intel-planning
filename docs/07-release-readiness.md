@@ -55,6 +55,10 @@ Host integration:
 - [ ] Release tag and checksums are created.
 - [ ] PyPI/npm publication is performed only after explicit maintainer approval.
 
-## 7.4 Current release state
+## 7.4 Automated GitHub release artifacts
+
+Pushing a version tag matching `v*` triggers `.github/workflows/release-artifacts.yml`. The workflow builds Python wheel and source distributions, packages the OpenCode plugin, generates `SHA256SUMS.txt`, attests the build provenance, and attaches artifacts to a GitHub Release. It does not publish to PyPI or npm. Review the tag, package contents, and release notes before creating a version tag.
+
+## 7.5 Current release state
 
 The adapter source and documentation are present in the repository, but a green CI run and a clean OpenCode host smoke test are required before calling the plugin production-verified. Do not publish or tag a stable release solely because files exist.

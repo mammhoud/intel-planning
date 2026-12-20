@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900"><title>OpenCode Intel Planning conceptual interface</title><desc>Conceptual illustration of a workspace, skill registry, and planning commands.</desc>
 <defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#101827"/><stop offset="1" stop-color="#17243a"/></linearGradient><linearGradient id="panel" x2="0" y2="1"><stop stop-color="#202f46"/><stop offset="1" stop-color="#172338"/></linearGradient></defs>
 <rect width="1600" height="900" rx="28" fill="url(#bg)"/><rect x="30" y="30" width="1540" height="840" rx="22" fill="#0c1422" stroke="#34465f" stroke-width="2"/>
 <rect x="30" y="30" width="1540" height="62" rx="22" fill="#172338"/><circle cx="64" cy="61" r="8" fill="#f87171"/><circle cx="92" cy="61" r="8" fill="#fbbf24"/><circle cx="120" cy="61" r="8" fill="#34d399"/><text x="800" y="68" fill="#dbeafe" font-family="Arial,sans-serif" font-size="22" text-anchor="middle">OpenCode · Intel Planning · Conceptual UI</text>

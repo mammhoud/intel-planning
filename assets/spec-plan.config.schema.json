@@ -16,25 +16,43 @@
     },
     "reserved_tags": {
       "type": "array",
-      "items": { "type": "string", "pattern": "^PL-\\d{3}$" },
+      "items": {
+        "type": "string",
+        "pattern": "^PL-\\d{3}$"
+      },
       "description": "Canonical tags that must not be redefined",
-      "default": ["PL-000"]
+      "default": [
+        "PL-000"
+      ]
     },
     "plan_exclude_dirs": {
       "type": "array",
-      "items": { "type": "string" },
+      "items": {
+        "type": "string"
+      },
       "description": "Directories excluded from plan placement",
-      "default": ["node_modules", ".git", "build", "dist"]
+      "default": [
+        "node_modules",
+        ".git",
+        "build",
+        "dist"
+      ]
     },
     "analysis_engine": {
       "type": "string",
-      "enum": ["skill-discovery", "graphify", "grep"],
+      "enum": [
+        "skill-discovery",
+        "graphify",
+        "grep"
+      ],
       "description": "Analysis engine to use",
       "default": "skill-discovery"
     },
     "skill_engine": {
       "type": "string",
-      "enum": ["skill-discovery"],
+      "enum": [
+        "skill-discovery"
+      ],
       "description": "Skill discovery engine",
       "default": "skill-discovery"
     },
@@ -47,6 +65,10 @@
       "type": "boolean",
       "description": "Require project-design.md + simulation.md in DESIGN mode",
       "default": true
+    },
+    "$schema": {
+      "type": "string",
+      "description": "Optional relative or absolute URI of this configuration schema."
     }
   },
   "additionalProperties": false
