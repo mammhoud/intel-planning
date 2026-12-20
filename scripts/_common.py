@@ -1,123 +1,82 @@
-"""Shared constants and discovery helpers for spec-plan-docs scripts."""
-
+"""Shared constants and discovery helpers for Intel Planning scripts."""
 from __future__ import annotations
-
 import json
-import os
 import subprocess
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any
 
-# Base directory of this skill (scripts/ is a child)
 SKILL_DIR = Path(__file__).resolve().parent.parent
 SCRIPTS_DIR = SKILL_DIR / "scripts"
 REFERENCES_DIR = SKILL_DIR / "references"
 EXAMPLES_DIR = SKILL_DIR / "examples"
 ASSETS_DIR = SKILL_DIR / "assets"
-
-# Default docs root candidates (in priority order)
-DOCS_ROOT_CANDIDATES = [
-    "docs/plans",
-    "docs/plan",
-    "docs/specs",
-    "docs",
-]
-
-# Reserved PL-000 tag is plan-level only
+DOCS_ROOT_CANDIDATES = ["docs/plans", "docs/plan", "docs/specs", "docs"]
 RESERVED_TAGS = {"PL-000"}
-
-# Default tag prefix
 TAG_PREFIX = "PL-"
-
 
 def find_docs_root(repo_root: Path | str = Path.cwd()) -> Path:
     """Return the first existing docs root candidate under repo_root."""
     root = Path(repo_root).resolve()
-    for cand in DOCS_ROOT_CANDIDATES:
-        p = root / cand
-        if p.is_dir():
-            return p
-    # Fall back to docs/ if none of the candidates exist
+    for candidate in DOCS_ROOT_CANDIDATES:
+        path = root / candidate
+        if path.is_dir():
+            return path
     return root / "docs"
-
 
 def spec_root(repo_root: Path | str = Path.cwd(), feature: str | None = None) -> Path:
     """Return the spec root directory, optionally for a feature slug."""
     root = find_docs_root(repo_root)
-    if feature:
-        return root / "specs" / feature
-    return root / "specs"
+    return root / "specs" / feature if feature else root / "specs"
 
-
-def load_config(repo_root: Path | str = Path.cwd()) -> Dict[str, Any]:
+def load_config(repo_root: Path | str = Path.cwd()) -> dict[str, Any]:
     """Load optional .spec-plan.json config from repo root."""
-    cfg = Path(repo_root).resolve() / ".spec-plan.json"
-    if cfg.is_file():
+    path = Path(repo_root).resolve() / ".spec-plan.json"
+    if path.is_file():
         try:
-            return json.loads(cfg.read_text())
-        except json.JSONDecodeError:
+            value = json.loads(path.read_text(encoding="utf-8"))
+            return value if isinstance(value, dict) else {}
+        except (OSError, json.JSONDecodeError):
             return {}
     return {}
 
-
-def run_cmd(cmd: List[str], cwd: Path | str = None) -> subprocess.CompletedProcess:
-    """Run a command and return the CompletedProcess (never raise)."""
-    return subprocess.run(cmd, cwd=str(cwd) if cwd else None,
-                          capture_output=True, text=True)
-
+def run_cmd(cmd: list[str], cwd: Path | str | None = None) -> subprocess.CompletedProcess:
+    """Run a command and return its result, including a safe missing-command result."""
+    try:
+        return subprocess.run(cmd, cwd=str(cwd) if cwd else None, capture_output=True, text=True, check=False)
+    except OSError as exc:
+        return subprocess.CompletedProcess(cmd, 127, "", str(exc))
 
 def git_status(repo_root: Path | str = Path.cwd()) -> str:
-    """Return git status short output, or empty string if not a repo."""
-    r = run_cmd(["git", "status", "--short"], cwd=repo_root)
-    return r.stdout.strip()
-
+    """Return git status short output, or empty string if unavailable."""
+    return run_cmd(["git", "status", "--short"], cwd=repo_root).stdout.strip()
 
 def git_log(repo_root: Path | str = Path.cwd(), n: int = 5) -> str:
-    """Return recent git log, or empty string if not a repo."""
-    r = run_cmd(["git", "log", "--oneline", f"-{n}"], cwd=repo_root)
-    return r.stdout.strip()
-
+    """Return recent git log, or empty string if unavailable."""
+    return run_cmd(["git", "log", "--oneline", f"-{n}"], cwd=repo_root).stdout.strip()
 
 def rg_search(pattern: str, path: Path | str = None, include: str = None) -> str:
-    """Run ripgrep search, return stdout or empty string."""
+    """Run ripgrep search and return stdout or an empty string."""
     cmd = ["rg", pattern]
-    if include:
-        cmd.extend(["-g", include])
-    if path:
-        cmd.append(str(path))
-    r = run_cmd(cmd)
-    return r.stdout.strip()
+    if include: cmd.extend(["-g", include])
+    if path: cmd.append(str(path))
+    return run_cmd(cmd).stdout.strip()
 
-
-def find_agents_md(repo_root: Path | str = Path.cwd()) -> List[Path]:
-    """Find all AGENTS.md / CLAUDE.md files under repo_root (excluding node_modules)."""
+def find_agents_md(repo_root: Path | str = Path.cwd()) -> list[Path]:
+    """Find instruction files while skipping generated and vendor trees."""
     root = Path(repo_root).resolve()
-    found: List[Path] = []
-    for p in root.rglob("AGENTS.md"):
-        if "node_modules" in p.parts or ".git" in p.parts:
-            continue
-        found.append(p)
-    for p in root.rglob("CLAUDE.md"):
-        if "node_modules" in p.parts or ".git" in p.parts:
-            continue
-        found.append(p)
-    return sorted(found)
+    ignored = {".git", "node_modules", ".venv", "venv", "dist", "build", "__pycache__"}
+    return sorted({p for name in ("AGENTS.md", "CLAUDE.md") for p in root.rglob(name) if not any(part in ignored for part in p.parts)})
 
+def find_skills_installed(skills_dir: Path | str = None) -> list[Path]:
+    """List skills below an explicit root, also accepting a root containing SKILL.md.
 
-def find_skills_installed(skills_dir: Path | str = None) -> List[Path]:
-    """List installed skill directories under ~/.agents/skills/."""
-    if skills_dir is None:
-        skills_dir = Path.home() / ".agents" / "skills"
-    else:
-        skills_dir = Path(skills_dir)
-    if not skills_dir.is_dir():
-        return []
-    return sorted([d for d in skills_dir.iterdir() if d.is_dir() and (d / "SKILL.md").is_file()])
+    This supports both a skills collection directory and one direct skill directory.
+    It never crawls parent directories or assumes that a parent belongs to the workspace.
+    """
+    root = Path(skills_dir).expanduser() if skills_dir is not None else Path.home() / ".agents" / "skills"
+    if not root.is_dir(): return []
+    candidates = [root] if (root / "SKILL.md").is_file() else []
+    candidates.extend(child for child in root.iterdir() if child.is_dir() and (child / "SKILL.md").is_file())
+    return sorted({path.resolve() for path in candidates})
 
-
-__all__ = [
-    "SKILL_DIR", "SCRIPTS_DIR", "REFERENCES_DIR", "EXAMPLES_DIR", "ASSETS_DIR",
-    "DOCS_ROOT_CANDIDATES", "RESERVED_TAGS", "TAG_PREFIX",
-    "find_docs_root", "spec_root", "load_config", "run_cmd",
-    "git_status", "git_log", "rg_search", "find_agents_md", "find_skills_installed",
-]
+__all__ = ["SKILL_DIR", "SCRIPTS_DIR", "REFERENCES_DIR", "EXAMPLES_DIR", "ASSETS_DIR", "DOCS_ROOT_CANDIDATES", "RESERVED_TAGS", "TAG_PREFIX", "find_docs_root", "spec_root", "load_config", "run_cmd", "git_status", "git_log", "rg_search", "find_agents_md", "find_skills_installed"]
