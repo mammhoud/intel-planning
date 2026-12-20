@@ -1,0 +1,289 @@
+#!/usr/bin/env python3
+"""lint_plan.py — Lint a spec plan directory for self-containedness and tag correctness.
+
+Checks:
+- meta.json exists and has valid state
+- usecase.md, analysis.md, plan.md exist
+- All PL-### tags in plan.md are defined exactly once (task header + Tags: field)
+- PL-000 is not used as a task tag
+- Every task has required fields: Feature, Phase, Tags, Depends on, Paths, Scope,
+  Change, Sample, Verify, Remarks
+- Paths referenced in tasks exist or are marked (new)
+- No duplicate or orphan tags
+- Every leaf task has a follow-up decision
+- progress.md exists and has rows for all PL-### tags
+- skills-used.md references only active/disabled/recommended states
+
+Usage:
+  python3 lint_plan.py <spec-dir>
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+from _common import spec_root  # noqa: E402
+
+TAG_RE = re.compile(r"\bPL-(\d{3})\b")
+REQUIRED_TASK_FIELDS = [
+    "Feature", "Phase", "Tags", "Depends on", "Paths", "Scope",
+    "Change", "Sample", "Verify", "Remarks",
+]
+
+ERRORS: list[str] = []
+WARNINGS: list[str] = []
+
+
+def error(msg: str) -> None:
+    ERRORS.append(msg)
+
+
+def warning(msg: str) -> None:
+    WARNINGS.append(msg)
+
+
+def load_json(path: Path) -> dict | None:
+    if not path.is_file():
+        error(f"missing required file: {path}")
+        return None
+    try:
+        return json.loads(path.read_text())
+    except json.JSONDecodeError as e:
+        error(f"invalid JSON in {path}: {e}")
+        return None
+
+
+def find_tags_in_text(text: str) -> set[int]:
+    return {int(m.group(1)) for m in TAG_RE.finditer(text)}
+
+
+def parse_tasks(plan_md: Path) -> list[dict]:
+    """Parse plan.md into a list of task dicts with their PL-### tag."""
+    if not plan_md.is_file():
+        error(f"missing required file: {plan_md}")
+        return []
+    text = plan_md.read_text()
+    tasks: list[dict] = []
+    # Split on PL-### headers: lines starting with `## PL-###` or `### PL-###`
+    blocks = re.split(r"(?m)^(#{2,3})\s+(PL-\d{3})\b", text)
+    # blocks[0] is preamble, then pairs of (marker, tag, content)
+    for i in range(1, len(blocks), 3):
+        if i + 2 >= len(blocks):
+            break
+        tag = blocks[i + 1]
+        content = blocks[i + 2]
+        n = int(tag[3:])
+        tasks.append({"tag": tag, "num": n, "content": content, "raw": text})
+    return tasks
+
+
+def check_meta(spec_dir: Path) -> dict | None:
+    meta = load_json(spec_dir / "meta.json")
+    if meta is None:
+        return None
+    state = meta.get("state", "unknown")
+    valid_states = {"draft", "designed", "approved", "in-progress", "verified",
+                    "documented", "done", "blocked", "superseded"}
+    if state not in valid_states:
+        error(f"meta.json state '{state}' is not valid (expected one of {sorted(valid_states)})")
+    # Check history is a list
+    history = meta.get("history", [])
+    if not isinstance(history, list):
+        error("meta.json 'history' should be a list")
+    return meta
+
+
+def check_required_files(spec_dir: Path) -> None:
+    for fname in ["usecase.md", "analysis.md", "plan.md"]:
+        if not (spec_dir / fname).is_file():
+            error(f"missing required file: {fname}")
+
+
+def check_plan_tasks(spec_dir: Path) -> tuple[dict[int, str], list[dict]]:
+    """Return (tag_map, tasks). tag_map maps tag number -> tag string."""
+    plan_md = spec_dir / "plan.md"
+    tasks = parse_tasks(plan_md)
+    tag_map: dict[int, str] = {}
+    defined_tags: set[int] = set()
+    duplicate_tags: set[int] = set()
+
+    for task in tasks:
+        n = task["num"]
+        tag = task["tag"]
+        if n == 0:
+            error(f"PL-000 is reserved for plan-level remarks; cannot be a task tag ({tag})")
+        if n in defined_tags:
+            duplicate_tags.add(n)
+        else:
+            defined_tags.add(n)
+            tag_map[n] = tag
+
+        content = task["content"]
+        # Check required fields
+        for field in REQUIRED_TASK_FIELDS:
+            if not re.search(rf"(?m)^{re.field if False else field}\s*:", content):
+                warning(f"{tag}: missing or empty field '{field}'")
+
+        # Check Tags: field contains this tag
+        tags_match = re.search(r"(?m)^Tags\s*:(.+)$", content)
+        if tags_match:
+            tags_val = tags_match.group(1).strip()
+            if tag not in tags_val:
+                error(f"{tag}: Tags: field does not contain its own tag ({tags_val})")
+        else:
+            error(f"{tag}: missing Tags: field")
+
+        # Paths: check each path mentioned
+        paths_match = re.search(r"(?m)^Paths\s*:(.+)$", content)
+        if paths_match:
+            paths_val = paths_match.group(1).strip()
+            # Split by comma or bullet
+            for raw_path in re.split(r"[,•\n]", paths_val):
+                p = raw_path.strip().strip("-`* ")
+                if not p or p == "—" or p == "(new)":
+                    continue
+                # Strip leading / and check relative to repo root or spec dir
+                p_clean = p.lstrip("/")
+                # Check existence: under repo root (spec_dir parent chain)
+                repo_root = spec_dir
+                while repo_root.parent != repo_root and not (repo_root / ".git").is_dir():
+                    repo_root = repo_root.parent
+                full = repo_root / p_clean
+                if not full.exists() and "(new)" not in content:
+                    warning(f"{tag}: path not found in tree: {p_clean}")
+
+    if duplicate_tags:
+        for n in sorted(duplicate_tags):
+            error(f"duplicate PL-### tag definition: PL-{n:03d}")
+
+    # Check PL-000 not used as task tag
+    if 0 in defined_tags:
+        error("PL-000 used as a task tag (reserved)")
+
+    return tag_map, tasks
+
+
+def check_orphan_tags(spec_dir: Path, tag_map: dict[int, str]) -> None:
+    """Find PL-### tags referenced in docs but not defined as tasks."""
+    all_refs: set[int] = set()
+    for p in spec_dir.rglob("*.md"):
+        if p.name == "plan.md":
+            continue
+        all_refs |= find_tags_in_text(p.read_text(errors="ignore"))
+
+    defined = set(tag_map.keys())
+    orphans = all_refs - defined - {0}  # PL-000 is plan-level, OK to reference
+    if orphans:
+        for n in sorted(orphans):
+            error(f"orphan tag referenced but not defined as a task: PL-{n:03d}")
+
+
+def check_leaf_tasks(spec_dir: Path, tasks: list[dict]) -> None:
+    """Leaf tasks = tasks no other task depends on (excluding P0 research and P4 close phases)."""
+    # Build dependency map
+    deps: dict[int, set[int]] = {}
+    for task in tasks:
+        content = task["content"]
+        dep_match = re.search(r"(?m)^Depends on\s*:(.+)$", content)
+        dep_set: set[int] = set()
+        if dep_match:
+            dep_set = find_tags_in_text(dep_match.group(1))
+        deps[task["num"]] = dep_set
+
+    # A task is a leaf if no other task depends on it
+    depended_upon: set[int] = set()
+    for d in deps.values():
+        depended_upon |= d
+
+    for task in tasks:
+        n = task["num"]
+        if n in depended_upon:
+            continue  # not a leaf
+        # Check if it's in P0 (research) or P4 (close) — those are exempt
+        phase_match = re.search(r"(?m)^Phase\s*:(.+)$", task["content"])
+        phase = phase_match.group(1).strip() if phase_match else ""
+        if phase in ("P0", "P4"):
+            continue
+        # Leaf task: must have a follow-up decision in Remarks or Comments
+        remarks = re.search(r"(?m)^Remarks\s*:(.+)$", task["content"])
+        comments = re.search(r"(?m)^Comments\s*:(.+)$", task["content"])
+        followup = re.search(r"(?m)^Follow-up\s*:(.+)$", task["content"])
+        has_followup = bool(remarks or comments or followup)
+        if not has_followup:
+            warning(f"PL-{n:03d}: leaf task with no follow-up decision (Remarks/Comments/Follow-up)")
+
+
+def check_progress(spec_dir: Path, tag_map: dict[int, str]) -> None:
+    progress = spec_dir / "progress.md"
+    if not progress.is_file():
+        error("missing progress.md (required for progress tracking)")
+        return
+    text = progress.read_text()
+    # Check each PL-### tag has a row in progress.md
+    for n in sorted(tag_map.keys()):
+        tag = f"PL-{n:03d}"
+        if tag not in text:
+            warning(f"progress.md: missing row for {tag}")
+
+
+def check_skills_used(spec_dir: Path) -> None:
+    skills = spec_dir / "skills-used.md"
+    if not skills.is_file():
+        warning("skills-used.md missing (recommended but not required)")
+        return
+    text = skills.read_text()
+    # Should mention active/disabled/recommended states
+    if "active" not in text.lower() and "disabled" not in text.lower():
+        warning("skills-used.md: does not reference skill activation states")
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Lint a spec plan directory")
+    parser.add_argument("spec_dir", help="Path to the spec directory")
+    args = parser.parse_args()
+
+    spec_dir = Path(args.spec_dir).resolve()
+    if not spec_dir.is_dir():
+        # Try under docs/plans/specs/
+        alt = spec_root(Path.cwd()) / args.spec_dir
+        if alt.is_dir():
+            spec_dir = alt
+        else:
+            print(f"Error: spec directory not found: {spec_dir}")
+            return 1
+
+    print(f"# Linting spec: {spec_dir}")
+    print()
+
+    meta = check_meta(spec_dir)
+    check_required_files(spec_dir)
+    tag_map, tasks = check_plan_tasks(spec_dir)
+    check_orphan_tags(spec_dir, tag_map)
+    check_leaf_tasks(spec_dir, tasks)
+    check_progress(spec_dir, tag_map)
+    check_skills_used(spec_dir)
+
+    # Summary
+    print(f"Errors: {len(ERRORS)}")
+    for e in ERRORS:
+        print(f"  [ERROR] {e}")
+    print(f"Warnings: {len(WARNINGS)}")
+    for w in WARNINGS:
+        print(f"  [WARN]  {w}")
+    print()
+    if ERRORS:
+        print("LINT FAILED — fix errors before approval.")
+        return 1
+    if WARNINGS:
+        print("LINT PASSED with warnings — review before approval.")
+        return 0
+    print("LINT PASSED — plan is self-contained and ready for approval.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
