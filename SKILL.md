@@ -137,6 +137,9 @@ The `DESIGN` mode produces a complete simulation of the project: Planned vs Impl
 
 ## Recommended skills for documentation & spec projects
 
+> The names below describe useful capability categories. They are not verified package identifiers or a promise that a skill is installed. Use the discovery workflow and verify the exact source, owner, license, and compatibility before suggesting installation.
+
+
 | Skill | Domain | Why relevant |
 |---|---|---|
 | documentation-writer | Technical documentation (Diátaxis) | Writing/enhancing docs under docs root |
