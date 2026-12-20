@@ -106,11 +106,10 @@ from intel_planning.memory import ProjectMemory
 
 manifest = read_manifest(".intel-planning/feature.evidence.json")
 memory = ProjectMemory()
-memory.remember(
+memory.remember_from_manifest(
     "Keep the existing API error response format",
     "Known clients depend on this contract.",
-    evidence_manifest_sha256=manifest_digest(manifest),
-    source_hashes={item["path"]: item["sha256"] for item in manifest["files"]},
+    manifest,
     tags=["api", "compatibility"],
 )
 ```
