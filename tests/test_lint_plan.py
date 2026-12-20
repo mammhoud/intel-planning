@@ -59,3 +59,51 @@ def test_lint_minimal_spec(tmp_path, capsys):
     exit_code = lint.main([str(spec)])
     out = capsys.readouterr().out
     assert "PL-001" in out or exit_code == 0
+
+
+def test_deprecation_date_order_and_replacement_validation(capsys):
+    """Deprecation metadata must have coherent dates and a real replacement task."""
+    lint = load_lint_module()
+    lint.ERRORS.clear()
+    lint.WARNINGS.clear()
+    tasks = [
+        {
+            "tag": "PL-001",
+            "content": (
+                "Lifecycle: deprecated\n"
+                "Tags: PL-001, deprecated\n"
+                "Announced at: 2026-12-10\n"
+                "Effective from: 2026-12-01\n"
+                "Removal on: 2027-01-01\n"
+                "Last verified at: 2026-12-20\n"
+                "Deprecation source: ADR-001\n"
+                "Replacement: PL-999\n"
+                "Deprecation reason: replaced by new contract\n"
+            ),
+        }
+    ]
+    lint.check_task_deprecations(tasks)
+    output = " ".join(lint.ERRORS)
+    assert "Effective from precedes Announced at" in output
+    assert "replacement task 'PL-999' is not defined" in output
+
+
+def test_deprecation_lifecycle_requires_removal_evidence():
+    """A removed lifecycle must carry evidence and the lifecycle tag."""
+    lint = load_lint_module()
+    lint.ERRORS.clear()
+    lint.WARNINGS.clear()
+    lint.check_task_deprecations([{
+        "tag": "PL-001",
+        "content": (
+            "Lifecycle: removed\n"
+            "Tags: PL-001, removed\n"
+            "Announced at: 2026-01-01\n"
+            "Effective from: 2026-01-02\n"
+            "Removal on: 2026-01-03\n"
+            "Last verified at: 2026-12-20\n"
+            "Deprecation source: ADR-001\n"
+            "Deprecation reason: feature retired\n"
+        ),
+    }])
+    assert any("requires Removal evidence" in item for item in lint.ERRORS)
