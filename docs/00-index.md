@@ -21,7 +21,6 @@ Intel Planning is an evidence-driven planning and delivery toolkit for coding ag
 | Prepare a release | [07. Release readiness](07-release-readiness.md) |
 | Diagnose setup issues | [08. Troubleshooting](08-troubleshooting.md) |
 | Understand workflow logic and gates | [09. Action logic](09-action-logic.md) |
-| Apply product identity consistently | [10. Brand system](10-brand-system.md) |
 | Track recommendations and next steps | [11. Follow-up roadmap](11-follow-up-roadmap.md) |
 
 ## Supporting guides
