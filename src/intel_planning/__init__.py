@@ -4,7 +4,7 @@ from .options import PlanOption, OptionComparison, compare_options
 from .timeline import HashChain, TimelineRecord, GENESIS_HASH
 from .evidence import snapshot_files, verify_manifest, manifest_digest
 from .memory import ProjectMemory
-from .result_tuning import ResultTuner, TuningReport, TuningIssue, TUNING_PROFILES, tune_markdown
+from .result_tuning import (ResultTuner, TuningProfile, TuningReport, TuningIssue, TUNING_PROFILES, tune_markdown)
 from .profiles import (PlanningProfile, TaskingProfile, PLANNING_PROFILES, TASKING_PROFILES,
                        get_planning_profile, get_tasking_profile, recommend_profiles)
 from .tags import validate_tags
@@ -19,6 +19,7 @@ from .mcp.router import list_presets, install_preset
 
 __all__ = [
     "ResultTuner",
+    "TuningProfile",
     "TuningReport",
     "TuningIssue",
     "TUNING_PROFILES",
