@@ -208,7 +208,7 @@ A changed or missing file makes verification fail. Re-run the relevant analysis 
 ```python
 from pathlib import Path
 
-from intel_planning.evidence import manifest_digest, read_manifest
+from intel_planning.evidence import read_manifest
 from intel_planning.memory import ProjectMemory
 
 manifest = read_manifest(".intel-planning/email-validation.evidence.json")
@@ -351,7 +351,7 @@ memory.remember_from_manifest(
     tags=["timeline", "integrity"],
 )
 Path(".intel-planning/project-memory.jsonl").write_text(
-    memory.to_jsonl() + "\\n", encoding="utf-8"
+    memory.to_jsonl() + "\n", encoding="utf-8"
 )
 
 loaded = ProjectMemory.from_jsonl(
@@ -359,9 +359,10 @@ loaded = ProjectMemory.from_jsonl(
 )
 valid, reason = loaded.verify()
 assert valid, reason
+assert loaded.verify_against_manifest(".", manifest)[0]
 ```
 
-Project memory is explicit decision history, not automatic chat capture. Verify its hash chain and re-check the referenced evidence manifest before reusing a decision against a newer checkout.
+Project memory is explicit decision history, not automatic chat capture. Verify its hash chain and call verify_against_manifest(root, manifest) to re-check the referenced source files before reusing a decision against a newer checkout.
 
 ### Select planning and tasking profiles
 
