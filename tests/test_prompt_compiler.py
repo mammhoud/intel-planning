@@ -4,7 +4,7 @@ from intel_planning.prompt_compiler import PromptCompiler
 from intel_planning.workflow_blocks import WORKFLOW_BLOCKS, get_workflow_block
 
 def test_compiler_keeps_required_sections_and_omits_optional_context():
-    result = PromptCompiler(max_characters=180).compile(
+    result = PromptCompiler(max_characters=150).compile(
         "Implement a bounded change", context="x" * 500,
         constraints=["Preserve authorization"],
         acceptance=["Unauthorized access remains rejected"],
