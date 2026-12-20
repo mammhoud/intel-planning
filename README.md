@@ -28,6 +28,7 @@ Engineering work often loses the thread between a request, its requirements, the
 - **Delivery visibility:** track task status, blockers, verification evidence, and follow-ups.
 - **Audit signals:** create SHA-256 hash-chained timelines while clearly documenting their integrity limits.
 - **Agent integration:** expose planning commands through an OpenCode V2 plugin and a portable skill.
+- **Result refinement:** tune generated artifacts with deterministic cleanup, configurable structural checks, and machine-readable findings before approval.
 
 ## Architecture at a glance
 
@@ -35,7 +36,7 @@ Engineering work often loses the thread between a request, its requirements, the
 |---|---|---|
 | Portable skill | Agent workflow, policies, artifacts, approval gates | `SKILL.md` |
 | OpenCode V2 adapter | Skill registration and slash-command prompts | `packages/opencode-plugin/` |
-| Python library | Options, tags, discovery, timelines, forecasts, diagrams | `src/intel_planning/` |
+| Python library | Options, tags, discovery, timelines, forecasts, diagrams, result tuning | `src/intel_planning/` |
 | Repository scripts | Discovery, linting, tagging, design and spec operations | `scripts/` |
 | Templates and examples | Repeatable planning artifacts | `spec-template/`, `examples/` |
 
@@ -293,6 +294,47 @@ flowchart TD
   K -->|Yes| F
   K -->|No| L[Focused implementation and verification]
 ```
+
+## Tune generated results before approval
+
+The result tuner adds a controlled post-generation pass for plans, analyses, reviews, and documentation. It has three profiles:
+
+| Profile | What it changes or checks |
+|---|---|
+| `minimal` | Normalize line endings, trailing spaces, and excessive blank lines |
+| `standard` | Minimal cleanup plus exact duplicate-bullet removal and placeholder warnings |
+| `strict` | Standard cleanup plus errors for missing required headings and unresolved TODO/TBD/FIXME markers |
+
+The CLI preserves the original file and writes a sibling `.tuned.md` file unless `--output` is supplied:
+
+```bash
+intel-planning tune docs/plans/specs/payment/plan.md \
+  --profile strict \
+  --require-heading "Requirements" \
+  --require-heading "Acceptance Criteria" \
+  --require-heading "Verification" \
+  --report .intel-planning/plan-tuning-report.json
+```
+
+Use the API when an agent needs to inspect findings before writing the result:
+
+```python
+from pathlib import Path
+from intel_planning.result_tuning import ResultTuner
+
+source = Path("plan.md")
+report = ResultTuner(
+    "strict", required_headings=["Requirements", "Acceptance Criteria", "Verification"]
+).tune(source.read_text(encoding="utf-8"))
+
+if report.passed:
+    Path("plan.tuned.md").write_text(report.tuned, encoding="utf-8")
+else:
+    for issue in report.issues:
+        print(issue.severity, issue.code, issue.message)
+```
+
+Tuning is deterministic formatting and structural review, not semantic rewriting. It never invents missing content or replaces plan lint, evidence verification, or human approval.
 
 ## Quick examples
 
