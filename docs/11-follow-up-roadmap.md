@@ -15,7 +15,7 @@
 
 | ID | Priority | Status | Area | Outcome / remaining work |
 |---|---|---|---|---|
-| FU-001 | P0 | Blocked | Governance | GitHub reports the repository as public. Confirm intended visibility before changing it. A trusted full-history secret scan is still required. |
+| FU-001 | P0 | Blocked | Governance | GitHub reports the repository as public. Confirm intended visibility before changing it. A full-history Gitleaks workflow is now configured; its result must pass before this item can close. |
 | FU-002 | P1 | Implemented, awaiting CI | Skill integrity | CI byte-compares canonical and bundled skill files; regression test added. |
 | FU-003 | P1 | Implemented, awaiting CI | Python packaging | Wheel-safe intake/init/status commands have a clean-install CI smoke test. Repository script modes clearly report source-checkout requirements. |
 | FU-004 | P1 | Implemented, awaiting CI | CLI correctness | ANALYZE forwarding fixed; PLAN/DESIGN/REFINE/AUTO dispatch corrected; EXECUTE validates PL-###. |
