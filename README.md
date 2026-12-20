@@ -98,6 +98,117 @@ python -m ruff check src scripts tests
 
 The source checkout is the recommended route for repository scripts and templates. The wheel packaging boundary is documented in [release readiness](docs/07-release-readiness.md).
 
+## Planning profiles
+
+Intel Planning supports three risk-based planning profiles. Choose the smallest profile that can cover the change safely. The profile controls the depth of discovery and the expected planning artifacts; it does not lower the acceptance or verification standard.
+
+| Profile | Choose it when | Expected planning output | Typical analysis depth |
+|---|---|---|---|
+| `quick` | One bounded, low-risk change with known paths and limited uncertainty | Short task brief, ordered tasks, acceptance checks, focused verification, and an explicit gap list | Relevant instructions, narrow searches, affected files and symbols |
+| `standard` | A cross-file feature, moderate uncertainty, or several related components | Structured spec artifacts, requirement-to-task traceability, focused impact analysis, dependencies, risks, and useful diagrams | Relevant project areas, integrations, dependencies, tests, and documentation |
+| `deep` | Security-sensitive work, data migrations, architecture changes, broad integrations, or high uncertainty | Standard artifacts plus option comparison, deeper risk analysis, simulation, staged verification, and decision records | Broader architecture and dependency analysis, alternatives, failure modes, and rollout concerns |
+
+A long prompt does not automatically require `deep`. Select by scope, uncertainty, and impact. Escalate when repository evidence reveals that the initial profile is insufficient.
+
+### Quick Plan: what it does
+
+Quick Plan is a scope-controlled workflow for a small change. It reduces unnecessary discovery and documentation, not engineering safeguards.
+
+1. **Confirm the task boundary.** Restate the requested behavior, what is in scope, and what must remain unchanged.
+2. **Capture a small baseline.** Record the current branch, base commit, and dirty working-tree state before planning.
+3. **Inspect only relevant context.** Read root instructions and the nested `AGENTS.md` or `CLAUDE.md` files governing the affected paths. Search for the relevant route, function, component, or test rather than dumping the repository.
+4. **Identify the smallest affected surface.** List verified files and symbols. Mark files that do not exist yet as `(new)`; never invent paths.
+5. **Write actionable tasks.** Each task states the requirement, intended change, target path, and verification. Use stable `REQ-###` and `PL-###` identifiers when the spec workflow requires them.
+6. **Define observable acceptance checks.** State what must pass and what must not regress. Include focused tests or a justified reason why a test is not applicable.
+7. **Record gaps and risks.** Make unknowns, assumptions, blockers, and excluded work visible instead of silently treating them as solved.
+8. **Stop at the approval gate.** Planning does not authorize source edits. The plan must pass the applicable lint and receive human approval before implementation.
+
+Quick Plan deliberately avoids full architecture simulations, broad dependency inventories, multiple option matrices, and large Gantt diagrams when they add no decision value. If a change touches multiple subsystems, sensitive data, migrations, authorization boundaries, or uncertain integrations, escalate to `standard` or `deep`.
+
+### Quick Plan example: fix API email validation
+
+**Request:** Reject malformed email addresses in an existing user API endpoint without changing the response contract for valid requests.
+
+**Illustrative scope** (the actual paths must be confirmed in the target repository):
+
+| Area | Inspect | Expected result |
+|---|---|---|
+| API endpoint | Existing request handler | Invalid input is rejected consistently |
+| Validation schema | Current email field definition | Validation follows the project's existing conventions |
+| API tests | Existing endpoint test module | Valid and invalid cases are covered |
+
+**Example plan output:**
+
+```text
+Decision: Use Quick Plan
+Reason: One bounded validation change; affected endpoint and tests are known.
+
+REQ-001: The endpoint must reject malformed email addresses.
+PL-001: Inspect current endpoint and validation behavior.
+PL-002: Add or correct validation using the existing project convention.
+PL-003: Add tests for valid, malformed, missing, and boundary inputs.
+PL-004: Run the focused test module and record the result.
+
+Acceptance:
+- A valid email follows the existing successful response path.
+- A malformed email is rejected using the existing error format.
+- Missing input follows the documented required-field behavior.
+- Existing endpoint tests continue to pass.
+
+Risks:
+- Do not change unrelated registration or authentication behavior.
+- Check whether clients depend on the current error response shape.
+
+Gaps:
+- Confirm the real endpoint, schema, and test paths before implementation.
+- Record any uncovered compatibility behavior.
+```
+
+The paths above are intentionally described by role, not presented as verified repository paths. A real plan must discover and cite the actual paths and symbols before assigning implementation tasks.
+
+### When Quick should escalate
+
+Escalate the profile if discovery finds any of the following:
+
+- The change crosses multiple applications, services, or independently owned components.
+- A database schema change, migration, backfill, or rollback is needed.
+- Authentication, authorization, tenant isolation, personal data, or security boundaries are affected.
+- External integrations, asynchronous processing, retries, idempotency, or concurrency change.
+- Requirements are ambiguous or acceptance criteria cannot be made observable.
+- The focused test surface cannot provide enough confidence in compatibility.
+
+Use `standard` for moderate cross-component work. Use `deep` when failure impact or uncertainty warrants architecture analysis, explicit alternatives, simulation, and staged verification. Escalation is a planning decision; it must not be described as an automatic runtime feature unless a tested implementation enforces it.
+
+### Context-efficiency rules
+
+The profiles share the same evidence discipline:
+
+- Read only instructions that govern the affected paths.
+- Search narrowly and inspect relevant symbols or line ranges.
+- Discover skills once per planning run; read only the most relevant skills and map them to concrete tasks.
+- Reuse analysis only while the source commit, branch context, and requirements remain unchanged.
+- Generate diagrams only when they clarify dependencies, sequencing, architecture, or a decision.
+- Track cost proxies such as files and bytes scanned, skills read, and artifacts reused. Do not claim token or time savings without measurements.
+- Revalidate evidence after relevant source or requirement changes.
+
+### Profile selection at a glance
+
+```mermaid
+flowchart TD
+  A[New request] --> B{One bounded, low-risk change?}
+  B -->|Yes| C[Quick]
+  B -->|No| D{Cross-file work or moderate uncertainty?}
+  D -->|Yes| E[Standard]
+  D -->|No| F[Deep]
+  C --> G{New risk or complexity discovered?}
+  G -->|No| H[Focused plan + acceptance checks]
+  G -->|Yes| D
+  E --> I{Security, migration, architecture, or broad integration risk?}
+  I -->|Yes| F
+  I -->|No| J[Traceable plan + focused diagrams]
+  F --> K[Alternatives + risk analysis + staged verification]
+```
+
 ## Quick examples
 
 ### Compare implementation options
