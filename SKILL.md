@@ -16,7 +16,7 @@
 
 ## Purpose
 
-End-to-end strategic planning, analysis, execution tracking, documentation intelligence, and spec-to-docs automation for complex monorepo projects. This skill coordinates repository-aware planning, requirement traceability, implementation evidence, documentation, and follow-up. See `docs/10-brand-system.md` for product identity and `docs/11-follow-up-roadmap.md` for the maintained improvement register.
+End-to-end strategic planning, analysis, execution tracking, documentation intelligence, and spec-to-docs automation for complex monorepo projects. This skill coordinates repository-aware planning, requirement traceability, implementation evidence, documentation, and follow-up. See `docs/11-follow-up-roadmap.md` for the maintained improvement register.
 
 Core capabilities:
 
