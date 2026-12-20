@@ -28,7 +28,7 @@ Engineering work often loses the thread between a request, its requirements, the
 - **Delivery visibility:** track task status, blockers, verification evidence, and follow-ups.
 - **Audit signals:** create SHA-256 hash-chained timelines while clearly documenting their integrity limits.
 - **Agent integration:** expose planning commands through an OpenCode V2 plugin and a portable skill.
-- **Result refinement:** tune generated artifacts with deterministic cleanup, configurable structural checks, and machine-readable findings before approval.
+- **Result refinement:** tune generated artifacts with deterministic cleanup, configurable structural checks, and machine-readable findings before approval.\n- **Deprecation intelligence:** reconcile feature removals across plans using source-verified dates, lifecycle tags, replacement links and dependency updates.\n- **Project lens and role delegation:** inspect real manifests, toolchains and project conventions, then assign bounded file ownership to verified engineering roles and levels.\n- **Cost-aware coding prompts:** create small, evidence-backed hand-offs inspired by minimum-sufficient engineering, without removing quality or security checks.
 
 ## Architecture at a glance
 
@@ -40,7 +40,7 @@ Engineering work often loses the thread between a request, its requirements, the
 | Repository scripts | Discovery, linting, tagging, design and spec operations | `scripts/` |
 | Templates and examples | Repeatable planning artifacts | `spec-template/`, `examples/` |
 
-The plugin does not itself execute shell commands, edit source files, create branches, or push commits. The host agent may act only through its normal tools and permissions. The `AUTO` script mode currently performs discovery, plan linting, and design generation, then stops for review. It is not end-to-end autonomous delivery.
+The skill also provides a deprecation lifecycle, project environment lens, role/file ownership matrix, and bounded coding prompt contract. See [cost-efficient planning](docs/cost-efficient-planning.md), [deprecation lifecycle](references/deprecation-lifecycle.md), [project lens and roles](references/project-lens-and-roles.md), and [prompt workflow](references/prompt-ponytail.md).\n\nThe plugin does not itself execute shell commands, edit source files, create branches, or push commits. The host agent may act only through its normal tools and permissions. The `AUTO` script mode currently performs discovery, plan linting, and design generation, then stops for review. It is not end-to-end autonomous delivery.
 
 ## Workflow
 
