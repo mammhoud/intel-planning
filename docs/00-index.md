@@ -34,7 +34,7 @@ Intel Planning is an evidence-driven planning and delivery toolkit for coding ag
 | [Diagrams and tags](diagrams-and-tags.md) | PL tags, dependency diagrams, Gantt charts |
 | [MCP](mcp.md) | MCP presets and validation helpers |
 | [Timeline integrity](timeline-integrity.md) | Hash-chained event records and verification |
-| [Cost-efficient planning](cost-efficient-planning.md) | Planning/tasking profiles, evidence freshness, and project memory |
+| [Cost-efficient planning](cost-efficient-planning.md) | Planning/tasking profiles, evidence freshness, project memory, and result tuning |
 | [Versioning](versioning.md) | Semantic versioning policy |
 | [Publishing](publishing.md) | Build and publication workflow |
 
