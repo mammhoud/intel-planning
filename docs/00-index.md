@@ -33,7 +33,10 @@ Intel Planning is an evidence-driven planning and delivery toolkit for coding ag
 | [Diagrams and tags](diagrams-and-tags.md) | PL tags, dependency diagrams, Gantt charts |
 | [MCP](mcp.md) | MCP presets and validation helpers |
 | [Timeline integrity](timeline-integrity.md) | Hash-chained event records and verification |
-| [Cost-efficient planning](cost-efficient-planning.md) | Profiles, evidence freshness, deprecation, role delegation and bounded prompts |\n| [Context intelligence](context-intelligence.md) | Selective context, fingerprints, and recoverable omissions |\n| [Prompt compiler and workflow blocks](prompt-compiler-and-workflow-blocks.md) | Prompt budgets, required sections, and reusable workflows |\n| [Evaluation and cost accounting](evaluation-and-cost.md) | Quality gates, provider usage, benchmark protocol, and privacy |
+| [Cost-efficient planning](cost-efficient-planning.md) | Profiles, evidence freshness, deprecation, role delegation and bounded prompts |
+| [Context intelligence](context-intelligence.md) | Selective context, fingerprints, and recoverable omissions |
+| [Prompt compiler and workflow blocks](prompt-compiler-and-workflow-blocks.md) | Prompt budgets, required sections, and reusable workflows |
+| [Evaluation and cost accounting](evaluation-and-cost.md) | Quality gates, provider usage, benchmark protocol, and privacy |
 | [Deprecation lifecycle](../references/deprecation-lifecycle.md) | Source-verified dates, deprecated task tags and plan reconciliation |
 | [Project lens and roles](../references/project-lens-and-roles.md) | Environment discovery, file-type ownership and competency levels |
 | [Ponytail-inspired prompt workflow](../references/prompt-ponytail.md) | Minimum-sufficient coding and cost-aware hand-offs |
