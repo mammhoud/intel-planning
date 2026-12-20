@@ -12,10 +12,12 @@ REF = re.compile(r"^\s*\[[^\]]+\]:\s*<?([^\s>]+)>?", re.MULTILINE)
 def check_links(root: Path) -> list[str]:
     """Return diagnostics for missing local Markdown targets."""
     errors: list[str] = []
+    fence = chr(96) * 3
     for source in sorted(root.rglob("*.md")):
         if any(p in {".git", ".venv", "node_modules", "dist", "build"} for p in source.parts):
             continue
         content = source.read_text(encoding="utf-8")
+        content = re.sub(fence + r".*?" + fence, "", content, flags=re.DOTALL)
         for raw in LINK.findall(content) + REF.findall(content):
             target = raw.strip().split()[0].strip("<>")
             parsed = urlsplit(target)

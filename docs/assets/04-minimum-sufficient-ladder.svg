@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000">
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000"><title>Minimum-sufficient implementation ladder</title><desc>Decision ladder for selecting the smallest implementation that satisfies acceptance criteria.</desc>
 <rect width="1600" height="1000" rx="28" fill="#101827"/>
 <text x="80" y="90" fill="#f8fafc" font-family="Arial" font-size="38">Minimum-sufficient implementation ladder</text>
 <text x="80" y="132" fill="#94a3b8" font-family="Arial" font-size="20">Ponytail-inspired principle · choose the first rung that satisfies every acceptance criterion</text>
