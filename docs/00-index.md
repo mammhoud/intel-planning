@@ -4,7 +4,7 @@
 **Documentation version:** 0.3.1 (documentation refresh)  
 **Lifecycle:** Beta  
 **Canonical repository:** https://github.com/mammhoud/intel-planning  
-**Canonical branch:** `generic`
+**Canonical branch:** `main`
 
 Intel Planning is an evidence-driven planning and delivery toolkit for coding agents and engineering teams. This index separates product behavior, integration instructions, measurement policy, and planned improvements.
 
@@ -33,8 +33,8 @@ Intel Planning is an evidence-driven planning and delivery toolkit for coding ag
 | [Planning](planning.md) | Option comparison and planning decisions |
 | [Diagrams and tags](diagrams-and-tags.md) | PL tags, dependency diagrams, Gantt charts |
 | [MCP](mcp.md) | MCP presets and validation helpers |
-| [Timeline integrity](timeline-integrity.md) | Hash-chain records and verification |
-| [Cost-efficient planning](cost-efficient-planning.md) | Context and execution profiles |
+| [Timeline integrity](timeline-integrity.md) | Hash-chained event records and verification |
+| [Cost-efficient planning](cost-efficient-planning.md) | Planning/tasking profiles, evidence freshness, and project memory |
 | [Versioning](versioning.md) | Semantic versioning policy |
 | [Publishing](publishing.md) | Build and publication workflow |
 
