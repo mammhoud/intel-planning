@@ -18,7 +18,7 @@
 | FU-001 | P0 | Partially verified; visibility decision blocked | Governance | Full-history Gitleaks scan passed on PR #3 (run 50668224625). GitHub still reports the repository as public. Confirm intended visibility before changing it; no visibility change was made. |
 | FU-002 | P1 | Verified | Skill integrity | Canonical and bundled skills are byte-identical; CI comparison and regression test passed. |
 | FU-003 | P1 | Verified | Python packaging | Clean wheel installation and intake/init/status smoke commands passed in CI. Source-checkout-only modes fail clearly when scripts are absent. |
-| FU-004 | P1 | Implemented, awaiting CI | CLI correctness | ANALYZE forwarding fixed; PLAN/DESIGN/REFINE/AUTO dispatch corrected; EXECUTE validates PL-###. Focused dispatch tests added in this update. |
+| FU-004 | P1 | Verified | CLI correctness | Focused dispatch tests and the Python 3.10/3.11/3.12 CI matrix passed on PR #4 (run 50668402806). |
 | FU-005 | P1 | Blocked | OpenCode runtime | Requires an actual supported OpenCode V2 host and clean test project. Typecheck and prompt tests are not a substitute. |
 | FU-006 | P1 | Blocked | Reproducibility | A Bun-generated lockfile cannot safely be created in this GitHub-only execution environment. Generate bun.lock with the pinned Bun version, then change CI to bun install --frozen-lockfile. |
 | FU-007 | P1 | Verified | Python matrix | Python 3.10, 3.11, and 3.12 matrix passed on PR #2 (run 50668098513). |
@@ -47,7 +47,7 @@ bun run typecheck
 bun test
 ```
 
-The benchmark validator expects maintainer-supplied JSONL records. Do not create synthetic data to make KPIs appear measured.\n\nThe core CI and wheel smoke tests passed on PR #2 (run 50668098513); the full-history Gitleaks scan passed on PR #3 (run 50668224625). The CLI dispatch tests in the current closeout PR remain awaiting CI.
+The benchmark validator expects maintainer-supplied JSONL records. Do not create synthetic data to make KPIs appear measured.\n\nThe core CI and wheel smoke tests passed on PR #2 (run 50668098513); the full-history Gitleaks scan passed on PR #3 and the main branch (runs 50668224625 and 50668501408); CLI dispatch tests passed on PR #4 (run 50668402806).
 
 ## Closeout record
 
