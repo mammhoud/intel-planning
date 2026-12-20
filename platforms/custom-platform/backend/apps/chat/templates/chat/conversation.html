@@ -3,7 +3,7 @@
 {% block title %}{{ conversation.subject|default:"Conversation" }} · Chat{% endblock %}
 {% block extra_head %}
 <link rel="stylesheet" href="{% static 'css/chat.css' %}" />
-<script src="/static/js/chat-polling.js" defer></script>
+<script src="/static/js/chat-websocket.js" defer></script>
 {% endblock %}
 {% block content %}
 <main class="chat-surface">
@@ -32,7 +32,8 @@
     <section class="chat-thread" aria-label="Messages">
       <div id="chat-messages"
            data-chat-poll-url="{% url 'chat:conversation_messages_since' conversation.pk %}"
-           data-chat-poll-interval="12000">
+           data-chat-poll-interval="12000"
+           data-current-user-id="{{ request.user.pk }}">
         {% include "chat/fragments/message_list.html" with messages=messages %}
       </div>
       {% include "chat/fragments/message_form.html" with conversation=conversation error=error %}

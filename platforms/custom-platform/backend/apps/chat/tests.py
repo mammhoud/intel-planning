@@ -5,10 +5,16 @@ from __future__ import annotations
 from django.contrib.auth import get_user_model
 from django.core import mail
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.test import TestCase
+from django.test import TestCase, override_settings
+from unittest import IsolatedAsyncioTestCase
 from django.urls import reverse
 
+from channels.db import database_sync_to_async
+from channels.testing import WebsocketCommunicator
+from channels.layers import get_channel_layer
+
 from apps.chat import notifications, services
+from apps.chat.consumers import ChatConsumer
 from apps.chat.models import (
     ChatAttachment,
     ChatMessage,
@@ -286,3 +292,155 @@ class ChatTestCase(TestCase):
         services.mark_read(conversation, self.instructor)
         response = self.client.get(reverse("chat:inbox_unread"))
         self.assertContains(response, "ALL READ")
+
+
+# ── P1: WebSocket real-time chat ──────────────────────────────────────────
+
+
+class ChatWebSocketTestCase(IsolatedAsyncioTestCase):
+    """WebSocket consumer tests using an in-memory channel layer (no Redis)."""
+
+    async def asyncSetUp(self):
+        await super().asyncSetUp()
+        User = get_user_model()
+        from apps.chat.models import Conversation
+        from plugins.learning.models import Course
+        # Clean slate: IsolatedAsyncioTestCase doesn't roll back DB between tests.
+        # Delete in dependency order: conversations → courses → users.
+        await database_sync_to_async(
+            Conversation.objects.filter(subject__startswith="WS Chat Course").delete
+        )()
+        await database_sync_to_async(
+            Course.objects.filter(title="WS Chat Course").delete
+        )()
+        await database_sync_to_async(
+            User.objects.filter(username__in=(
+                "teacher@example.com", "student@example.com", "outsider@example.com",
+            )).delete
+        )()
+        self.instructor = await database_sync_to_async(User.objects.create_user)(
+            "teacher@example.com", "teacher@example.com", "pass-1234"
+        )
+        self.student = await database_sync_to_async(User.objects.create_user)(
+            "student@example.com", "student@example.com", "pass-1234"
+        )
+        self.outsider = await database_sync_to_async(User.objects.create_user)(
+            "outsider@example.com", "outsider@example.com", "pass-1234"
+        )
+        self.course = await database_sync_to_async(Course.objects.create)(
+            title="WS Chat Course",
+            short_description="A course for WebSocket messaging.",
+            instructor=self.instructor,
+            is_published=True,
+        )
+        self.conversation = await database_sync_to_async(
+            services.course_conversation
+        )(self.course, self.student)
+
+    async def asyncTearDown(self):
+        await super().asyncTearDown()
+        # Delete in dependency order: messages/participants → conversation → course → users.
+        try:
+            await database_sync_to_async(self.conversation.delete)()
+        except Exception:
+            pass
+        try:
+            await database_sync_to_async(self.course.delete)()
+        except Exception:
+            pass
+        for user in (self.outsider, self.student, self.instructor):
+            try:
+                await database_sync_to_async(user.delete)()
+            except Exception:
+                pass
+
+    async def _connect(self, user):
+        communicator = WebsocketCommunicator(
+            ChatConsumer.as_asgi(),
+            f"/ws/chat/{self.conversation.pk}/",
+        )
+        communicator.scope["user"] = user
+        communicator.scope["url_route"] = {"kwargs": {"pk": str(self.conversation.pk)}}
+        connected, _ = await communicator.connect()
+        self.assertTrue(connected)
+        return communicator
+
+    async def test_websocket_connect_authenticated_participant(self):
+        comm = await self._connect(self.student)
+        await comm.disconnect()
+
+    async def test_websocket_connect_rejects_outsider(self):
+        comm = WebsocketCommunicator(
+            ChatConsumer.as_asgi(),
+            f"/ws/chat/{self.conversation.pk}/",
+        )
+        comm.scope["user"] = self.outsider
+        comm.scope["url_route"] = {"kwargs": {"pk": str(self.conversation.pk)}}
+        connected, _ = await comm.connect()
+        self.assertFalse(connected)
+
+    async def test_websocket_broadcast_message_to_both_participants(self):
+        student_comm = await self._connect(self.student)
+        instructor_comm = await self._connect(self.instructor)
+
+        # Student sends a message via WebSocket.
+        await student_comm.send_json_to(
+            {"type": "chat.message", "body": "Hello over WebSocket"}
+        )
+
+        # Student receives their own message back (broadcast).
+        student_msg = await student_comm.receive_json_from()
+        self.assertEqual(student_msg["type"], "chat.message")
+        self.assertEqual(student_msg["body"], "Hello over WebSocket")
+        self.assertEqual(student_msg["sender_id"], self.student.pk)
+
+        # Instructor also receives the broadcast message.
+        instructor_msg = await instructor_comm.receive_json_from()
+        self.assertEqual(instructor_msg["type"], "chat.message")
+        self.assertEqual(instructor_msg["body"], "Hello over WebSocket")
+        self.assertEqual(instructor_msg["sender_id"], self.student.pk)
+
+        await student_comm.disconnect()
+        await instructor_comm.disconnect()
+
+    async def test_websocket_message_is_persisted(self):
+        comm = await self._connect(self.student)
+        await comm.send_json_to(
+            {"type": "chat.message", "body": "Persisted via WebSocket"}
+        )
+        # Wait for broadcast echo.
+        await comm.receive_json_from()
+        await comm.disconnect()
+
+        count = await database_sync_to_async(
+            ChatMessage.objects.filter(
+                conversation=self.conversation, body="Persisted via WebSocket"
+            ).count
+        )()
+        self.assertEqual(count, 1)
+
+    async def test_websocket_read_receipt(self):
+        student_comm = await self._connect(self.student)
+        instructor_comm = await self._connect(self.instructor)
+
+        await instructor_comm.send_json_to({"type": "chat.read"})
+        student_msg = await student_comm.receive_json_from()
+        self.assertEqual(student_msg["type"], "chat.read")
+        self.assertEqual(student_msg["user_id"], self.instructor.pk)
+
+        await student_comm.disconnect()
+        await instructor_comm.disconnect()
+
+    async def test_websocket_rejects_blank_message(self):
+        comm = await self._connect(self.student)
+        await comm.send_json_to({"type": "chat.message", "body": "   "})
+        response = await comm.receive_json_from()
+        self.assertEqual(response["type"], "chat.error")
+        await comm.disconnect()
+
+    async def test_websocket_unknown_type_returns_error(self):
+        comm = await self._connect(self.student)
+        await comm.send_json_to({"type": "chat.unknown", "body": "x"})
+        response = await comm.receive_json_from()
+        self.assertEqual(response["type"], "chat.error")
+        await comm.disconnect()

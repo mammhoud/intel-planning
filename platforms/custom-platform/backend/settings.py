@@ -88,6 +88,9 @@ INSTALLED_APPS = [
     "django.contrib.humanize",  # mfa/webauthn authenticator list uses |naturaltime
     # HTMX
     "django_htmx",
+    # Channels — WebSocket support for real-time chat (P1: WebSocket upgrade).
+    # Reuses the same Redis broker already configured for dramatiq.
+    "channels",
     # Auth — django-allauth (headless API + social providers). The React
     # reference (cms-fusion frontend) used /auth/login JSON endpoints; here
     # allauth's headless API serves the same shape: POST /api/auth/login,
@@ -203,6 +206,29 @@ FUSION_TASKS = {
     "BACKEND": "django_fusion.tasks.backends.dramatiq.DramatiqBackend",
     "BROKER_URL": _REDIS_BROKER_URL,
 }
+
+# ── Channels / WebSocket ──────────────────────────────────────────────────────
+# Real-time chat: WebSocket connections are routed through the same Redis
+# broker already used by dramatiq, so no new infrastructure is required.
+# During tests, fall back to the in-memory channel layer (no Redis needed).
+import sys as _sys
+
+ASGI_APPLICATION = "asgi.application"
+if "test" in _sys.argv or "pytest" in _sys.modules:
+    CHANNEL_LAYERS = {
+        "default": {
+            "BACKEND": "channels.layers.InMemoryChannelLayer",
+        },
+    }
+else:
+    CHANNEL_LAYERS = {
+        "default": {
+            "BACKEND": "channels_redis.core.RedisChannelLayer",
+            "CONFIG": {
+                "hosts": [_REDIS_BROKER_URL],
+            },
+        },
+    }
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
