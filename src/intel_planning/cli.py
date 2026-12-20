@@ -10,6 +10,9 @@ import re
 import sys
 from pathlib import Path
 
+from .evidence import read_manifest, snapshot_files, verify_manifest, write_manifest
+from .profiles import PLANNING_PROFILES, TASKING_PROFILES
+
 
 def _find_skill_scripts() -> Path | None:
     """Find repository scripts in configured and conventional skill locations."""
@@ -181,6 +184,37 @@ def cmd_run_mode(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_profiles(args: argparse.Namespace) -> int:
+    """Print supported planning and task-execution profiles."""
+    print("# Planning profiles")
+    for item in PLANNING_PROFILES.values():
+        print(f"- **{item.name}**: {item.purpose}. Use when: {item.use_when}")
+        print(f"  Outputs: {', '.join(item.required_outputs)}")
+    print("\\n# Tasking profiles")
+    for item in TASKING_PROFILES.values():
+        print(f"- **{item.name}**: {item.purpose}. Use when: {item.use_when}")
+        print(f"  Coordination: {item.coordination}")
+    return 0
+
+
+def cmd_evidence(args: argparse.Namespace) -> int:
+    """Create or verify SHA-256 fingerprints for selected source files."""
+    root = Path(args.repo_root).resolve()
+    if args.evidence_action == "snapshot":
+        manifest = snapshot_files(
+            root, args.paths, base_commit=args.base_commit, analysis_id=args.analysis_id
+        )
+        write_manifest(manifest, args.output)
+        print(f"Wrote evidence manifest: {args.output}")
+        print(f"Manifest SHA-256: {__import__('intel_planning.evidence', fromlist=['manifest_digest']).manifest_digest(manifest)}")
+        return 0
+    manifest = read_manifest(args.manifest)
+    valid, findings = verify_manifest(root, manifest)
+    for finding in findings:
+        print(f"{'OK' if valid else 'CHECK'}: {finding}")
+    return 0 if valid else 1
+
+
 def main() -> None:
     """Parse CLI arguments and dispatch commands."""
     parser = argparse.ArgumentParser(
@@ -196,7 +230,7 @@ def main() -> None:
     init = sub.add_parser("init")
     init.add_argument("slug")
     init.add_argument("--name")
-    init.add_argument("--profile", default="standard")
+    init.add_argument("--profile", default="standard", choices=["micro", "quick", "standard", "deep", "critical"])
     init.add_argument("--repo-root", default=".")
     init.add_argument("--force", action="store_true")
     run = sub.add_parser("run-mode")
@@ -206,7 +240,23 @@ def main() -> None:
         "CLOSE", "REFINE", "AUTO"])
     run.add_argument("--tag")
     run.add_argument("--repo-root", default=".")
+    profiles = sub.add_parser("profiles", help="list planning and tasking profiles")
+    evidence = sub.add_parser("evidence", help="create or verify source evidence hashes")
+    evidence_sub = evidence.add_subparsers(dest="evidence_action", required=True)
+    snapshot = evidence_sub.add_parser("snapshot", help="hash selected source files")
+    snapshot.add_argument("--repo-root", default=".")
+    snapshot.add_argument("--paths", nargs="+", required=True)
+    snapshot.add_argument("--output", default=".intel-planning/evidence-manifest.json")
+    snapshot.add_argument("--base-commit")
+    snapshot.add_argument("--analysis-id")
+    verify = evidence_sub.add_parser("verify", help="check files against a manifest")
+    verify.add_argument("--repo-root", default=".")
+    verify.add_argument("--manifest", required=True)
     args = parser.parse_args()
+    if args.command == "profiles":
+        sys.exit(cmd_profiles(args))
+    if args.command == "evidence":
+        sys.exit(cmd_evidence(args))
     if args.command == "intake":
         sys.exit(cmd_intake(args))
     if args.command == "init":
