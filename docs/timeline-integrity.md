@@ -56,6 +56,24 @@ is_valid = timeline.verify()
 print(is_valid)  # True or raises on tampering
 ```
 
+## Source evidence and project memory
+
+The timeline protects the ordering and contents of recorded events. It does not, by itself, prove that the source code discussed in an event is still unchanged. Use the separate evidence manifest API for that:
+
+```bash
+intel-planning evidence snapshot --repo-root . \
+  --paths src/path/to/module.py tests/path/to/test_module.py \
+  --base-commit "$(git rev-parse HEAD)" \
+  --output .intel-planning/analysis.evidence.json
+
+intel-planning evidence verify --repo-root . \
+  --manifest .intel-planning/analysis.evidence.json
+```
+
+The manifest records each selected path, byte size, and SHA-256 digest. A mismatch or missing path means the related analysis should be treated as stale. The digest proves byte equality with the manifest, not correctness, authorship, or test success.
+
+Project decision memory uses the same hash-chained timeline structure but stores explicit decisions and references to evidence manifests/source hashes. Verify the memory chain before searching it, then re-verify the referenced manifest against the current checkout before applying an old decision. Do not store secrets, credentials, personal data, or source contents in memory entries.
+
 ## Usage in PL-### tasks
 
 Every EXECUTE task should append a timeline event:
