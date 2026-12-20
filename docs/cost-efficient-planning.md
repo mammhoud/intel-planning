@@ -42,6 +42,31 @@ The `recommend_profiles(risk, scope, uncertainty)` helper is a transparent quali
 9. Record cost proxies (files/bytes scanned, skills read, artifacts reused). Claim token savings only when measured.
 10. Keep a compact evidence index: path, symbol/line, finding, confidence and verified commit.
 
+## Post-generation result tuning
+
+A draft should receive a distinct refinement pass before approval. The Python package exposes `ResultTuner` and the CLI exposes `intel-planning tune`.
+
+| Profile | Deterministic behavior | Finding policy |
+|---|---|---|
+| minimal | Normalize line endings, trailing whitespace, and excessive blank lines | Report placeholders and required-heading gaps as warnings |
+| standard | Minimal plus exact duplicate-bullet removal within each Markdown heading section | Report placeholders and required-heading gaps as warnings |
+| strict | Standard cleanup | Treat unresolved TODO/TBD/FIXME markers and missing required headings as errors |
+
+Example:
+
+```bash
+intel-planning tune docs/plans/specs/example/plan.md \
+  --profile strict \
+  --require-heading "Requirements" \
+  --require-heading "Acceptance Criteria" \
+  --require-heading "Verification" \
+  --report .intel-planning/tuning-report.json
+```
+
+The command writes to a sibling `.tuned.md` file by default so the source artifact remains available for comparison. Use `--output` to choose another destination. The JSON report records the selected profile, whether error-level findings remain, deterministic changes, issue codes, line numbers where applicable, and character counts.
+
+The tuner deliberately does not synthesize missing sections, acceptance criteria, implementation evidence, estimates, or decisions. Exact duplicate bullets are removed only within the same heading section. Review the output diff, resolve warnings/errors manually, then rerun normal plan lint, source evidence checks, and approval gates. A passing tuning report is not semantic correctness, implementation proof, or approval.
+
 ## Source evidence fingerprints
 
 During ANALYZE, record the branch, base commit, dirty state, and verified paths/symbols. Once the relevant paths are known, generate a SHA-256 manifest:
