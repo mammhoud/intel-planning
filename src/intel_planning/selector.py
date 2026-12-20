@@ -273,8 +273,8 @@ def select_attributes(request: SelectionRequest) -> AttributeSelection:
     else:
         prompt = request.prompt_profile or ("comprehensive" if planning in {"deep", "critical"} else "minimal" if planning in {"micro", "quick"} else "standard")
     if tasking == "parallel" and not _matches(
-        combined, (r"\\bindependent (?:tasks|workstreams|work streams)\\b",
-                   r"\\bdisjoint ownership\\b", r"\\bno shared files\\b")
+        combined, (r"\bindependent (?:tasks|workstreams|work streams)\\b",
+                   r"\bdisjoint ownership\\b", r"\bno shared files\\b")
     ):
         tasking = "sequential"
     if planning not in {"micro", "quick", "standard", "deep", "critical"}:
