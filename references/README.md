@@ -12,7 +12,7 @@ Reference documents define reusable contracts used by the skill. Start with [the
 | `progress-tracking.md` | Progress evidence per PL tag |
 | `project-design.md` | Project design and simulation |
 | `doc-template.md` | Project documentation structure |
-| `component-prompt.md` | Component hand-off prompts |
+| `component-prompt.md` | Component hand-off prompts |\n| `deprecation-lifecycle.md` | Date-aware deprecation and cross-plan reconciliation |\n| `project-lens-and-roles.md` | Environment discovery, role levels and file ownership |\n| `prompt-ponytail.md` | Bounded coding prompts and minimum-sufficient execution |
 | `execution-tracking.md` | Tracking across specs |
 | `spec-integration.md` | Unified planning workflow |
 | `mcp-integration.md` | MCP tool preset integration |
