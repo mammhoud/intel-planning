@@ -502,5 +502,6 @@ Use `REQ-###` for requirements and `PL-###` for plan tasks. A requirement is `ve
 - `python scripts/intel-plan.py intake --name <name> --goal <goal> [--repo-root <path>]`
 - `python scripts/intel-plan.py status [--repo-root <path>]`
 - `python scripts/intel-plan.py run-mode --spec <spec-dir> --mode <ANALYZE|PLAN|DESIGN|EXECUTE|DOCUMENT|FOLLOWUP|CLOSE|REFINE|AUTO> [--tag PL-###]`
+- `intel-planning tune <artifact.md> [--output <path>] [--profile minimal|standard|strict] [--require-heading <heading>] [--report <report.json>]`
 
-The installed Python console script exposes `intake`, `init`, `status`, `profiles`, `evidence snapshot`, `evidence verify`, and `run-mode`; repository scripts/templates are not yet guaranteed to be bundled in a wheel. For source-checkout workflows, use the scripts directly. Consult `docs/07-release-readiness.md` before relying on wheel portability.
+The installed Python console script exposes `intake`, `init`, `status`, `profiles`, `tune`, `evidence snapshot`, `evidence verify`, and `run-mode`; repository scripts/templates are not yet guaranteed to be bundled in a wheel. For source-checkout workflows, use the scripts directly. Consult `docs/07-release-readiness.md` before relying on wheel portability.
