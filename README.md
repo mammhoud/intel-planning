@@ -44,13 +44,25 @@ Engineering work often loses the thread between a request, its requirements, the
 |---|---|---|
 | Portable skill | Agent workflow, policies, artifacts, approval gates | `SKILL.md` |
 | OpenCode V2 adapter | Skill registration and slash-command prompts | `packages/opencode-plugin/` |
-| Python library | Options, tags, discovery, timelines, forecasts, diagrams, result tuning | `src/intel_planning/` |
+| Python library | Options, automatic attribute selection, context/prompt compilation, workflows, evidence, timelines, forecasts and result tuning | `src/intel_planning/` |
 | Repository scripts | Discovery, linting, tagging, design and spec operations | `scripts/` |
 | Context and prompt utilities | Recoverable context selection and required-first prompt compilation | `src/intel_planning/context.py`, `prompt_compiler.py` |
 | Workflow catalog | Reusable change-shape blocks and exit evidence | `src/intel_planning/workflow_blocks.py` |
 | Templates and examples | Repeatable planning artifacts | `spec-template/`, `examples/` |
 
-The skill also provides a deprecation lifecycle, project environment lens, role/file ownership matrix, attribute-driven workflow matrix, recoverable context selection, prompt compilation, reusable workflow blocks, and benchmark contracts. See [cost-efficient planning](docs/cost-efficient-planning.md), [automatic selection](docs/automatic-selection.md), [context intelligence](docs/context-intelligence.md), [prompt compiler](docs/prompt-compiler-and-workflow-blocks.md), [evaluation and cost](docs/evaluation-and-cost.md), [deprecation lifecycle](references/deprecation-lifecycle.md), [project lens and roles](references/project-lens-and-roles.md), [workflow matrix](references/workflow-matrix.md), and [prompt workflow](references/prompt-ponytail.md).
+The skill also provides a deprecation lifecycle, project environment lens, role/file ownership matrix, automatic workflow/lens/profile/tag selection, recoverable context selection, prompt compilation, reusable workflow blocks, and benchmark contracts. See [automatic selection](docs/automatic-selection.md), [cost-efficient planning](docs/cost-efficient-planning.md), [automatic selection](docs/automatic-selection.md), [context intelligence](docs/context-intelligence.md), [prompt compiler](docs/prompt-compiler-and-workflow-blocks.md), [evaluation and cost](docs/evaluation-and-cost.md), [deprecation lifecycle](references/deprecation-lifecycle.md), [project lens and roles](references/project-lens-and-roles.md), [workflow matrix](references/workflow-matrix.md), and [prompt workflow](references/prompt-ponytail.md).
+
+### Improvement scope at a glance
+
+![Indicative distribution of the improvement work](docs/assets/05-improvement-overview.svg)
+
+*The percentages are an approximate editorial breakdown of the implemented improvement scope. They are not benchmark results, measured productivity gains, token savings, or accuracy scores.*
+
+### Automatic selection flow
+
+![Evidence-driven automatic attribute selection flow](docs/assets/06-automatic-selection.svg)
+
+The selector is deterministic rules-based guidance. It ranks explicit choices and supplied repository evidence ahead of bounded task-language heuristics, then returns selected attributes with reasons and review requirements. It does not crawl repositories or verify facts that its caller has not supplied.
 
 The plugin does not itself execute shell commands, edit source files, create branches, or push commits. The host agent may act only through its normal tools and permissions. The `AUTO` script mode currently performs discovery, plan linting, and design generation, then stops for review. It is not end-to-end autonomous delivery.
 
