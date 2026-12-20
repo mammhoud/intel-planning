@@ -75,3 +75,32 @@ def test_observed_paths_and_repo_signals_add_relevant_lenses():
         repository_signals=("OAuth2 authorization flow", "CI workflow uses Python 3.12"),
     ))
     assert {"security", "quality", "architecture", "operations"} <= set(result.lenses)
+
+
+def test_multi_file_scope_does_not_assume_cross_system_or_parallel():
+    """Multiple paths are not proof of separate deployable systems or independence."""
+    result = select_attributes(SelectionRequest(
+        task="Update the API and its tests",
+        changed_paths=("src/api/handler.py", "tests/api/test_handler.py"),
+    ))
+    assert result.scope == "multi"
+    assert result.tasking_profile == "sequential"
+
+
+def test_parallel_requires_explicit_independence_evidence():
+    """Parallel execution is selected only when independent work is stated."""
+    result = select_attributes(SelectionRequest(
+        task="Update multiple independent workstreams with disjoint ownership",
+        changed_paths=("src/a.py", "src/b.py", "src/c.py", "src/d.py", "src/e.py"),
+    ))
+    assert result.tasking_profile == "parallel"
+
+
+def test_workflow_mandatory_lenses_cannot_be_excluded():
+    """Explicit exclusions cannot remove lenses required by the selected workflow."""
+    result = select_attributes(SelectionRequest(
+        task="Migrate database schema and update consumers",
+        risk="medium",
+        excluded_lenses=("data", "dependency", "operations"),
+    ))
+    assert {"data", "dependency", "operations", "quality", "provenance"} <= set(result.lenses)
