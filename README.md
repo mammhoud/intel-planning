@@ -443,7 +443,7 @@ python scripts/skills_probe.py \
 
 ## Documentation
 
-Start at [the documentation index](docs/00-index.md). The [brand system](docs/10-brand-system.md) defines product identity, while the [follow-up roadmap](docs/11-follow-up-roadmap.md) records recommendations and release priorities.
+Start at [the documentation index](docs/00-index.md). The [follow-up roadmap](docs/11-follow-up-roadmap.md) records recommendations and release priorities.
 
 ## Development checks
 
