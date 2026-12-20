@@ -5,7 +5,6 @@ import json
 import pathlib
 import re
 
-import pytest
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[1]
 LINT_PATH = REPO_ROOT / "scripts" / "lint_plan.py"
