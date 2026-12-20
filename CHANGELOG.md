@@ -1,6 +1,14 @@
 # Changelog
 
-## Unreleased\n\n### Deprecation-aware planning and delegation\n- Added source-date-aware lifecycle states and cross-plan reconciliation for deprecated, sunset, removed and superseded work.\n- Added task metadata guidance that preserves execution status, stable PL IDs, history and replacement dependencies.\n- Added a project environment lens for manifests, lockfiles, runtimes, workspace boundaries, scoped instructions, CI, tests and deployment evidence.\n- Added role catalogue, L1-L4 competency profiles, file-family ownership/reviewer matrix and safe delegation contracts.\n- Added bounded coding hand-off prompts using minimum-sufficient, Ponytail-inspired engineering principles without assuming a runtime/API or weakening verification.\n- Updated canonical and bundled skill documentation, plan templates, discovery guidance, README and documentation index.
+## Unreleased
+
+### Deprecation-aware planning and delegation
+- Added source-date-aware lifecycle states and cross-plan reconciliation for deprecated, sunset, removed and superseded work.
+- Added task metadata guidance that preserves execution status, stable PL IDs, history and replacement dependencies.
+- Added a project environment lens for manifests, lockfiles, runtimes, workspace boundaries, scoped instructions, CI, tests and deployment evidence.
+- Added role catalogue, L1-L4 competency profiles, file-family ownership/reviewer matrix and safe delegation contracts.
+- Added bounded coding hand-off prompts using minimum-sufficient, Ponytail-inspired engineering principles without assuming a runtime/API or weakening verification.
+- Updated canonical and bundled skill documentation, plan templates, discovery guidance, README and documentation index.
 
 ### Configurable result refinement
 - Added `ResultTuner` and `tune_markdown` with minimal, standard, and strict profiles for deterministic Markdown cleanup and structural quality findings.
