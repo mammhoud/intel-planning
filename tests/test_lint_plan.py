@@ -107,3 +107,52 @@ def test_deprecation_lifecycle_requires_removal_evidence():
         ),
     }])
     assert any("requires Removal evidence" in item for item in lint.ERRORS)
+
+
+def test_deprecation_accepts_nested_snake_case_metadata():
+    """Indented snake_case metadata is accepted without a YAML dependency."""
+    lint = load_lint_module()
+    lint.ERRORS.clear()
+    lint.WARNINGS.clear()
+    lint.check_task_deprecations([
+        {
+            "tag": "PL-001",
+            "content": (
+                "Lifecycle: deprecated\n"
+                "Tags: [PL-001, deprecated, migration]\n"
+                "deprecation:\n"
+                "  announced_at: 2026-12-01T10:00:00Z\n"
+                "  effective_from: 2026-12-02\n"
+                "  removal_on: 2027-01-01\n"
+                "  last_verified_at: 2026-12-20\n"
+                "  source: ADR-001\n"
+                "  replacement: PL-002\n"
+                "  reason: migrated to v2\n"
+                "  removal_evidence: null\n"
+            ),
+        },
+        {"tag": "PL-002", "content": ""},
+    ])
+    assert not lint.ERRORS
+
+
+def test_deprecation_timestamp_requires_timezone():
+    """Datetime values without an explicit offset are rejected."""
+    lint = load_lint_module()
+    lint.ERRORS.clear()
+    lint.WARNINGS.clear()
+    lint.check_task_deprecations([{
+        "tag": "PL-001",
+        "content": (
+            "Lifecycle: deprecated\n"
+            "Tags: deprecated\n"
+            "Announced at: 2026-12-01T10:00:00\n"
+            "Effective from: 2026-12-02\n"
+            "Removal on: 2027-01-01\n"
+            "Last verified at: 2026-12-20\n"
+            "Deprecation source: ADR-001\n"
+            "Replacement: PL-002\n"
+            "Deprecation reason: moved to v2\n"
+        ),
+    }, {"tag": "PL-002", "content": ""}])
+    assert any("timestamp must include a timezone" in item for item in lint.ERRORS)
