@@ -1,6 +1,5 @@
 """Tests for skill discovery."""
 
-import pytest
 from intel_planning.discovery import discover_skills
 
 
