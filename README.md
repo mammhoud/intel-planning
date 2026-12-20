@@ -226,7 +226,7 @@ memory.remember(
 )
 
 Path(".intel-planning/project-memory.jsonl").write_text(
-    memory.to_jsonl() + "\\n",
+    memory.to_jsonl() + "\n",
     encoding="utf-8",
 )
 ```
