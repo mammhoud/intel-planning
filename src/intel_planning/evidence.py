@@ -113,7 +113,9 @@ def verify_manifest(
 
 def write_manifest(manifest: dict[str, Any], output: str | Path) -> None:
     """Write a human-readable UTF-8 JSON evidence manifest."""
-    Path(output).write_text(
+    destination = Path(output)
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    destination.write_text(
         json.dumps(manifest, indent=2, sort_keys=True) + "\\n", encoding="utf-8"
     )
 
