@@ -17,6 +17,8 @@ Reference: [Ponytail repository](https://github.com/DietrichGebert/ponytail) · 
 7. **Review surrounding code:** inspect the touched execution flow, not just the changed lines.
 8. **Measure actual gains:** record tokens, elapsed time, code churn, reuse, tests, and review findings before making performance claims.
 
+![Minimum-sufficient implementation ladder](assets/04-minimum-sufficient-ladder.svg)
+
 ## 5.3 Decision ladder
 
 | Step | Question | If yes |
