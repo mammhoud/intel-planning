@@ -1,7 +1,7 @@
 # Skill: intel-planning
 
 - **Name:** intel-planning
-- **Version:** 0.2.0
+- **Version:** 0.3.0
 - **Repository:** https://github.com/mammhoud/intel-planning (branch `generic`) — single canonical source
 - **Replaces:** spec-plan-docs (fully merged; no delegate skill, no external instructions)
 
@@ -311,3 +311,10 @@ Each follow-up must include source REQ/PL tag, observed evidence, impact, action
 ### Ponytail / prompt-tail compatibility
 
 Do not assume a Ponytail dependency or invent an API. If Ponytail is a named framework/runtime in a target project, first verify its package, version, lifecycle hooks, schemas and test harness. Until then, apply the framework-neutral context-budget and output-quality rules in docs/cost-efficient-planning.md.
+
+
+## OpenCode V2 adapter
+
+This skill is distributed with a native OpenCode V2 plugin under `packages/opencode-plugin/`. The plugin registers this workflow in OpenCode's skill registry and exposes `/intel-plan`, `/intel-review`, and `/intel-status`. See `docs/02-opencode-installation.md` and `docs/03-opencode-plugin.md`.
+
+The plugin is a host adapter, not a separate planning engine. It must not bypass approval gates or execute shell commands and source edits on its own.
