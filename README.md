@@ -1,106 +1,135 @@
 # Intel Planning
 
-Evidence-driven planning, skill discovery, predictive impact analysis, tamper-evident execution timelines, and **OpenCode skill integration** (merged with spec-plan-docs).
+[![CI](https://github.com/mammhoud/intel-planning/actions/workflows/lint-specs.yml/badge.svg?branch=generic)](https://github.com/mammhoud/intel-planning/actions/workflows/lint-specs.yml)
+[![Python](https://img.shields.io/badge/python-3.10%2B-blue)](https://www.python.org/)
+[![OpenCode](https://img.shields.io/badge/OpenCode-V2%20plugin-64748b)](https://opencode.ai/docs/build/plugins/server)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-## Overview
+**Evidence-driven planning and delivery intelligence for coding agents.** Intel Planning connects requirements, repository evidence, implementation tasks, tests, documentation, and follow-ups. It is designed to reduce unnecessary context and implementation without weakening quality or safety.
 
-Intel Planning is both:
+> Status: **Beta**. The Python utilities, portable skill, and OpenCode V2 adapter are maintained as separate distribution surfaces. See [release readiness](docs/07-release-readiness.md) before production rollout.
 
-1. **A Python package** (`src/intel_planning/`) for evidence-driven planning — option comparison, hash-chained timelines, skill discovery, predictive forecasts, and Mermaid diagrams.
-2. **An OpenCode skill** (`SKILL.md` + `scripts/`) that merges **intel-planning** with **spec-plan-docs** into a unified spec → plan → docs workflow for AI agent projects.
+## 1. What is included?
 
-## Features
+| Surface | Purpose | Location |
+|---|---|---|
+| Portable agent skill | Canonical workflow instructions | `SKILL.md` |
+| OpenCode V2 plugin | Registers the skill and slash commands | `packages/opencode-plugin/` |
+| Python library / CLI | Deterministic planning, scoring, timelines, diagrams | `src/intel_planning/` |
+| Planning scripts | Discovery, tags, linting, spec utilities | `scripts/` |
+| Templates and references | Repeatable spec artifacts | `spec-template/`, `references/` |
 
-### Python package (`intel_planning`)
+## 2. Product capabilities
+
+### 2.1 Planning workflow
+
+| Mode | Outcome |
+|---|---|
+| INTAKE | Feature brief, stakeholders, success criteria |
+| ANALYZE | Repository footprint, constraints, agent/docs impact, skill fit |
+| PLAN | Numbered requirements, acceptance criteria, PL tasks, dependencies |
+| DESIGN | Planned-versus-implemented architecture and execution simulation |
+| EXECUTE | Small changes with per-task progress and evidence |
+| DOCUMENT | Maintainable project documentation and diagrams |
+| FOLLOWUP | Prioritized gaps, risks, and optional enhancements |
+| CLOSE | Verification audit, learning log, and closeout |
+| STATUS | Current tasks, gates, blockers, and requirement coverage |
+
+### 2.2 Python package
 
 | Module | Purpose |
-|--------|---------|
-| `options` | `PlanOption`, `compare_options` — weighted execution-option comparison (benefits 40%, risk 25%, effort 15%, cost 10%, dependencies 10%) |
-| `tags` | `validate_tags` — validates IP-### task ID format, rejects duplicates |
-| `discovery` | `discover_skills` — bounded skill discovery via token-overlap ranking |
-| `timeline` | `HashChain` — append-only SHA-256 hash-chained execution timeline with tamper detection |
-| `predictive` | `forecast` — evidence-aware heuristic impact forecasts |
-| `diagrams` | `dependency_diagram`, `gantt_diagram` — Mermaid diagram generation |
+|---|---|
+| `options` | Weighted execution-option comparison |
+| `tags` | Stable task-tag validation |
+| `discovery` | Bounded skill discovery and relevance ranking |
+| `timeline` | SHA-256 hash-chained event timeline |
+| `predictive` | Evidence-aware heuristic impact forecasts |
+| `diagrams` | Mermaid dependency and Gantt diagrams |
+| `mcp` | MCP preset validation and routing helpers |
 
-### OpenCode skill (`SKILL.md` + `scripts/`)
+### 2.3 OpenCode V2 plugin
 
-Merged **intel-planning** + **spec-plan-docs** with all modes:
+The adapter registers the canonical skill and exposes three commands:
 
-| Mode | Purpose |
-|------|---------|
-| `INTAKE` | Create feature brief, stakeholder list, success criteria |
-| `ANALYZE` | Project analysis, agent impact, docs impact, skills used |
-| `PLAN` | Full spec → plan with PL-### tags, phases, tasks |
-| `DESIGN` | Project design simulation (`project-design.md` + `simulation.md`) |
-| `EXECUTE` | Implement tasks, update `progress.md` per tag |
-| `DOCUMENT` | Refactor plan into project documentation |
-| `FOLLOWUP` | Record leaf-task follow-ups |
-| `CLOSE` | Learning log, meta.json done state, archive spec |
-| `REORG-DOCS` | Reorganize, dedupe, merge docs per DOC-GROUPING / DOC-CASCADE-CONTRACT / DOC-MAKE-CONTRACT |
-| `MCP-INTEGRATE` | Register MCP tool presets, validate stdio commands |
-| `AUTO` | All modes behind gates |
-| `STATUS` | Execution status across all specs |
+| Command | Function |
+|---|---|
+| `/intel-plan` | Create a quick, standard, or deep plan |
+| `/intel-review` | Audit requirements against implementation and test evidence |
+| `/intel-status` | Summarize progress, gates, blockers, and follow-ups |
 
-### Key artifacts per spec
+![OpenCode plugin conceptual mockup](docs/assets/01-opencode-plugin.svg)
 
-```
-<docs_root>/specs/<feature-slug>/
-├── meta.json          # state, gates, tag range, engine
-├── usecase.md         # actors, flows, design, EARS criteria
-├── analysis.md        # footprint, constraints, risks, decisions
-├── plan.md            # phases, PL-### tasks, tag map
-├── agent-impact.md    # before / after AGENTS.md scopes
-├── docs-impact.md     # doc trace table
-├── skills-used.md     # active/disabled/recommended skills
-├── progress.md        # Added / Not Added per PL-### tag
-├── project-design.md  # planned vs implemented simulation
-├── simulation.md      # code/architecture execution trace
-├── followups.md       # leaf-task follow-up register
-└── requirement-coverage.md # REQ → acceptance → task → code/test evidence
-└── prompts/PL-###.md  # component hand-off prompts
+These are command entry points, not a second planning engine. The plugin does not run shell commands, edit files, install tools, create branches, or push commits.
+
+## 3. Install
+
+### 3.1 OpenCode V2 plugin (repository-local)
+
+Add this to the target project's `opencode.json` or `opencode.jsonc`:
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "plugins": [
+    { "package": "./.opencode/plugins/intel-planning" }
+  ]
+}
 ```
 
-### Completion gates (G1–G10)
+Copy the repository's `.opencode/plugins/intel-planning/` directory into the target project. Add the plugin dependency to `.opencode/package.json`:
 
-All ten gates must pass before a spec is marked `done`:
-- G1: Use case approved
-- G2: Plan linted (`lint_plan.py` passes)
-- G3: Agent/path impact complete
-- G4: Documentation impact complete
-- G5: Every task verified or blocked
-- G6: Progress tracker current
-- G7: Project design complete
-- G8: Docs refactored and enhanced
-- G9: Leaf tasks and follow-ups recorded
-- G10: Learning log appended
+```json
+{
+  "private": true,
+  "dependencies": {
+    "@opencode/plugin": "2.6.3"
+  }
+}
+```
 
-## Requirements
+Restart OpenCode and verify the plugin, skill, and commands. This adapter targets OpenCode V2; it does not use the V1 `@opencode-ai/plugin` API.
 
-Python 3.10+. Runtime uses the standard library.
+Detailed steps: [02. OpenCode installation](docs/02-opencode-installation.md).
 
-## Install from GitHub
+### 3.2 Portable skill only
+
+Copy `SKILL.md` to the target agent's native skill directory. For OpenCode:
+
+```bash
+mkdir -p .opencode/skills/intel-planning
+cp /path/to/intel-planning/SKILL.md .opencode/skills/intel-planning/SKILL.md
+```
+
+### 3.3 Python package
 
 ```bash
 python -m pip install "git+https://github.com/mammhoud/intel-planning.git"
 ```
 
-For a pinned version after a tag exists:
+For development:
 
 ```bash
-python -m pip install "git+https://github.com/mammhoud/intel-planning.git@v0.1.0"
+git clone https://github.com/mammhoud/intel-planning.git
+cd intel-planning
+python -m pip install -e ".[dev]"
+python -m pytest
+python -m ruff check src scripts tests
 ```
 
-## Install as OpenCode skill
+## 4. Quick start
 
-```bash
-# The skill lives at ~/.agents/skills/intel-planning/
-# No installation needed — it's loaded by OpenCode automatically
+### OpenCode
+
+```text
+/intel-plan Add idempotent payment reconciliation
+/intel-review payment-reconciliation
+/intel-status payment-reconciliation
 ```
 
-## Quick start — Python package
+### Python
 
 ```python
-from intel_planning import PlanOption, compare_options
+from intel_planning.options import PlanOption, compare_options
 from intel_planning.timeline import HashChain
 
 result = compare_options([
@@ -110,73 +139,86 @@ result = compare_options([
 print(result.render())
 
 timeline = HashChain()
-timeline.append("task.completed", {"task_id": "IP-001"})
+timeline.append("task.completed", {"task_id": "PL-001"})
 print(timeline.verify())
 ```
 
-## Quick start — OpenCode skill
+## 5. Requirement coverage and completion
 
-```text
-intel-planning INTAKE name="Docs Reorganization" goal="Reorganize all docs/"
-intel-planning ANALYZE feature=docs-reorganization
-intel-planning PLAN feature=docs-reorganization name="Docs Reorganization & Dedupe"
-intel-planning DESIGN feature=docs-reorganization
-intel-planning EXECUTE feature=docs-reorganization tag=PL-001
-intel-planning DOCUMENT feature=docs-reorganization
-intel-planning FOLLOWUP feature=docs-reorganization
-intel-planning CLOSE feature=docs-reorganization
-intel-planning STATUS
+Every in-scope requirement receives a stable `REQ-###` identifier, observable acceptance criteria, one or more `PL-###` task tags, implementation evidence, and test evidence.
+
+| Status | Meaning |
+|---|---|
+| covered | Planned and mapped; not proof of implementation |
+| partial | Some criteria are satisfied, others remain |
+| gap | Missing requirement, implementation, or evidence |
+| blocked | Cannot proceed due to a named blocker |
+| deferred | Explicitly accepted outside this release |
+| verified | Acceptance criteria passed with implementation and test evidence |
+
+A task is not complete because it appears in a plan. Unresolved release-blocking gaps prevent a feature from being marked done.
+
+## 6. KPIs
+
+Targets are proposed thresholds, not measured results. The project must establish baselines before claiming savings.
+
+| KPI | Initial target |
+|---|---:|
+| In-scope requirements mapped to acceptance criteria | 100% |
+| Verified requirements with code and test evidence | 100% |
+| Release-blocking gaps at close | 0 |
+| Active skill bodies loaded per run | ≤ 3 by default |
+| Risky changed paths with focused tests | 100% |
+
+![KPI scorecard conceptual mockup](docs/assets/02-kpi-scorecard.svg)
+
+Definitions and benchmark protocol: [04. KPIs and benchmarks](docs/04-kpis-and-benchmarks.md).
+
+## 7. Documentation map
+
+See [docs/00-index.md](docs/00-index.md) for the complete numbered documentation.
+
+| Document | Purpose |
+|---|---|
+| [01 Product overview](docs/01-product-overview.md) | Architecture and workflow |
+| [02 OpenCode installation](docs/02-opencode-installation.md) | Setup and verification |
+| [03 OpenCode plugin](docs/03-opencode-plugin.md) | Plugin API and agent integration |
+| [04 KPIs and benchmarks](docs/04-kpis-and-benchmarks.md) | Measurement definitions and protocol |
+| [05 Ponytail-inspired principles](docs/05-ponytail-principles.md) | Minimum-sufficient engineering, no copied code or claims |
+| [06 Security and privacy](docs/06-security-and-privacy.md) | Trust boundaries and safety |
+| [07 Release readiness](docs/07-release-readiness.md) | Build and publication gates |
+| [08 Troubleshooting](docs/08-troubleshooting.md) | Common issues |
+
+## 8. Development checks
+
+Python:
+
+```bash
+python -m pip install -e ".[dev]"
+python -m pytest
+python -m ruff check src scripts tests
+python -m build
 ```
 
-## Scripts
+OpenCode adapter:
 
-| Script | Purpose |
-|--------|---------|
-| `scripts/intel-plan.py` | Orchestrator: INTAKE, status, run-mode delegation |
-| `scripts/discover.py` | Discover project structure (docs root, AGENTS.md, skills, git status) |
-| `scripts/skills_probe.py` | Probe installed skills; write skills-used.md |
-| `scripts/tags.py` | Allocate collision-free PL-### tags |
-| `scripts/lint_plan.py` | Lint a spec plan directory |
-| `scripts/project_design.py` | Generate project-design.md + simulation.md |
-| `scripts/_common.py` | Shared constants and discovery helpers |
+```bash
+cd packages/opencode-plugin
+bun install
+bun run typecheck
+bun test
+```
 
-## Skill activation rules
+A clean package test is not a substitute for a real OpenCode V2 host smoke test.
 
-- **Active**: installed AND domain matches feature AND referenced in project config (`.spec-plan.json`, `skills-lock.json`, `opencode.json`)
-- **Disabled**: installed but not referenced in project config OR domain does not match
-- **Recommended**: not installed but domain matches feature (optional install via `npx skills add`)
+## 9. Integrity and limitations
 
-## Docs
+Hash chaining detects edits and discontinuities relative to a trusted checkpoint. It does not prove actor identity, timestamp truth, or decision correctness. Sign and independently store checkpoints when stronger audit guarantees are required.
 
-- `SKILL.md` — Complete skill documentation (all modes, artifacts, gates)
-- `docs/installation.md` — Python package installation
-- `docs/planning.md` — Planning alternatives and option comparison
-- `docs/timeline-integrity.md` — Hash-chained timeline verification
-- `docs/diagrams-and-tags.md` — Mermaid diagrams and IP-### tag conventions
-- `docs/intelligence.md` — Skill discovery and predictive reports
-- `docs/cost-efficient-planning.md` — Planning profiles, bounded context, requirement traceability, verification, and follow-up quality
-- `references/plan-template.md` — meta.json, usecase.md, plan.md schema
-- `spec-template/requirement-coverage.md` — requirement traceability and implementation proof
-- `docs/cost-efficient-planning.md` — profiles, context budget, verification and follow-ups
-- `references/usecase-design-state.md` — Design state lifecycle
-- `references/project-analysis.md` — Writing analysis.md
-- `references/discovery.md` — Doc placement and directory classification
-- `references/skill-discovery.md` — find-skills and activation rules
-- `references/progress-tracking.md` — Maintaining progress.md
-- `references/project-design.md` — Writing project-design.md + simulation.md
-- `references/doc-template.md` — Enhancing project docs
-- `references/component-prompt.md` — Component hand-off prompts
-- `references/execution-tracking.md` — Tracking across specs
-- `references/spec-integration.md` — intel-planning ↔ spec-plan-docs
-- `references/mcp-integration.md` — MCP tool presets
-- `references/simulation-guide.md` — Simulation format
-- `assets/spec-plan.config.example.json` — `.spec-plan.json` config example
-- `examples/team-invitations/` — Complete lint-clean sample spec
+Predictive reports and skill relevance rankings are heuristics. They must expose evidence and confidence and must never be presented as verified facts.
 
-## Integrity limitation
+## 10. License and release
 
-Hash chaining detects edits and discontinuities relative to a trusted checkpoint. It does not prove actor identity, truthful timestamps, or decision correctness. Sign and independently store checkpoints for stronger audit guarantees.
+MIT. See [LICENSE](LICENSE) and [CHANGELOG.md](CHANGELOG.md).
 
-## Status
-
-Source installation from GitHub is supported. A package-registry release has not yet been published.
+The Python package, portable skill, and OpenCode plugin are separate artifacts. A source checkout or green CI run does not mean that a package has been published. See [release readiness](docs/07-release-readiness.md).
