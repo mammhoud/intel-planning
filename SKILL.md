@@ -55,7 +55,9 @@ Choose analysis depth separately from task execution coordination.
 | `parallel` | Work streams are independent | Assign file ownership and integrate through explicit contracts |
 | `gated` | High-risk or production-sensitive work | Human approval and evidence checkpoints between phases |
 
-Automatic selection is enabled by default for new plans. It chooses workflow, planning/tasking/prompt profiles, lenses and tags from explicit user choices, task wording, changed paths and observed repository signals. It returns evidence, confidence and a review flag. It must not guess missing repository facts, assign real owners, or bypass high-risk approval gates. See docs/automatic-selection.md.\n\nThe selector is deterministic rules-based guidance, not machine learning:
+Automatic selection is enabled by default for new plans. It chooses workflow, planning/tasking/prompt profiles, lenses and tags from explicit user choices, task wording, changed paths and observed repository signals. It returns evidence, confidence and a review flag. It must not guess missing repository facts, assign real owners, or bypass high-risk approval gates. See docs/automatic-selection.md.
+
+The selector is deterministic rules-based guidance, not machine learning:
 
 ```python
 from intel_planning.profiles import recommend_profiles
