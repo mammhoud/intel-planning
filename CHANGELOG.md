@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Evidence-backed analysis and planning profiles
+- Added SHA-256 evidence manifests for selected source files, with bounded-memory hashing, safe repository-relative path checks, and verification that detects missing or changed files.
+- Added hash-chained project decision memory linked directly to evidence-manifest and source-file digests, including stale-evidence verification.
+- Added five planning profiles (micro, quick, standard, deep, critical) and four tasking profiles (atomic, sequential, parallel, gated), plus transparent rules-based recommendations.
+- Added package-native CLI commands for profile listing and evidence snapshot/verification.
+- Expanded README and skill guidance with end-to-end Quick Plan, evidence freshness, project-memory, and tasking examples.
+- Updated OpenCode planning/review prompts to require evidence-aware analysis and stale-evidence checks.
+- Added tests for evidence tampering, project-memory linkage, stale source detection, profile selection, and plugin prompt guidance.
+
 ### Documentation, brand, and product integrity
 - Standardized the Intel Planning positioning, visual identity, terminology, and installation guidance.
 - Added a brand system, follow-up roadmap, canonical documentation index, and repository mark.
