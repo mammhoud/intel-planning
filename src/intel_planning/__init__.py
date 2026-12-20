@@ -4,7 +4,7 @@ from .options import PlanOption, OptionComparison, compare_options
 from .timeline import HashChain, TimelineRecord, GENESIS_HASH
 from .evidence import snapshot_files, verify_manifest, manifest_digest
 from .memory import ProjectMemory
-from .result_tuning import (ResultTuner, TuningProfile, TuningReport, TuningIssue, TUNING_PROFILES, tune_markdown)
+from .context import ContextAssembler, ContextBundle, ContextItem\nfrom .prompt_compiler import PromptCompiler, PromptCompilation, PromptSection, PROMPT_PROFILES\nfrom .workflow_blocks import WorkflowBlock, WORKFLOW_BLOCKS, get_workflow_block\nfrom .result_tuning import (ResultTuner, TuningProfile, TuningReport, TuningIssue, TUNING_PROFILES, tune_markdown)
 from .profiles import (PlanningProfile, TaskingProfile, PLANNING_PROFILES, TASKING_PROFILES,
                        get_planning_profile, get_tasking_profile, recommend_profiles)
 from .tags import validate_tags
@@ -18,7 +18,7 @@ from .mcp.validation import is_command_allowed, are_args_safe, validate_stdio_se
 from .mcp.router import list_presets, install_preset
 
 __all__ = [
-    "ResultTuner",
+    "ContextAssembler", "ContextBundle", "ContextItem",\n    "PromptCompiler", "PromptCompilation", "PromptSection", "PROMPT_PROFILES",\n    "WorkflowBlock", "WORKFLOW_BLOCKS", "get_workflow_block",\n    "ResultTuner",
     "TuningProfile",
     "TuningReport",
     "TuningIssue",
