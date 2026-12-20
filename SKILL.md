@@ -34,6 +34,7 @@ Core capabilities:
 12. **Hash-chained timelines** — Append-only SHA-256 hash-chained decision/task timelines with tamper detection.
 13. **Predictive impact forecasts** — Evidence-aware heuristic forecasts with confidence, risks, and suggested tests.
 14. **Mermaid diagrams** — Dependency flowcharts and Gantt charts for plan visualization.
+15. **Result tuning** — Deterministic post-generation cleanup, duplicate-bullet removal, configurable heading checks, and unresolved-placeholder reporting.
 
 ## Planning and tasking profiles
 
@@ -96,6 +97,63 @@ A mismatch or missing file means dependent findings are stale. Reinspect the aff
 
 The evidence module records relative paths, file sizes, SHA-256 digests, an optional base commit, and analysis ID. It does not copy source contents. Exclude credentials, environment files, secrets, caches, generated outputs, and unrelated files. Treat manifests as project artifacts that may reveal file names and structure.
 
+## Post-generation result tuning
+
+Treat tuning as a separate quality pass after the first draft and before approval or hand-off. It is useful for plans, analyses, reviews, follow-ups, and documentation artifacts.
+
+The package provides three deterministic tuning profiles:
+
+| Profile | Behavior | Best use |
+|---|---|---|
+| `minimal` | Normalize line endings, whitespace, and excessive blank lines | Preserve content structure with minimal edits |
+| `standard` | Minimal cleanup plus exact duplicate-bullet removal and placeholder warnings | Default for normal planning artifacts |
+| `strict` | Standard cleanup plus errors for unresolved TODO/TBD/FIXME markers and missing required headings | Release, audit, or hand-off artifacts with a known structure |
+
+Example CLI workflow (the original file is preserved; default output uses a `.tuned.md` suffix):
+
+```bash
+intel-planning tune docs/plans/specs/payment/plan.md \
+  --profile strict \
+  --require-heading "Requirements" \
+  --require-heading "Acceptance Criteria" \
+  --require-heading "Verification" \
+  --report .intel-planning/plan-tuning-report.json
+```
+
+Use the Python API when a host agent or custom workflow needs to inspect the report before writing the tuned result:
+
+```python
+from pathlib import Path
+from intel_planning.result_tuning import ResultTuner
+
+source = Path("docs/plans/specs/payment/plan.md")
+tuner = ResultTuner(
+    profile="strict",
+    required_headings=["Requirements", "Acceptance Criteria", "Verification"],
+)
+report = tuner.tune(source.read_text(encoding="utf-8"))
+
+if not report.passed:
+    for issue in report.issues:
+        print(issue.severity, issue.code, issue.message)
+    raise SystemExit("Resolve tuning findings before approval")
+
+Path("plan.tuned.md").write_text(report.tuned, encoding="utf-8")
+print(report.to_dict())
+```
+
+The tuner is intentionally conservative. It does not invent sections, requirements, evidence, estimates, or decisions. It only normalizes formatting, removes exact duplicate bullets within a heading section when enabled, and reports missing headings or unresolved placeholders. Review the changes and resolve warnings manually. A passing tuning report is not semantic validation, plan lint, human approval, or test evidence. Do not run it blindly over source code or user-authored content.
+
+### Result refinement contract
+
+1. Generate the first complete artifact using the selected planning profile.
+2. Select a tuning profile independently; use `standard` by default and `strict` only when required headings are known.
+3. Tune to a separate output file and preserve the original.
+4. Inspect the change report and review every removed duplicate.
+5. Resolve warnings and errors; do not fabricate missing content to satisfy a heading check.
+6. Run the normal plan/document lint and evidence checks after tuning.
+7. Obtain the usual human approval. Tuning never bypasses approval gates.
+
 ## Explicit project memory linked to code evidence
 
 Use ProjectMemory to preserve decisions that should inform later planning. Every decision must cite a verified evidence manifest digest and source-file hashes:
@@ -153,6 +211,7 @@ The skill includes an installable Python package (see `pyproject.toml`):
 | `intel_planning.evidence` | `snapshot_files`, `verify_manifest`, `manifest_digest` — SHA-256 source evidence manifests |
 | `intel_planning.memory` | `ProjectMemory` — hash-chained decisions linked to source evidence |
 | `intel_planning.profiles` | planning/tasking profile definitions and rules-based recommendations |
+| `intel_planning.result_tuning` | `ResultTuner`, `tune_markdown` — conservative post-generation cleanup and quality findings |
 | `intel_planning.diagrams` | `dependency_diagram`, `gantt_diagram` — Mermaid diagram generation |
 
 Install from the skill directory:
