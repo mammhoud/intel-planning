@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Automatic planning intelligence and visual refresh
+- Added deterministic selection of workflows, risk, scope, planning/tasking/prompt profiles, lenses and classification tags from supplied evidence.
+- Added confidence, per-attribute evidence, conservative fallbacks, mandatory safety lenses and review gates.
+- Added regression tests for ambiguous requests, migration precedence, parallel-task evidence and non-bypassable critical-risk profiles.
+- Added an automatic-selection guide and original SVG visuals for the selection pipeline and estimated improvement-scope distribution.
+- Repaired Python package exports, documentation formatting and canonical/bundled skill synchronization.
+
 ### Deprecation-aware planning and delegation
 - Added source-date-aware lifecycle states and cross-plan reconciliation for deprecated, sunset, removed and superseded work.
 - Added task metadata guidance that preserves execution status, stable PL IDs, history and replacement dependencies.
