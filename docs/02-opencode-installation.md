@@ -74,7 +74,7 @@ The plugin itself does not require Python. Install the Python package only when 
 
 ```bash
 python -m pip install -e ".[dev]"
-python -m intel_planning --help
+intel-planning --help
 python -m pytest
 ```
 
