@@ -8,7 +8,8 @@ version = "0.3.0"
 description = "Evidence-driven planning, requirement traceability, agent skill discovery, hash-chained timelines, and OpenCode V2 plugin integration."
 readme = "README.md"
 requires-python = ">=3.10"
-license = {file = "LICENSE"}
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [{name = "Mahmoud Ezzat"}]
 keywords = [
     "planning",
@@ -29,7 +30,6 @@ classifiers = [
   "Programming Language :: Python :: 3.10",
   "Programming Language :: Python :: 3.11",
   "Programming Language :: Python :: 3.12",
-  "License :: OSI Approved :: MIT License",
   "Operating System :: OS Independent",
   "Topic :: Software Development :: Documentation",
   "Topic :: Software Development :: Project Management",
