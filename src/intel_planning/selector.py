@@ -167,9 +167,15 @@ def _scope(text: str, paths: tuple[str, ...], explicit: str | None) -> tuple[str
         return value, "explicit user input"
     if _matches(text, CROSS):
         return "cross-system", "cross-system phrase in task"
-    roots = {PurePosixPath(p.replace("\\", "/")).parts[0] for p in paths if PurePosixPath(p).parts}
-    if len(roots) > 1:
-        return "cross-system", "paths span multiple repository roots"
+    workspace_roots = {"apps", "packages", "services", "projects", "crates", "modules", "workspaces"}
+    components = {
+        f"{parts[0]}/{parts[1]}"
+        for p in paths
+        if len(parts := PurePosixPath(p.replace("\\", "/")).parts) > 1
+        and parts[0].casefold() in workspace_roots
+    }
+    if len(components) > 1:
+        return "cross-system", "paths span distinct declared workspace components"
     if len(paths) > 4 or len({str(PurePosixPath(p).parent) for p in paths}) > 2:
         return "multi", "paths span multiple files or directories"
     if paths:
@@ -242,6 +248,11 @@ def select_attributes(request: SelectionRequest) -> AttributeSelection:
     suggested_planning, suggested_tasking = recommend_profiles(risk=risk, scope=scope, uncertainty=uncertainty)
     planning = request.planning_profile or suggested_planning
     tasking = request.tasking_profile or suggested_tasking
+    if tasking == "parallel" and not _matches(
+        combined, (r"\\bindependent (?:tasks|workstreams|work streams)\\b",
+                   r"\\bdisjoint ownership\\b", r"\\bno shared files\\b")
+    ):
+        tasking = "sequential"
     if planning not in {"micro", "quick", "standard", "deep", "critical"}:
         raise ValueError(f"unknown planning profile: {planning}")
     if tasking not in {"atomic", "sequential", "parallel", "gated"}:
@@ -277,8 +288,10 @@ def select_attributes(request: SelectionRequest) -> AttributeSelection:
     selected = {name for name, score in scores.items() if score >= 2}
     selected.update(request.explicit_lenses)
     selected.difference_update(request.excluded_lenses)
+    mandatory_lenses = set(WORKFLOW_LENSES.get(workflow, ())) | {"quality", "provenance"}
     if risk in {"high", "critical"}:
-        selected.update(("security", "recovery"))
+        mandatory_lenses.update(("security", "recovery"))
+    selected.update(mandatory_lenses)
     lenses = tuple(sorted(selected))
     for name in request.explicit_lenses:
         evidence.append(SelectionEvidence("lens", name, "explicit", "explicit user inclusion", 100))
