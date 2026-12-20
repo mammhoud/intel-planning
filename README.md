@@ -344,11 +344,10 @@ from intel_planning.memory import ProjectMemory
 
 manifest = read_manifest(".intel-planning/timeline.evidence.json")
 memory = ProjectMemory()
-memory.remember(
+memory.remember_from_manifest(
     "Keep timeline verification deterministic",
     "The planning audit relies on stable integrity checks.",
-    evidence_manifest_sha256=manifest_digest(manifest),
-    source_hashes={item["path"]: item["sha256"] for item in manifest["files"]},
+    manifest,
     tags=["timeline", "integrity"],
 )
 Path(".intel-planning/project-memory.jsonl").write_text(
