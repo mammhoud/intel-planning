@@ -4,15 +4,30 @@
 
 Produce the smallest plan that is complete enough to implement safely. Reduce repeated repository reads, unnecessary skill activation, duplicated artifacts, oversized prompts, and speculative work without weakening acceptance criteria or verification.
 
-## Profiles
+## Planning profiles
 
-| Profile | Use | Required output |
+Planning profiles control analysis depth:
+
+| Profile | Use | Minimum output |
 |---|---|---|
-| quick | One bounded, low-risk change with known paths | brief, tasks, acceptance checks, gap list |
-| standard | Cross-file feature or moderate uncertainty | spec artifacts, traceability, focused diagrams |
-| deep | Security, migration, architecture, broad integration, high uncertainty | standard artifacts plus alternatives, risk analysis, simulation and staged verification |
+| micro | One obvious, reversible, very-low-risk edit | Scope, one task, one acceptance check |
+| quick | One bounded low-risk change with known paths | Brief, tasks, acceptance checks, focused tests, gaps |
+| standard | Multi-file work or moderate uncertainty | Requirements, traceability, impact, dependencies, risks, verification |
+| deep | Architecture, migration, broad integration, high uncertainty | Standard outputs plus alternatives, failure modes, simulation, staged verification |
+| critical | High-consequence security, privacy, financial, compliance, continuity impact | Deep outputs plus threat analysis, independent review, recovery evidence, audit trail, go/no-go |
 
-Choose the lowest profile that covers the risk. Escalate only when evidence reveals complexity. A long request is not automatically a deep project.
+Tasking profiles control execution coordination independently:
+
+| Profile | Coordination | Safeguard |
+|---|---|---|
+| atomic | One isolated task | Small diff and focused check |
+| sequential | Dependency-ordered work | Verify prerequisites before dependent tasks |
+| parallel | Independent work streams | Assign file ownership and run integration checks |
+| gated | Human-approved phases | Approval and evidence at each checkpoint |
+
+Choose the lowest planning profile that covers the risk. A long request does not imply deep analysis. Raise the profile when source evidence reveals greater impact, uncertainty, or hidden dependencies.
+
+The `recommend_profiles(risk, scope, uncertainty)` helper is a transparent qualitative ruleset, not an ML prediction. Review its output against actual repository evidence.
 
 ## Context and cost controls
 
@@ -26,6 +41,33 @@ Choose the lowest profile that covers the risk. Escalate only when evidence reve
 8. Generate diagrams only when they clarify dependencies, sequencing, architecture or decisions.
 9. Record cost proxies (files/bytes scanned, skills read, artifacts reused). Claim token savings only when measured.
 10. Keep a compact evidence index: path, symbol/line, finding, confidence and verified commit.
+
+## Source evidence fingerprints
+
+During ANALYZE, record the branch, base commit, dirty state, and verified paths/symbols. Once the relevant paths are known, generate a SHA-256 manifest:
+
+```bash
+intel-planning evidence snapshot --repo-root . \
+  --paths src/path/to/module.py tests/path/to/test_module.py \
+  --base-commit "$(git rev-parse HEAD)" \
+  --analysis-id "feature-analysis-001" \
+  --output .intel-planning/feature.evidence.json
+```
+
+Before reusing analysis:
+
+```bash
+intel-planning evidence verify --repo-root . \
+  --manifest .intel-planning/feature.evidence.json
+```
+
+A missing or changed file makes verification fail. Mark dependent findings stale, re-analyze affected areas, and create a new manifest. Hash equality proves byte equality against the recorded manifest only; it does not prove correctness, authorship, runtime behavior, or test success. Manifests contain file paths and hashes, not file contents. Exclude secrets, environment files, caches, and generated artifacts.
+
+## Project decision memory
+
+Use `ProjectMemory` to append explicit decisions with rationale, tags, the evidence-manifest digest, and source-file hashes. Persist its JSONL output in a project-controlled location. On load, call `verify()` before searching or using entries. Before applying an old decision, re-verify its referenced manifest against the current checkout.
+
+Memory is not automatic conversation capture. Never store credentials, secrets, personal data, or entire source files. Hash chaining detects tampering relative to a trusted copy/checkpoint; it does not authenticate the author or prove timestamp truth. Supersede decisions by appending a new record rather than silently rewriting history.
 
 ## Requirement-to-implementation traceability
 
