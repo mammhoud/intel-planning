@@ -56,6 +56,7 @@ Merged **intel-planning** + **spec-plan-docs** with all modes:
 ├── project-design.md  # planned vs implemented simulation
 ├── simulation.md      # code/architecture execution trace
 ├── followups.md       # leaf-task follow-up register
+└── requirement-coverage.md # REQ → acceptance → task → code/test evidence
 └── prompts/PL-###.md  # component hand-off prompts
 ```
 
@@ -155,6 +156,8 @@ intel-planning STATUS
 - `docs/intelligence.md` — Skill discovery and predictive reports
 - `docs/cost-efficient-planning.md` — Planning profiles, bounded context, requirement traceability, verification, and follow-up quality
 - `references/plan-template.md` — meta.json, usecase.md, plan.md schema
+- `spec-template/requirement-coverage.md` — requirement traceability and implementation proof
+- `docs/cost-efficient-planning.md` — profiles, context budget, verification and follow-ups
 - `references/usecase-design-state.md` — Design state lifecycle
 - `references/project-analysis.md` — Writing analysis.md
 - `references/discovery.md` — Doc placement and directory classification
