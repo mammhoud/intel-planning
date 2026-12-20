@@ -107,6 +107,7 @@ python -m pip install "git+https://github.com/mammhoud/intel-planning.git"
     ├── project-design.md  # general project design: planned vs implemented simulation
     ├── simulation.md      # code/architecture simulation of what actually happens
     ├── followups.md       # follow-up register
+    └── requirement-coverage.md # REQ-to-acceptance-to-code/test traceability
     └── prompts/PL-###.md  # component hand-off prompts
 ```
 
@@ -263,6 +264,8 @@ Base directory: /Users/mammhoud/.agents/skills/intel-planning
 Relative paths in this skill (e.g., scripts/, references/, examples/, assets/) are relative to this base directory.
 
 ## Cost-efficient planning and quality assurance (v0.3)
+
+Use spec-template/requirement-coverage.md for the mandatory REQ traceability matrix in standard/deep profiles. Quick profile may use a compact inline matrix, but must preserve the same evidence and status semantics.
 
 Use the lowest planning profile that covers the risk:
 
