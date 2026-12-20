@@ -15,18 +15,18 @@
 
 | ID | Priority | Status | Area | Outcome / remaining work |
 |---|---|---|---|---|
-| FU-001 | P0 | Partially verified; visibility decision blocked | Governance | Full-history Gitleaks scan passed on PR #3 (run 50668224625). GitHub still reports the repository as public. Confirm intended visibility before changing it; no visibility change was made. |
-| FU-002 | P1 | Verified | Skill integrity | Canonical and bundled skills are byte-identical; CI comparison and regression test passed. |
-| FU-003 | P1 | Verified | Python packaging | Clean wheel installation and intake/init/status smoke commands passed in CI. Source-checkout-only modes fail clearly when scripts are absent. |
-| FU-004 | P1 | Implemented, awaiting CI | CLI correctness | ANALYZE forwarding fixed; PLAN/DESIGN/REFINE/AUTO dispatch corrected; EXECUTE validates PL-###. Focused dispatch tests added in this update. |
+| FU-001 | P0 | Blocked | Governance | GitHub reports the repository as public. Confirm intended visibility before changing it. A full-history Gitleaks workflow is now configured; its result must pass before this item can close. |
+| FU-002 | P1 | Implemented, awaiting CI | Skill integrity | CI byte-compares canonical and bundled skill files; regression test added. |
+| FU-003 | P1 | Implemented, awaiting CI | Python packaging | Wheel-safe intake/init/status commands have a clean-install CI smoke test. Repository script modes clearly report source-checkout requirements. |
+| FU-004 | P1 | Implemented, awaiting CI | CLI correctness | ANALYZE forwarding fixed; PLAN/DESIGN/REFINE/AUTO dispatch corrected; EXECUTE validates PL-###. |
 | FU-005 | P1 | Blocked | OpenCode runtime | Requires an actual supported OpenCode V2 host and clean test project. Typecheck and prompt tests are not a substitute. |
 | FU-006 | P1 | Blocked | Reproducibility | A Bun-generated lockfile cannot safely be created in this GitHub-only execution environment. Generate bun.lock with the pinned Bun version, then change CI to bun install --frozen-lockfile. |
-| FU-007 | P1 | Verified | Python matrix | Python 3.10, 3.11, and 3.12 matrix passed on PR #2 (run 50668098513). |
-| FU-008 | P1 | Verified | Benchmarking | Versioned JSON Schema and JSONL validator tests passed. No measured records were fabricated; scorecard remains Not measured. |
-| FU-009 | P2 | Verified | CLI docs | Regression test for documented skill-probe options passed. |
-| FU-010 | P2 | Verified | Configuration | Config example validates against the schema in CI. |
-| FU-011 | P2 | Partially verified | Accessibility | SVG title/description checks passed. Contrast and screen-reader review remain manual. |
-| FU-012 | P2 | Verified | Contributor experience | Local Markdown link checker passed on CI. |
+| FU-007 | P1 | Implemented, awaiting CI | Python matrix | CI covers declared Python 3.10, 3.11, and 3.12 classifiers. |
+| FU-008 | P1 | Implemented, awaiting CI | Benchmarking | Added versioned JSON Schema and JSONL validator. No measured records were fabricated; scorecard remains Not measured. |
+| FU-009 | P2 | Implemented, awaiting CI | CLI docs | Added regression test for documented skill-probe options. |
+| FU-010 | P2 | Implemented, awaiting CI | Configuration | Added config example/schema validation test. |
+| FU-011 | P2 | Implemented, awaiting CI | Accessibility | Added SVG title/description checks. Contrast and screen-reader review remain manual. |
+| FU-012 | P2 | Implemented, awaiting CI | Contributor experience | Added local Markdown link checker and CI invocation. |
 | FU-013 | P2 | Implemented, awaiting tag run | Release automation | Added tag-triggered wheel/sdist/plugin artifact build, SHA-256 manifest, build provenance attestation, and GitHub release upload. PyPI/npm publishing remains a maintainer-controlled action. |
 | FU-014 | P3 | Deferred | Dashboard | Trend charts require real benchmark samples; no synthetic values will be used. |
 | FU-015 | P3 | Deferred | Integrations | Additional hosts wait until the OpenCode adapter contract and runtime smoke test are stable. |
@@ -47,7 +47,7 @@ bun run typecheck
 bun test
 ```
 
-The benchmark validator expects maintainer-supplied JSONL records. Do not create synthetic data to make KPIs appear measured.\n\nThe core CI and wheel smoke tests passed on PR #2 (run 50668098513); the full-history Gitleaks scan passed on PR #3 (run 50668224625). The CLI dispatch tests in the current closeout PR remain awaiting CI.
+The benchmark validator expects maintainer-supplied JSONL records. Do not create synthetic data to make KPIs appear measured.
 
 ## Closeout record
 
