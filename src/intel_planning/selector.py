@@ -23,6 +23,10 @@ WORKFLOW_RULES = {
     "FEATURE": (r"\bfeature\b", r"\badd (?:a |an |the )?(?:new )?(?:endpoint|screen|workflow|capability)\b", r"\bimplement\b", r"\bintroduce\b", r"\bbuild\b"),
     "DISCOVERY": (r"\binvestigat", r"\banaly[sz]e\b", r"\bexplore\b", r"\bunknown behavior\b", r"\bwhat exists\b"),
 }
+WORKFLOW_PRIORITY = {
+    "INCIDENT": 0, "DEPRECATION": 1, "MIGRATION": 2, "RELEASE": 3,
+    "BUG": 4, "FEATURE": 5, "REFACTOR": 6, "DOCS": 7, "DISCOVERY": 8,
+}
 WORKFLOW_LENSES = {
     "DISCOVERY": ("environment", "architecture", "dependency", "provenance"),
     "FEATURE": ("requirements", "architecture", "quality", "documentation"),
@@ -223,7 +227,7 @@ def _workflow(text: str, paths: tuple[str, ...], explicit: str | None) -> tuple[
         evidence.append(SelectionEvidence("workflow", "DOCS", "changed_paths", "all paths are documentation", 3))
     if not scores:
         return ("CHANGE", 0.55, evidence) if paths else ("DISCOVERY", 0.45, evidence)
-    ranked = sorted(scores.items(), key=lambda pair: (-pair[1], pair[0]))
+    ranked = sorted(scores.items(), key=lambda pair: (-pair[1], WORKFLOW_PRIORITY.get(pair[0], 99)))
     winner, top = ranked[0]
     second = ranked[1][1] if len(ranked) > 1 else 0
     confidence = 0.5 if len(ranked) > 1 and top == second else min(0.99, 0.55 + (top - second) / max(top, 1) * 0.4)
@@ -248,6 +252,16 @@ def select_attributes(request: SelectionRequest) -> AttributeSelection:
     suggested_planning, suggested_tasking = recommend_profiles(risk=risk, scope=scope, uncertainty=uncertainty)
     planning = request.planning_profile or suggested_planning
     tasking = request.tasking_profile or suggested_tasking
+    if risk == "critical" and planning != "critical":
+        planning = "critical"
+    elif risk == "high" and planning in {"micro", "quick", "standard"}:
+        planning = "deep"
+    if risk in {"high", "critical"}:
+        tasking = "gated"
+    if risk in {"high", "critical"}:
+        prompt = "comprehensive"
+    else:
+        prompt = request.prompt_profile or ("comprehensive" if planning in {"deep", "critical"} else "minimal" if planning in {"micro", "quick"} else "standard")
     if tasking == "parallel" and not _matches(
         combined, (r"\\bindependent (?:tasks|workstreams|work streams)\\b",
                    r"\\bdisjoint ownership\\b", r"\\bno shared files\\b")
@@ -257,7 +271,8 @@ def select_attributes(request: SelectionRequest) -> AttributeSelection:
         raise ValueError(f"unknown planning profile: {planning}")
     if tasking not in {"atomic", "sequential", "parallel", "gated"}:
         raise ValueError(f"unknown tasking profile: {tasking}")
-    prompt = request.prompt_profile or ("comprehensive" if planning in {"deep", "critical"} else "minimal" if planning in {"micro", "quick"} else "standard")
+    if request.prompt_profile and risk not in {"high", "critical"}:
+        prompt = request.prompt_profile
     if prompt not in {"minimal", "standard", "comprehensive"}:
         raise ValueError(f"unknown prompt profile: {prompt}")
 
