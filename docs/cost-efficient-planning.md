@@ -173,3 +173,14 @@ Record cost proxies per work item: files and bytes inspected, skills read, promp
 ## Deprecation as a planning workflow
 
 Select DEPRECATION when a feature, API, package, configuration key, document or workflow is being retired. Use the deprecation lens to inspect source decisions, release dates, aliases, reverse dependencies and plans. Keep migration bridge tasks explicit. A plan that deletes a feature must trigger reconciliation of every active task that builds on it; dependent tasks receive lifecycle tags and replacement/dependency links rather than being silently deleted.
+
+
+## Context intelligence and prompt compilation
+
+Use the ContextAssembler to select verified context by priority. Required constraints remain present even when they exceed the budget; the result then reports an over-budget state. Optional omissions retain recovery handles within the returned in-memory bundle. This helper does not persist omitted content across sessions.
+
+Use PromptCompiler to assemble Outcome, Constraints, Acceptance, and Verification before optional context. The minimal, standard, and comprehensive profiles use character budgets, not token limits. If required sections exceed the budget, split the task or raise the budget. Never truncate acceptance, security constraints, or verification to fit.
+
+## Evaluation before optimization
+
+Compare baseline and optimized workflows on equivalent tasks. Record provider-measured usage separately from character counts or tokenizer estimates. Track verified requirements, tests, regressions, rework, recovery success, and elapsed time. Do not claim savings without raw records and reproducible calculations. See the [evaluation and cost guide](evaluation-and-cost.md).
