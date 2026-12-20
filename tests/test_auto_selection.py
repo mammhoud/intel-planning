@@ -72,7 +72,7 @@ def test_observed_paths_and_repo_signals_add_relevant_lenses():
     result = select_attributes(SelectionRequest(
         task="Optimize the API",
         changed_paths=("src/auth/token.py", "tests/auth/test_token.py"),
-        repository_signals=("OAuth2 authorization flow", "CI workflow uses Python 3.12"),
+        repository_signals=("OAuth2 authorization flow", "deployment pipeline is managed by CI/CD", "CI workflow uses Python 3.12"),
     ))
     assert {"security", "quality", "architecture", "operations"} <= set(result.lenses)
 
@@ -92,6 +92,7 @@ def test_parallel_requires_explicit_independence_evidence():
     result = select_attributes(SelectionRequest(
         task="Update multiple independent workstreams with disjoint ownership",
         changed_paths=("src/a.py", "src/b.py", "src/c.py", "src/d.py", "src/e.py"),
+        risk="low", uncertainty="low",
     ))
     assert result.tasking_profile == "parallel"
 
@@ -104,3 +105,26 @@ def test_workflow_mandatory_lenses_cannot_be_excluded():
         excluded_lenses=("data", "dependency", "operations"),
     ))
     assert {"data", "dependency", "operations", "quality", "provenance"} <= set(result.lenses)
+
+
+def test_critical_risk_cannot_be_downgraded_by_profile_overrides():
+    """Explicit shallow profiles cannot bypass critical-risk planning gates."""
+    result = select_attributes(SelectionRequest(
+        task="Update a routine report",
+        risk="critical",
+        planning_profile="quick",
+        tasking_profile="atomic",
+        prompt_profile="minimal",
+    ))
+    assert result.planning_profile == "critical"
+    assert result.tasking_profile == "gated"
+    assert result.prompt_profile == "comprehensive"
+
+
+def test_migration_precedes_generic_bug_fix_when_both_signals_match():
+    """A migration task with a fix verb routes through migration safeguards."""
+    result = select_attributes(SelectionRequest(
+        task="Fix the database migration and update consumers",
+        changed_paths=("migrations/0044_fix.sql", "src/db/consumer.py"),
+    ))
+    assert result.workflow == "MIGRATION"
