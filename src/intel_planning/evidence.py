@@ -90,6 +90,9 @@ def verify_manifest(
     findings: list[str] = []
     seen: set[str] = set()
     for item in files:
+        if not isinstance(item, dict):
+            findings.append("manifest contains a non-object file entry")
+            continue
         relative = item.get("path")
         if not isinstance(relative, str) or not relative:
             findings.append("manifest contains an invalid file path")
@@ -103,8 +106,12 @@ def verify_manifest(
         except (ValueError, FileNotFoundError) as exc:
             findings.append(f"{relative}: {exc}")
             continue
+        expected_hash = item.get("sha256")
+        if not isinstance(expected_hash, str) or len(expected_hash) != 64:
+            findings.append(f"{relative}: invalid SHA-256 value in manifest")
+            continue
         actual = sha256_file(path)
-        if actual != item.get("sha256"):
+        if actual != expected_hash:
             findings.append(f"{relative}: SHA-256 mismatch")
         if path.stat().st_size != item.get("size_bytes"):
             findings.append(f"{relative}: file size mismatch")
