@@ -45,3 +45,15 @@ If Python is unavailable, use manual equivalents:
 - `rg "PL-\d{3}"` instead of `scripts/tags.py used`
 - `rg <pattern>` instead of `scripts/discover.py` searches
 - Create `meta.json`, `progress.md`, `skills-used.md` by hand following the templates
+
+## Environment Lens
+
+Before assigning tasks, inspect the repository state, scoped instructions, manifests and lockfiles, runtime versions, workspace boundaries, entry points, test/build/lint commands, CI, deployment and architecture docs. Record only evidence-backed facts with source paths and confidence labels. Use `unknown` for missing information; do not infer a framework from a directory name. See `references/project-lens-and-roles.md`.
+
+## Role and file-family assignment
+
+Map each task to a verified responsibility profile (analyst, architect, backend, frontend, data, platform, QA, security, documentation, release or independent reviewer), competency level L1-L4, owned files, reviewer and exact verification. Match file types to primary/review roles using the role matrix. Confirm actual agent identity, permissions and capabilities before delegation. Parallel work requires disjoint file ownership and explicit interface contracts.
+
+## Deprecation date discovery
+
+Search active and archived plans, decisions, release notes and source history for feature names and aliases. Distinguish announced, effective, planned removal and actual removal dates. Preserve each source date and timezone; do not substitute filesystem modification times. When removal and feature-dependent tasks coexist, tag dependent tasks `deprecated`, link a replacement, preserve IDs/history and reconcile downstream dependencies. See `references/deprecation-lifecycle.md`.

@@ -505,3 +505,46 @@ Use `REQ-###` for requirements and `PL-###` for plan tasks. A requirement is `ve
 - `intel-planning tune <artifact.md> [--output <path>] [--profile minimal|standard|strict] [--require-heading <heading>] [--report <report.json>]`
 
 The installed Python console script exposes `intake`, `init`, `status`, `profiles`, `tune`, `evidence snapshot`, `evidence verify`, and `run-mode`; repository scripts/templates are not yet guaranteed to be bundled in a wheel. For source-checkout workflows, use the scripts directly. Consult `docs/07-release-readiness.md` before relying on wheel portability.
+
+## Deprecation-aware planning, project lens, and role delegation
+
+Before planning or delegating a non-trivial change, read these contracts:
+- `references/deprecation-lifecycle.md` for date-aware deprecation, dependency reconciliation and task tagging.
+- `references/project-lens-and-roles.md` for environment discovery, role profiles, competency levels and file ownership.
+- `references/prompt-ponytail.md` for minimum-sufficient implementation and bounded coding hand-offs.
+
+### Deprecation and plan reconciliation
+
+- Search current and historical plans for the same feature, aliases, API, package, config key and dependent work.
+- Verify announcement/effective/removal dates from source artifacts. Store timezone-aware ISO 8601 timestamps where available; use `unknown` when absent. Never infer dates from filesystem timestamps or task due dates.
+- If a plan removes or replaces a feature, mark still-active dependent tasks with the `deprecated` lifecycle tag and link them to the canonical replacement/removal task.
+- Preserve execution status separately from lifecycle tags. Keep history and stable PL IDs; do not delete superseded tasks.
+- Reconcile dependencies and critical path. Block tasks whose required predecessor is deprecated until a replacement contract is verified.
+- Mark lifecycle `removed` only after checking the target branch/release and attaching commit/test evidence.
+
+### Project environment lens
+
+Inspect repository state, root/scoped instructions, manifests/lockfiles, runtime versions, workspace boundaries, source entry points, tests, CI, deployment and architecture docs. Produce a compact evidence-backed environment snapshot for standard/deep work. Label facts Confirmed, Corroborated, Inferred or Unknown. Record source paths and checked date; never expose secret values. Use the smallest relevant inspection for micro/quick work.
+
+### Role-based task assignment
+
+Use the role catalogue and file-type matrix in `references/project-lens-and-roles.md`. Assign a role and level (L1 guided, L2 independent, L3 senior, L4 lead/principal) based on task risk and complexity. These are capability profiles, not assumed agent identities. Confirm actual agent/person, tools and permissions before assignment. Define file ownership, reviewer, deliverables and exact verification. Parallelize only independent file sets; never assign concurrent writers to the same file.
+
+### Cost-efficient coding prompts
+
+Use `references/prompt-ponytail.md` to construct bounded prompts with outcome, verified environment, owned paths, constraints, acceptance criteria, dependencies, verification and return format. Prefer minimum-sufficient changes, existing project patterns and focused context. Do not remove tests or guardrails to reduce prompt size. Measure cost proxies and quality; never claim token savings without reliable measurements.
+
+
+### Attribute-driven workflows and tag lenses
+
+Before standard/deep planning, read `references/workflow-matrix.md`. Select a workflow (DISCOVERY, FEATURE, CHANGE, DEPRECATION, MIGRATION, REFACTOR, INCIDENT, DOCS, RELEASE or CLOSEOUT) and activate only the lenses that materially affect the change. The workflow does not replace the planning profile or tasking profile.
+
+Use stable REQ/PL identifiers and the shared tag taxonomy. Lifecycle, priority, risk, work type, evidence confidence, coordination, ownership and workflow signals are separate dimensions. Never use a tag as a substitute for status, owner, date, or evidence.
+
+Every delegated task carries the applicable attributes: workflow, lenses, role, level, verified owner, permissions, owned/excluded files, dependencies, acceptance criteria, verification command, evidence, and last-verified date. Record unknown values honestly and create discovery work when they affect safety or correctness.
+
+If workflow, risk, role, file ownership, dependencies, replacement mapping, lifecycle or acceptance criteria change, record the change in task history, rerun impacted lenses, invalidate stale verification where relevant, and re-lint the plan. Parallel work requires disjoint file ownership and explicit interface contracts.
+
+### Deprecation verification gates
+
+The linter validates lifecycle tags, ISO date ordering, future last-verified dates, replacement task references and removal evidence. Unknown dates remain visible warnings and must not be silently converted to guessed dates. A deprecated task keeps its execution status and stable PL ID. Tasks in other plans that depend on the retired feature must be tagged and redirected or explicitly blocked. A removal claim requires source/commit/release evidence.

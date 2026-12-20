@@ -39,3 +39,9 @@ COMPONENT feature=<slug> add=<ComponentName> path=<path>
 - Every value resolved: real AGENTS.md path, real agent ID, real test command.
 - Never claim a component exists without opening it.
 - If the target agent has `edit: deny`, mark the prompt advisory and name a build-capable agent.
+
+## Bounded role-aware prompt
+
+For non-trivial hand-offs, use `references/prompt-ponytail.md`. Include the verified role and level, exact owned files, only the environment facts needed for the task, relevant source excerpts, constraints, REQ/PL acceptance criteria, dependencies, exact verification commands and a structured return report. Do not send full repository dumps or full skill documents.
+
+If a task touches a deprecated feature, include its lifecycle dates, source, replacement task and migration boundary. Do not ask an agent to extend a deprecated contract unless the plan explicitly authorizes a temporary compatibility bridge.

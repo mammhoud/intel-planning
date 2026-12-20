@@ -24,6 +24,7 @@ import argparse
 import json
 import re
 import sys
+from datetime import date, datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
@@ -167,6 +168,77 @@ def check_plan_tasks(spec_dir: Path) -> tuple[dict[int, str], list[dict]]:
 
     return tag_map, tasks
 
+
+def check_task_deprecations(tasks: list[dict]) -> None:
+    """Validate deprecation dates, lifecycle tags, and replacement task links."""
+    known_tags = {task["tag"] for task in tasks}
+    today = date.today()
+    for task in tasks:
+        content = task["content"]
+        lifecycle_match = re.search(r"(?mi)^[ \t]*(?:Lifecycle|lifecycle)\s*:\s*(active|deprecated|sunset|removed|superseded|blocked)\s*$", content)
+        if not lifecycle_match:
+            continue
+        lifecycle = lifecycle_match.group(1).lower()
+        tags_match = re.search(r"(?mi)^[ \t]*(?:Tags|tags)\s*:\s*(.+)$", content)
+        tags = tags_match.group(1).lower() if tags_match else ""
+        if lifecycle in {"deprecated", "sunset", "removed", "superseded"} and lifecycle not in tags:
+            error(f"{task['tag']}: Lifecycle '{lifecycle}' must also appear in Tags:")
+        keys = {
+            "Announced at": ("Announced at", "announced_at"),
+            "Effective from": ("Effective from", "effective_from"),
+            "Removal on": ("Removal on", "removal_on"),
+            "Last verified at": ("Last verified at", "last_verified_at"),
+            "Deprecation source": ("Deprecation source", "source"),
+            "Replacement": ("Replacement", "replacement"),
+            "Deprecation reason": ("Deprecation reason", "reason"),
+            "Removal evidence": ("Removal evidence", "removal_evidence"),
+        }
+        fields = {}
+        for key, aliases in keys.items():
+            for alias in aliases:
+                match = re.search(rf"(?mi)^[ \t]*{re.escape(alias)}\s*:\s*(.+)$", content)
+                if match:
+                    value = match.group(1).strip().strip(chr(34) + chr(39))
+                    fields[key] = "" if value.lower() in {"null", "none", "n/a", "-"} else value
+                    break
+        for key in ("Announced at", "Effective from", "Removal on", "Last verified at", "Deprecation source", "Deprecation reason"):
+            if not fields.get(key):
+                error(f"{task['tag']}: Lifecycle '{lifecycle}' requires '{key}'")
+        if not fields.get("Replacement") and not fields.get("Removal evidence"):
+            error(f"{task['tag']}: deprecation requires Replacement or Removal evidence")
+        parsed = {}
+        for key in ("Announced at", "Effective from", "Removal on", "Last verified at"):
+            value = fields.get(key, "")
+            if not value or value.lower() == "unknown":
+                warning(f"{task['tag']}: {key} is unknown; verify from the source before approval")
+                continue
+            try:
+                if "T" in value:
+                    timestamp = datetime.fromisoformat(value.replace("Z", "+00:00"))
+                    if timestamp.tzinfo is None or timestamp.utcoffset() is None:
+                        error(f"{task['tag']}: {key} timestamp must include a timezone")
+                    parsed[key] = timestamp.date()
+                else:
+                    parsed[key] = date.fromisoformat(value)
+            except ValueError:
+                error(f"{task['tag']}: {key} must be an ISO-8601 date or timestamp, got '{value}'")
+        announced, effective = parsed.get("Announced at"), parsed.get("Effective from")
+        removal, verified = parsed.get("Removal on"), parsed.get("Last verified at")
+        if announced and effective and effective < announced:
+            error(f"{task['tag']}: Effective from precedes Announced at")
+        if effective and removal and removal < effective:
+            error(f"{task['tag']}: Removal on precedes Effective from")
+        if verified and verified > today:
+            error(f"{task['tag']}: Last verified at is in the future")
+        if verified and announced and verified < announced:
+            warning(f"{task['tag']}: Last verified at predates the announcement")
+        replacement = fields.get("Replacement", "")
+        if replacement and replacement not in known_tags:
+            error(f"{task['tag']}: replacement task '{replacement}' is not defined in plan.md")
+        if lifecycle == "removed" and not fields.get("Removal evidence"):
+            error(f"{task['tag']}: Lifecycle 'removed' requires Removal evidence")
+        if replacement == task["tag"]:
+            error(f"{task['tag']}: replacement cannot point to itself")
 
 def check_orphan_tags(spec_dir: Path, tag_map: dict[int, str], state: str = "draft") -> None:
     """Find PL-### tags referenced in docs but not defined as tasks.
@@ -323,6 +395,7 @@ def main(argv: list[str] | None = None) -> int:
     check_required_files(spec_dir)
     tag_map, tasks = check_plan_tasks(spec_dir)
     check_orphan_tags(spec_dir, tag_map, state)
+    check_task_deprecations(tasks)
     check_leaf_tasks(spec_dir, tasks)
     check_progress(spec_dir, tag_map)
     check_skills_used(spec_dir)
