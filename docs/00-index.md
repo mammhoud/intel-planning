@@ -1,74 +1,62 @@
 # Intel Planning documentation
 
-**Documentation set:** 0.3.0 · **Status:** beta / validation in progress  
-**Canonical source:** https://github.com/mammhoud/intel-planning (branch `generic`)  
-**Install locations:** `~/.agents/skills/intel-planning/` and `<workspace>/.agents/skills/intel-planning/`
+**Product:** Intel Planning  
+**Documentation version:** 0.3.1 (documentation refresh)  
+**Lifecycle:** Beta  
+**Canonical repository:** https://github.com/mammhoud/intel-planning  
+**Canonical branch:** `generic`
 
-This index is the entry point for developers, agent authors, reviewers, and maintainers.
+Intel Planning is an evidence-driven planning and delivery toolkit for coding agents and engineering teams. This index separates product behavior, integration instructions, measurement policy, and planned improvements.
 
-## 1. Start here
+## Start here
 
-| # | Document | Audience | Outcome |
-|---|---|---|---|
-| 01 | [Product overview](01-product-overview.md) | Everyone | Understand scope, architecture, and guarantees |
-| 02 | [OpenCode installation](02-opencode-installation.md) | OpenCode users | Install the native skill/plugin |
-| 03 | [Plugin and agent integration](03-opencode-plugin.md) | Agent/plugin developers | Understand commands, lifecycle, and safety |
-| 04 | [KPIs and measurement](04-kpis-and-benchmarks.md) | Maintainers, teams | Measure efficiency without sacrificing quality |
-| 05 | [Ponytail-inspired engineering](05-ponytail-principles.md) | Agent authors | Apply minimum-sufficient implementation principles |
-| 06 | [Security and privacy](06-security-and-privacy.md) | Reviewers, operators | Understand trust boundaries |
-| 07 | [Release readiness](07-release-readiness.md) | Maintainers | Build, test, package, and publish responsibly |
-| 08 | [Troubleshooting](08-troubleshooting.md) | Users | Diagnose common setup failures |
-| 09 | [Action logic diagram](09-action-logic.md) | Planners, agents | Visualize the complete plan lifecycle and gates |
-
-## 2. Product surfaces
-
-| Surface | Location | Distribution |
-|---|---|---|
-| Canonical agent skill | `SKILL.md` | Copy/skills directory |
-| OpenCode V2 adapter | `packages/opencode-plugin/` | OpenCode plugin package |
-| Local OpenCode entrypoint | `.opencode/plugins/intel-planning/` | Repository-local development |
-| Python library and CLI | `src/intel_planning/` | Python package |
-| Spec templates | `spec-template/` | Copy into target project |
-| Planning scripts | `scripts/` | Run locally with Python |
-| Python docs | `src/intel_planning/` + `pyproject.toml` | Importable Python API |
-
-## 3. Supporting documentation
-
-| Document | Purpose |
+| Need | Read |
 |---|---|
-| [Installation](installation.md) | Three installation surfaces: plugin, skill, Python package |
-| [Intelligence](intelligence.md) | Skill discovery, predictive forecasts, activation rules |
-| [Planning alternatives](planning.md) | Option comparison, scoring, decision rules |
-| [Diagrams and tags](diagrams-and-tags.md) | Mermaid diagrams, PL-### tag conventions, statuses |
-| [MCP integration](mcp.md) | MCP tool presets, validation, security rules |
-| [Timeline integrity](timeline-integrity.md) | Hash-chained timeline verification |
-| [Cost-efficient planning](cost-efficient-planning.md) | Profiles, context controls, requirement traceability |
-| [Versioning](versioning.md) | SemVer rules, tag contract, release flow |
-| [Publishing](publishing.md) | Build, TestPyPI, PyPI, skill installation, tagging |
+| Understand the product and boundaries | [01. Product overview](01-product-overview.md) |
+| Install the OpenCode V2 adapter | [02. OpenCode installation](02-opencode-installation.md) |
+| Extend or troubleshoot the plugin | [03. OpenCode plugin](03-opencode-plugin.md) |
+| Measure outcomes honestly | [04. KPIs and benchmarks](04-kpis-and-benchmarks.md) |
+| Apply minimum-sufficient engineering | [05. Engineering principles](05-ponytail-principles.md) |
+| Review trust boundaries | [06. Security and privacy](06-security-and-privacy.md) |
+| Prepare a release | [07. Release readiness](07-release-readiness.md) |
+| Diagnose setup issues | [08. Troubleshooting](08-troubleshooting.md) |
+| Understand workflow logic and gates | [09. Action logic](09-action-logic.md) |
+| Apply product identity consistently | [10. Brand system](10-brand-system.md) |
+| Track recommendations and next steps | [11. Follow-up roadmap](11-follow-up-roadmap.md) |
 
-## 4. Visual guide
+## Supporting guides
 
-![OpenCode plugin conceptual mockup](assets/01-opencode-plugin.svg)
-![Planning KPI scorecard mockup](assets/02-kpi-scorecard.svg)
-![Delivery lifecycle](assets/03-delivery-lifecycle.svg)
-
-> These are authored documentation mockups and diagrams, not screenshots captured from a running OpenCode instance. Runtime screenshots must be captured from a tested installation before being labelled as such.
-
-## 5. Support and compatibility
-
-- Python library: Python 3.10+.
-- OpenCode adapter: OpenCode V2 plugin API, developed against `@opencode/plugin 2.6.3`.
-- OpenCode V1 is not supported by this adapter. V1 and V2 plugin APIs are not interchangeable.
-- Other agents can consume the canonical `SKILL.md` using their native skill mechanism. Host-specific packaging is not implied unless documented and tested.
-
-## 6. Status vocabulary
-
-| Status | Definition |
+| Guide | Scope |
 |---|---|
-| Implemented | Source exists. |
-| Tested | An automated or manual test was run and its result recorded. |
-| Verified | Acceptance criteria passed with evidence. |
-| Beta | Usable for evaluation; compatibility and release gates remain. |
-| Released | Immutable version/tag and published artifact are available. |
+| [Installation](installation.md) | Python, skill, and plugin installation |
+| [Intelligence](intelligence.md) | Skill discovery and predictive Python API |
+| [Planning](planning.md) | Option comparison and planning decisions |
+| [Diagrams and tags](diagrams-and-tags.md) | PL tags, dependency diagrams, Gantt charts |
+| [MCP](mcp.md) | MCP presets and validation helpers |
+| [Timeline integrity](timeline-integrity.md) | Hash-chain records and verification |
+| [Cost-efficient planning](cost-efficient-planning.md) | Context and execution profiles |
+| [Versioning](versioning.md) | Semantic versioning policy |
+| [Publishing](publishing.md) | Build and publication workflow |
 
-Do not infer a higher status from a README, a green badge, or a planned task.
+## Product surfaces
+
+- Portable agent skill: `SKILL.md`
+- OpenCode V2 adapter: `packages/opencode-plugin/`
+- Python package: `src/intel_planning/`
+- Source-checkout scripts: `scripts/`
+- Spec templates: `spec-template/`
+- Examples: `examples/`
+
+## Status vocabulary
+
+| Term | Meaning |
+|---|---|
+| Implemented | Source code or instructions exist. |
+| Tested | A named test was executed and its result recorded. |
+| Verified | Acceptance criteria passed with implementation and test evidence. |
+| Heuristic | Evidence-informed estimate, not a guaranteed prediction. |
+| Manual | Requires an agent/operator to perform and verify the step. |
+| Beta | Evaluation-ready, with compatibility or release gates still open. |
+| Released | Immutable version and published artifact are available. |
+
+A green CI badge, a documented workflow, or a generated plan does not independently prove production readiness.
