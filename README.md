@@ -153,6 +153,7 @@ intel-planning STATUS
 - `docs/timeline-integrity.md` — Hash-chained timeline verification
 - `docs/diagrams-and-tags.md` — Mermaid diagrams and IP-### tag conventions
 - `docs/intelligence.md` — Skill discovery and predictive reports
+- `docs/cost-efficient-planning.md` — Planning profiles, bounded context, requirement traceability, verification, and follow-up quality
 - `references/plan-template.md` — meta.json, usecase.md, plan.md schema
 - `references/usecase-design-state.md` — Design state lifecycle
 - `references/project-analysis.md` — Writing analysis.md
