@@ -111,9 +111,8 @@ def read_skill_summary(skill_dir: Path) -> dict:
     description = ""
     purpose = ""
     if skill_md.is_file():
-        text = skill_md.read_text()
-        # First heading after the skill name line
-        lines = text.splitlines()
+        # Read only a bounded metadata window; load full skill bodies only when needed.
+        lines = skill_md.read_text(encoding="utf-8", errors="replace").splitlines()[:80]
         for i, line in enumerate(lines):
             if line.startswith("# ") and i > 0:
                 description = line[2:].strip()
