@@ -16,10 +16,10 @@ python scripts/lint_plan.py examples/team-invitations
 | `analysis.md` | Footprint, constraints, risks, decisions |
 | `plan.md` | 5 phases, 6 self-contained PL-### tasks |
 | `progress.md` | Added/Not Added table per PL-### tag |
-| `skills-used.md` | 3 active skills mapped to tasks |
+| `skills-used.md` | Illustrative installed-skill evaluation; not a live environment scan |
 | `agent-impact.md` | Before/After AGENTS.md scopes |
 | `docs-impact.md` | Doc trace table |
-| `followups.md` | Leaf-task follow-up register (FU-1, FU-2) |
+| `requirement-coverage.md` | Requirement-to-acceptance-to-code/test evidence matrix |\n| `followups.md` | Leaf-task follow-up register (FU-1, FU-2) |
 | `prompts/` | Component hand-off prompts |
 | `_learning-log.md` | Learning log entry |
 
@@ -29,7 +29,7 @@ python scripts/lint_plan.py examples/team-invitations
 - **State:** approved (G1-G4 passed, G5-G10 pending execution)
 - **Engine:** skill-discovery
 - **Tags:** PL-001 .. PL-006
-- **Active skills:** documentation-writer, writing-for-agents, code-review
+- **Skill rows:** illustrative fixture values; verify actual installed skills in the target environment
 
 ## Plan summary
 
