@@ -1,7 +1,8 @@
 """Intel Planning Python CLI.
 
-Evidence hashing and profile commands are package-native. Repository-script
-modes require a source checkout or INTEL_PLANNING_SCRIPTS pointing to scripts.
+Evidence hashing and profile commands are package-native. The wheel supports
+intake, init, and status. Repository-script modes require a source checkout or
+INTEL_PLANNING_SCRIPTS pointing to the scripts directory.
 """
 from __future__ import annotations
 import argparse
@@ -185,6 +186,7 @@ def cmd_run_mode(args: argparse.Namespace) -> int:
     return 0
 
 
+<<<<<<< HEAD
 def cmd_profiles(args: argparse.Namespace) -> int:
     """Print supported planning and task-execution profiles."""
     print("# Planning profiles")
@@ -233,6 +235,8 @@ def cmd_evidence(args: argparse.Namespace) -> int:
     return 0 if valid else 1
 
 
+=======
+>>>>>>> origin/chore/complete-release-followups
 def main() -> None:
     """Parse CLI arguments and dispatch commands."""
     parser = argparse.ArgumentParser(
@@ -248,7 +252,11 @@ def main() -> None:
     init = sub.add_parser("init")
     init.add_argument("slug")
     init.add_argument("--name")
+<<<<<<< HEAD
     init.add_argument("--profile", default="standard", choices=["micro", "quick", "standard", "deep", "critical"])
+=======
+    init.add_argument("--profile", default="standard")
+>>>>>>> origin/chore/complete-release-followups
     init.add_argument("--repo-root", default=".")
     init.add_argument("--force", action="store_true")
     run = sub.add_parser("run-mode")
@@ -258,6 +266,7 @@ def main() -> None:
         "CLOSE", "REFINE", "AUTO"])
     run.add_argument("--tag")
     run.add_argument("--repo-root", default=".")
+<<<<<<< HEAD
     sub.add_parser("profiles", help="list planning and tasking profiles")
     tune = sub.add_parser("tune", help="refine and quality-check a generated Markdown result")
     tune.add_argument("input", help="Markdown artifact to tune")
@@ -283,6 +292,9 @@ def main() -> None:
         sys.exit(cmd_tune(args))
     if args.command == "evidence":
         sys.exit(cmd_evidence(args))
+=======
+    args = parser.parse_args()
+>>>>>>> origin/chore/complete-release-followups
     if args.command == "intake":
         sys.exit(cmd_intake(args))
     if args.command == "init":
