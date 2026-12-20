@@ -21,6 +21,7 @@ python -m pip install -e ".[dev]"
 python -m pytest
 python -m ruff check src scripts tests
 intel-planning profiles
+intel-planning tune docs/plans/specs/<feature>/plan.md --profile strict --require-heading "Requirements" --require-heading "Verification" --report .intel-planning/tuning-report.json
 intel-planning evidence snapshot --repo-root . --paths <verified-source-paths> --output .intel-planning/evidence.json
 intel-planning evidence verify --repo-root . --manifest .intel-planning/evidence.json
 python -m build
@@ -71,6 +72,7 @@ Only reuse a stored decision after its memory chain and referenced source manife
 - [ ] Changelog describes user-visible changes.
 - [ ] README links and install instructions are tested.
 - [ ] Python tests, Ruff, plugin typecheck, and Bun tests pass.
+- [ ] Result-tuning profiles and CLI are covered by tests; tuned artifacts are reviewed and original files preserved.
 - [ ] OpenCode V2 host smoke test passes on the documented version.
 - [ ] Screenshots are captured from a real runtime and labelled with host/version.
 - [ ] Wheel and plugin package contents are inspected.
