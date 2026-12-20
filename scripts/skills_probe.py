@@ -200,10 +200,10 @@ def main() -> int:
 
     # Recommended skills (not installed but relevant)
     lines.append("")
-    lines.append("## Recommended Skills (not installed — optional)")
+    lines.append("## Capability discovery keywords (not verified package IDs)")
     lines.append("")
-    lines.append("These skills match the feature domain but are not installed. Install with:")
-    lines.append("`npx skills add <owner/repo@skill>`")
+    lines.append("Use these terms to search for skills; verify the exact repository and skill identifier before installation.")
+    lines.append("No installation command is generated from keyword matches.")
     lines.append("")
 
     # Build a set of installed names for quick lookup
@@ -217,8 +217,8 @@ def main() -> int:
                     candidate_recommendations.append(kw)
 
     if candidate_recommendations:
-        lines.append("| Skill | Domain Match | Install Command |")
-        lines.append("|-------|--------------|-----------------|")
+        lines.append("| Search keyword | Domain match | Next step |")
+        lines.append("|---|---|---|")
         for skill_name in candidate_recommendations[:10]:
             lines.append(f"| {skill_name} | domain match | `npx skills add <owner/repo@{skill_name}` |")
     else:
@@ -253,7 +253,7 @@ def main() -> int:
     lines.append(f"- Installed skills scanned: {len(installed)}")
     lines.append(f"- Active: {len(active_skills)}")
     lines.append(f"- Disabled: {len(disabled_skills)}")
-    lines.append(f"- Recommended (install optional): {len(candidate_recommendations)}")
+    lines.append(f"- Capability search keywords: {len(candidate_recommendations)}")
 
     output = Path(args.output)
     # If output is relative and we're inside a spec dir, write there
