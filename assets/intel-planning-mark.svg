@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title desc">
-  <title id="title">Intel Planning mark</title>
-  <desc id="desc">A blue compass-like frame with a cyan evidence path converging on a central point.</desc>
-  <rect x="8" y="8" width="112" height="112" rx="28" fill="#111827"/>
-  <path d="M64 24 91 37 104 64 91 91 64 104 37 91 24 64 37 37Z" fill="none" stroke="#2563EB" stroke-width="7" stroke-linejoin="round"/>
-  <path d="M42 82 59 65 70 76 88 48" fill="none" stroke="#06B6D4" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="88" cy="48" r="6" fill="#FFFFFF"/>
-  <circle cx="59" cy="65" r="5" fill="#FFFFFF"/>
-</svg>

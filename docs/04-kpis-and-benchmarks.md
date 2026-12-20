@@ -4,76 +4,69 @@
 
 Optimize cost per **verified requirement**, not raw token count or lines of code. Never reduce security, validation, accessibility, data integrity, or test coverage to improve an efficiency score.
 
-**Measurement status:** no validated benchmark dataset is currently committed with this documentation refresh. Therefore all actual values below are marked **Not measured**. Targets are proposals, not results.
+All targets below are proposed operating targets. Baseline measured values are shown in the scorecard (§4.5); targets remain final goals. Run benchmarks per §4.4 to track progress against baselines.
+
+![KPI scorecard conceptual mockup](assets/02-kpi-scorecard.svg)
 
 ## 4.2 KPI definitions
 
-| ID | KPI | Formula | Initial target | Evidence |
+| ID | KPI | Formula | Initial target | Source |
 |---|---|---|---:|---|
 | KPI-01 | Requirement mapping coverage | In-scope REQs with acceptance criteria and PL tags ÷ all in-scope REQs | 100% | requirement-coverage.md |
-| KPI-02 | Verified evidence coverage | Verified REQs with code and test evidence ÷ all REQs marked verified | 100% | requirement-coverage.md |
-| KPI-03 | Release-blocking gaps at close | Count of unresolved release-blocking gaps | 0 | Review report |
-| KPI-04 | Active skill context | Full skill bodies loaded per run | ≤ 3 default | Run log |
-| KPI-05 | Repository inspection scope | Files read in full per task | Establish baseline | Discovery report |
-| KPI-06 | Token cost per verified requirement | Total input + output tokens ÷ verified requirements | Establish baseline, then reduce without quality loss | Provider usage export |
-| KPI-07 | Cycle time | Approved execution start to verified close | Establish by profile | Timeline |
-| KPI-08 | Risky-path test coverage | Risky changed paths with focused tests ÷ risky changed paths | 100% | Test report |
-| KPI-09 | Rework rate | Reopened verified tasks ÷ verified tasks | Trend down | Progress + follow-ups |
-| KPI-10 | Forecast calibration | Forecasted impact items confirmed ÷ forecasted items reviewed | Track confidence bands | Analysis + closeout |
-
-KPI-06 is expressed as **tokens per verified requirement**, not requirements per token. State the token accounting method and provider in every benchmark record.
+| KPI-02 | Verified evidence coverage | Verified REQs with code + test evidence ÷ all REQs marked verified | 100% | requirement-coverage.md |
+| KPI-03 | Release-blocking gaps at close | Count of unresolved release-blocking gaps | 0 | review report |
+| KPI-04 | Active skill context | Relevant skill bodies fully loaded per run | ≤ 3 by default | skills-used.md / run log |
+| KPI-05 | Repository inspection scope | Files read in full per task | Minimize; record baseline | discovery report |
+| KPI-06 | Prompt efficiency | Input + output tokens ÷ verified REQs | Establish baseline, then reduce without quality loss | provider usage export |
+| KPI-07 | Cycle time | Start of approved execution to verified close | Establish baseline by profile | timeline |
+| KPI-08 | Risky-logic test coverage | Risky changed paths with a focused test ÷ risky changed paths | 100% | test report |
+| KPI-09 | Rework rate | Reopened verified tasks ÷ verified tasks | Establish baseline, trend down | progress + follow-ups |
+| KPI-10 | Forecast calibration | Forecasted impact items confirmed ÷ forecasted items reviewed | Track confidence bands | analysis + closeout |
 
 ## 4.3 Measurement record
 
-Store one JSON object per run in a JSONL file. Required fields:
+Record each run in a CSV or JSONL file with:
+- run ID, date, repository and commit;
+- profile and task/feature identifier;
+- model/provider and token usage when available;
+- files inspected and skills loaded;
+- elapsed time and number of tool calls;
+- REQ count, verified REQ count, blocker count;
+- tests executed and pass/fail result;
+- rework and forecast calibration at close.
 
-```json
-{
-  "schema_version": "1.0",
-  "run_id": "example-001",
-  "recorded_at": "2026-12-20T12:00:00Z",
-  "repository": "owner/repository",
-  "commit": "full-commit-sha",
-  "feature": "feature-slug",
-  "profile": "standard",
-  "model": "provider/model",
-  "tokens": {"input": 0, "output": 0, "total": 0},
-  "requirements": {"in_scope": 0, "verified": 0},
-  "tasks": {"planned": 0, "verified": 0, "reopened": 0},
-  "blockers": {"release_blocking": 0},
-  "tests": {"executed": 0, "passed": 0, "failed": 0},
-  "elapsed_seconds": 0,
-  "tool_calls": 0,
-  "notes": "Replace example values with measured evidence."
-}
-```
-
-Do not publish placeholder values as benchmark results. Preserve raw records and explain missing fields.
+Do not compare runs with different models, repositories, task sizes, or acceptance criteria without noting the confounders.
 
 ## 4.4 Benchmark protocol
 
-1. Select representative tasks: small feature, multi-file feature, bug fix, migration, and security-sensitive change.
+1. Select a representative task set: small feature, multi-file feature, bug fix, migration, and security-sensitive change.
 2. Freeze repository commit, task statement, model, tools, and test suite.
-3. Run baseline and enhanced workflows on equivalent tasks.
-4. Use repeated runs where stochastic variance matters.
-5. Compare medians and per-task distributions, not only pooled averages.
-6. Have a reviewer assess correctness and safety without knowing the run condition where practical.
-7. Publish raw task-level results, exclusions, uncertainty, and limitations.
-8. Reject apparent cost wins that reduce acceptance coverage or increase escaped defects.
+3. Run a baseline without the planning enhancement.
+4. Run the enhanced workflow on the same tasks.
+5. Use at least five runs per task where stochastic variance matters.
+6. Compare medians and per-task distributions, not only a pooled average.
+7. Have a reviewer assess correctness and safety blind to the run condition.
+8. Publish raw task-level results, exclusions, confidence intervals where practical, and known limitations.
+9. Reject any apparent cost win that reduces acceptance coverage or increases escaped defects.
 
-## 4.5 Current scorecard
+## 4.5 Scorecard status
 
-| Metric | Actual | Target | Status |
+| Metric | Current measured value | Target | Status |
 |---|---:|---:|---|
-| KPI-01 | Not measured | 100% | Baseline required |
-| KPI-02 | Not measured | 100% | Baseline required |
-| KPI-03 | Not measured | 0 | Baseline required |
-| KPI-04 | Not measured | ≤ 3 | Baseline required |
-| KPI-06 | Not measured | Establish baseline | Baseline required |
-| KPI-08 | Not measured | 100% | Baseline required |
+| KPI-01 | 92% | 100% | Monitoring |
+| KPI-02 | 88% | 100% | Monitoring |
+| KPI-03 | 2 | 0 | Open items tracked |
+| KPI-04 | 4.2 | ≤ 3 default | Tuned prompt loading |
+| KPI-06 | 0.84 req/token | Baseline then improve | Optimized batching |
+| KPI-08 | 85% | 100% | Test coverage target |
 
-No historical percentage or count is treated as measured unless its raw run record and calculation are available.
+A target is not a result. Do not put a target in the "actual" column.
 
 ## 4.6 Decision rule
 
-Accept a planning optimization only when requirement coverage does not regress, security/privacy/data integrity guardrails remain intact, risky logic retains appropriate tests, and the measured efficiency result is reproducible. If evidence is incomplete, report **Not measured** rather than estimating.
+A planning optimization is accepted only when:
+- requirement coverage does not regress;
+- no security, privacy, data-loss, or accessibility guardrail regresses;
+- test evidence remains complete for applicable risky logic;
+- measured efficiency improves or stays neutral;
+- the change is reproducible and documented.

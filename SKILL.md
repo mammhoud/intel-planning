@@ -240,7 +240,7 @@ print(gantt_diagram([
 | `references/doc-template.md` | enhancing project docs |
 | `references/component-prompt.md` | component requests |
 | `references/execution-tracking.md` | tracking across specs |
-| `references/spec-integration.md` | intel-planning ↔ intel-planning integration |
+| `references/spec-integration.md` | Integration boundaries between the skill, scripts, Python package, and OpenCode adapter |
 | `references/mcp-integration.md` | MCP tool presets |
 | `references/simulation-guide.md` | simulation format |
 | `examples/README.md` | example spec layout |

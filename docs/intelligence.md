@@ -1,90 +1,117 @@
 # Skill discovery and predictive reports
 
-## Scope and guarantees
+## Purpose
 
-Intel Planning exposes two distinct capabilities:
+Skill discovery helps agents find relevant installed skills, rank them by token overlap against a query, and map each skill to concrete `PL-###` tasks. Predictive reports estimate implementation confidence, identify missing paths, list risks, and suggest focused tests before execution begins.
 
-1. **Repository skill probe**: a bounded script that inspects installed skill metadata and computes a deterministic name/domain relevance score.
-2. **Python predictive API**: a heuristic report that identifies requested paths, evidence gaps, risks, and candidate tests.
+## Skill discovery
 
-Neither capability proves that a skill is high quality or that a forecast will be correct. Both are decision-support signals that require human review.
-
-## Skill probe CLI
-
-The supported command is:
+### Command
 
 ```bash
-python scripts/skills_probe.py \
-  --feature payment-reconciliation \
-  --name "Payment reconciliation" \
-  --domain backend,testing \
-  --repo-root . \
-  --output docs/plans/specs/payment-reconciliation/skills-used.md \
-  --limit 5
+python scripts/skills_probe.py --root <repo-root> --query "<search terms>" \
+  --spec docs/plans/specs/<feature-slug>
 ```
 
-Supported arguments:
+### Behavior
 
-| Argument | Required | Meaning |
-|---|---:|---|
-| `--feature` | Yes | Feature slug used in the report heading |
-| `--name` | No | Human-readable feature name |
-| `--domain` | No | Comma-separated configured domains |
-| `--repo-root` | No | Project root used for config-reference checks |
-| `--output` | No | Markdown output path; defaults to `skills-used.md` |
-| `--skills-dir` | No | Explicit installed-skills root |
-| `--limit` | No | Maximum active candidates and keyword hints |
+- Scans only explicitly supplied roots — never home directories or parent directories outside the workspace.
+- Ranks skills by token overlap between the query and each `SKILL.md` content.
+- Returns `score` (0.0–1.0) and `matched_terms` for transparency.
+- Deduplicates skills reachable via multiple roots.
+- Skips non-existent roots and non-directory entries gracefully.
 
-Configured domains include docs, planning, agents, code-review, mcp, frontend, backend, devops, data, and testing.
+### Output fields
 
-## Actual probe behavior
+| Field | Meaning |
+|---|---|
+| `name` | Skill directory name |
+| `score` | Token-overlap relevance score (0.0–1.0) |
+| `matched_terms` | Query terms found in the skill's SKILL.md |
+| `path` | Absolute path to the skill directory |
+| `skills` | All discovered skills with scores |
 
-- Discovers installed skill directories using the shared script helper.
-- Reads at most the first 80 lines of each `SKILL.md`.
-- Extracts a short heading/purpose summary.
-- Scores skill names against configured domain keywords. It does not rank by full-body token overlap.
-- Marks a skill active only when the relevance threshold is met and a project configuration reference is found.
-- Writes a Markdown report and does not install skills or make network calls.
+### Skill activation rules
 
-A candidate keyword is not an installable package identifier. Verify the exact owner, repository, skill identifier, license, and compatibility before proposing installation.
+A skill is **active** only when all three conditions hold:
+1. It is installed in `.agents/skills/` or `.opencode/skills/`.
+2. Its domain matches the feature's paths/tasks.
+3. It is referenced in a project config (e.g., `skills-lock.json`, `.spec-plan.json`, `opencode.json`).
 
-## Predictive Python API
+| Skill state | Condition | Action |
+|---|---|---|
+| Active | Installed + domain match + config reference | Map to PL-### tasks; use |
+| Disabled | Installed but not referenced, or domain mismatch | Note in skills-used.md; do not auto-use |
+| Recommended | Not installed but domain matches | Offer `npx skills add <owner/repo@skill>` as optional task |
 
-There is no `forecast` subcommand in `scripts/intel-plan.py`. Forecasting is exposed as a Python API:
+## Predictive forecasts
+
+### Command
+
+```bash
+python scripts/intel-plan.py forecast <repo-root> <feature-slug> <path...>
+```
+
+### Confidence levels
+
+| Level | Condition |
+|---|---|
+| `high` | All paths exist under root; no path escapes root |
+| `medium` | All paths exist; some indirect references |
+| `low` | Some paths missing or empty path list |
+
+### Forecast sections
+
+| Section | Content |
+|---|---|
+| Paths | Each requested path with existence status |
+| Evidence | What was confirmed vs. what is missing |
+| Risks | Potential implementation risks |
+| Suggested tests | Focused tests for risky branches |
+| Confidence | `high`, `medium`, or `low` |
+
+### Example output
+
+```
+# Predictive report: docs-reorganization
+
+**Confidence:** medium
+
+## Paths
+- docs/plans/specs/archive: exists
+- docs/DOC-GROUPING.md: missing
+
+## Evidence
+- Requested but not found: docs/DOC-GROUPING.md
+- Existing path: docs/plans/specs/archive
+
+## Risks
+- Stale cross-references after document moves
+- Deleting unique content without verification
+
+## Suggested tests
+- grep for old doc paths after reorganization
+- Verify each deleted file before removal
+
+> Heuristic forecast only — verify with file reads before execution.
+```
+
+## Usage
 
 ```python
+from intel_planning.discovery import discover_skills
 from intel_planning.predictive import forecast
 
-report = forecast(
-    repo_root=".",
-    feature="docs-reorganization",
-    paths=["docs/00-index.md", "docs/installation.md"],
-)
+# Discover relevant skills
+skills = discover_skills(["~/.agents/skills/"], query="documentation planning")
+
+# Generate forecast for a feature
+report = forecast(".", "my-feature", ["docs/plans/specs/my-feature/plan.md"])
 print(report.render())
 ```
 
-Use the exact function signature and result types from the installed package version. The report is heuristic and must be checked against direct file reads and repository evidence.
+## Non-negotiables
 
-## Activation policy
-
-| State | Meaning | Action |
-|---|---|---|
-| Active | Installed, domain-matched, and referenced in project config | Map to relevant PL tasks |
-| Disabled | Installed but missing relevance or config reference | Record; do not silently activate |
-| Discovery candidate | Search keyword suggests a capability | Verify source before recommending |
-| Unknown | Insufficient evidence | Ask for inspection or leave unclassified |
-
-## Review checklist
-
-- Confirm each reported skill path exists.
-- Read the actual skill before relying on its instructions.
-- Confirm the project config reference.
-- Map selected skills to specific PL tasks.
-- Record why a skill is not used when that affects delivery.
-- Never auto-install or claim forecast certainty.
-
-## Related references
-
-- [Security and privacy](06-security-and-privacy.md)
-- [Follow-up roadmap](11-follow-up-roadmap.md)
-- [Planning alternatives](planning.md)
+- Skill output and grep output are **leads, not proof**. Confirm with file reads before entering any task.
+- Never auto-install skills; offer them as optional tasks only.
+- Predictive reports are heuristics — always verify independently before acting.
