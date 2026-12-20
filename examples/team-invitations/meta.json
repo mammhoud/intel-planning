@@ -1,0 +1,28 @@
+{
+  "feature": "team-invitations",
+  "name": "Team Invitations",
+  "state": "approved",
+  "profile": "standard",
+  "engine": "skill-discovery",
+  "skills": ["documentation-writer", "writing-for-agents", "code-review"],
+  "tags": { "first": "PL-001", "last": "PL-006" },
+  "gates": {
+    "G1_usecase_approved": true,
+    "G2_plan_linted": true,
+    "G3_agent_impact": true,
+    "G4_docs_impact": true,
+    "G5_tasks_verified": false,
+    "G6_progress_current": false,
+    "G7_project_design": false,
+    "G8_docs_refactored": false,
+    "G9_leaf_followups": false,
+    "G10_learning_log": false
+  },
+  "history": [
+    { "state": "draft", "at": "2026-12-20T09:00:00Z", "by": "agent", "note": "initial intake" },
+    { "state": "designed", "at": "2026-12-20T09:30:00Z", "by": "agent", "note": "usecase approved at G1" },
+    { "state": "approved", "at": "2026-12-20T10:00:00Z", "by": "developer", "note": "plan linted and approved at G2-G4" }
+  ],
+  "created": "2026-12-20T09:00:00Z",
+  "updated": "2026-12-20T10:00:00Z"
+}
