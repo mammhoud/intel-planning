@@ -27,7 +27,7 @@
     "url": "https://github.com/mammhoud/intel-planning.git",
     "directory": "packages/opencode-plugin"
   },
-  "homepage": "https://github.com/mammhoud/intel-planning/tree/generic/packages/opencode-plugin",
+  "homepage": "https://github.com/mammhoud/intel-planning/tree/main/packages/opencode-plugin",
   "keywords": [
     "opencode",
     "opencode-plugin",
