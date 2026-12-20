@@ -2,7 +2,7 @@
 
 - **Name:** intel-planning
 - **Version:** 0.3.0
-- **Repository:** https://github.com/mammhoud/intel-planning (branch `generic`) — single canonical source
+- **Repository:** https://github.com/mammhoud/intel-planning (branch `main`) — single canonical source
 - **Distribution:** Canonical portable skill; the OpenCode package bundles this exact file.
 
 # Intel Planning — Evidence-Driven Planning & Delivery Intelligence
@@ -34,6 +34,100 @@ Core capabilities:
 12. **Hash-chained timelines** — Append-only SHA-256 hash-chained decision/task timelines with tamper detection.
 13. **Predictive impact forecasts** — Evidence-aware heuristic forecasts with confidence, risks, and suggested tests.
 14. **Mermaid diagrams** — Dependency flowcharts and Gantt charts for plan visualization.
+
+## Planning and tasking profiles
+
+Choose analysis depth separately from task execution coordination.
+
+| Planning profile | Use when | Minimum output |
+|---|---|---|
+| `micro` | One obvious, reversible, very-low-risk edit | Scope, one task, one acceptance check |
+| `quick` | One bounded low-risk change with known paths | Brief, ordered tasks, acceptance checks, focused tests, gaps |
+| `standard` | Multi-file work or moderate uncertainty | Requirements, REQ-to-PL traceability, impact, dependencies, risks, verification |
+| `deep` | Architecture, migration, broad integration, high uncertainty | Standard outputs plus alternatives, failure modes, simulation, staged verification |
+| `critical` | High-consequence security, financial, privacy, compliance, or continuity impact | Deep outputs plus threat analysis, independent review, recovery evidence, audit trail, go/no-go |
+
+| Tasking profile | Use when | Coordination rule |
+|---|---|---|
+| `atomic` | One isolated task | One task at a time, small diff, focused check |
+| `sequential` | Tasks share state or dependencies | Complete and verify prerequisites before dependent work |
+| `parallel` | Work streams are independent | Assign file ownership and integrate through explicit contracts |
+| `gated` | High-risk or production-sensitive work | Human approval and evidence checkpoints between phases |
+
+The recommendation helper is deterministic rules-based guidance, not machine learning:
+
+```python
+from intel_planning.profiles import recommend_profiles
+
+planning, tasking = recommend_profiles(
+    risk="critical", scope="cross-system", uncertainty="high"
+)
+# ("critical", "gated")
+```
+
+Use the CLI to list profiles or initialize a spec:
+
+```bash
+intel-planning profiles
+intel-planning init payment-validation --profile quick
+```
+
+## Evidence fingerprints and analysis freshness
+
+During ANALYZE, record the branch, base commit, dirty state, and the exact source files/symbols inspected. After paths are verified, create a manifest:
+
+```bash
+intel-planning evidence snapshot \
+  --repo-root . \
+  --paths src/path/to/handler.py tests/path/to/test_handler.py \
+  --base-commit "$(git rev-parse HEAD)" \
+  --analysis-id "feature-analysis-001" \
+  --output .intel-planning/feature.evidence.json
+```
+
+Before reusing the analysis or starting implementation, run:
+
+```bash
+intel-planning evidence verify --repo-root . \
+  --manifest .intel-planning/feature.evidence.json
+```
+
+A mismatch or missing file means dependent findings are stale. Reinspect the affected files, update the analysis and regenerate the manifest. A hash match proves only that the bytes match the recorded manifest; it does not prove code correctness, authorship, runtime behavior, or test success.
+
+The evidence module records relative paths, file sizes, SHA-256 digests, an optional base commit, and analysis ID. It does not copy source contents. Exclude credentials, environment files, secrets, caches, generated outputs, and unrelated files. Treat manifests as project artifacts that may reveal file names and structure.
+
+## Explicit project memory linked to code evidence
+
+Use ProjectMemory to preserve decisions that should inform later planning. Every decision must cite a verified evidence manifest digest and source-file hashes:
+
+```python
+from intel_planning.evidence import manifest_digest, read_manifest
+from intel_planning.memory import ProjectMemory
+
+manifest = read_manifest(".intel-planning/feature.evidence.json")
+memory = ProjectMemory()
+memory.remember(
+    "Keep the existing API error response format",
+    "Known clients depend on this contract.",
+    evidence_manifest_sha256=manifest_digest(manifest),
+    source_hashes={item["path"]: item["sha256"] for item in manifest["files"]},
+    tags=["api", "compatibility"],
+)
+```
+
+Persist the JSONL timeline with `memory.to_jsonl()`. On a later run, load it with `ProjectMemory.from_jsonl(...)`, call `verify()` before searching or using it, and use `find("keyword")` to retrieve relevant decisions. Re-verify the referenced evidence manifest against the current checkout before treating an old decision as current.
+
+Memory is explicit project knowledge, not automatic conversation capture. Do not store secrets, personal data, credentials, or entire source files. Do not silently overwrite prior decisions; append a superseding decision with its own rationale and evidence. Hash chaining detects modification relative to the trusted copy/checkpoint; it does not authenticate who wrote an entry or prove its timestamp is truthful.
+
+### ANALYZE workflow contract
+
+1. Capture branch, commit, dirty files, and relevant instructions.
+2. Identify relevant paths and symbols; record why each file matters.
+3. Snapshot only the selected source and test files with `evidence snapshot`.
+4. Record findings with confidence and distinguish observed facts from assumptions.
+5. Link decisions to the manifest digest and per-file hashes in project memory.
+6. Before reusing analysis, run `evidence verify`. If any hash differs, invalidate only the dependent findings and re-analyze them.
+7. After implementation, create a new evidence snapshot for the changed files and record actual test commands/results separately. A source hash is not a test result.
 
 ## Python package (`src/intel_planning/`)
 
@@ -337,4 +431,4 @@ Use `REQ-###` for requirements and `PL-###` for plan tasks. A requirement is `ve
 - `python scripts/intel-plan.py status [--repo-root <path>]`
 - `python scripts/intel-plan.py run-mode --spec <spec-dir> --mode <ANALYZE|PLAN|DESIGN|EXECUTE|DOCUMENT|FOLLOWUP|CLOSE|REFINE|AUTO> [--tag PL-###]`
 
-The installed Python console script currently exposes `intake`, `init`, `status`, and `run-mode`; repository scripts/templates are not yet guaranteed to be bundled in a wheel. For source-checkout workflows, use the scripts directly. Consult `docs/07-release-readiness.md` before relying on wheel portability.
+The installed Python console script exposes `intake`, `init`, `status`, `profiles`, `evidence snapshot`, `evidence verify`, and `run-mode`; repository scripts/templates are not yet guaranteed to be bundled in a wheel. For source-checkout workflows, use the scripts directly. Consult `docs/07-release-readiness.md` before relying on wheel portability.
