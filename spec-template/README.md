@@ -2,7 +2,7 @@
 
 Copy this directory to `docs/plans/specs/<feature-slug>/` to start a new spec.
 
-## Files
+## 1. Files
 
 | File | Purpose |
 |------|---------|
@@ -12,18 +12,18 @@ Copy this directory to `docs/plans/specs/<feature-slug>/` to start a new spec.
 | `plan.md` | Phases, PL-### tasks, tag map, gates |
 | `agent-impact.md` | Before/After AGENTS.md scopes |
 | `docs-impact.md` | Doc trace table |
-| `skills-used.md` | Active/disabled/recommended skills |
+| `skills-used.md` | Active/disabled/discovery candidates with evidence |\n| `requirement-coverage.md` | REQ → acceptance → PL → code/test evidence |
 | `progress.md` | Added/Not Added per PL-### tag |
 | `project-design.md` | Planned vs implemented simulation |
 | `simulation.md` | Code execution traces |
 | `followups.md` | Leaf-task follow-up register |
 | `prompts/PL-###.md` | Component hand-off prompts |
 
-## Quick Start
+## 2. Quick start
 
 ```bash
 # 1. Copy template
-cp -r .agents/skills/intel-planning/spec-template/ docs/plans/specs/my-feature
+cp -r spec-template/ docs/plans/specs/my-feature
 
 # 2. Edit meta.json with your feature name and state
 
@@ -46,7 +46,7 @@ python scripts/lint_plan.py docs/plans/specs/my-feature
 # 9. Approve and execute
 ```
 
-## meta.json Template
+## 3. meta.json template
 
 ```json
 {
@@ -74,3 +74,8 @@ python scripts/lint_plan.py docs/plans/specs/my-feature
   "updated": "<ISO-8601 timestamp>"
 }
 ```
+
+
+## 4. Quality gate
+
+Before implementation, lint the plan and obtain approval. During execution, update progress and requirement coverage with actual evidence. A task is not verified by being present in this template.
