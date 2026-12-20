@@ -24,7 +24,7 @@ import argparse
 import json
 import re
 import sys
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
@@ -213,7 +213,13 @@ def check_task_deprecations(tasks: list[dict]) -> None:
                 warning(f"{task['tag']}: {key} is unknown; verify from the source before approval")
                 continue
             try:
-                parsed[key] = date.fromisoformat(value[:10])
+                if "T" in value:
+                    timestamp = datetime.fromisoformat(value.replace("Z", "+00:00"))
+                    if timestamp.tzinfo is None or timestamp.utcoffset() is None:
+                        error(f"{task['tag']}: {key} timestamp must include a timezone")
+                    parsed[key] = timestamp.date()
+                else:
+                    parsed[key] = date.fromisoformat(value)
             except ValueError:
                 error(f"{task['tag']}: {key} must be an ISO-8601 date or timestamp, got '{value}'")
         announced, effective = parsed.get("Announced at"), parsed.get("Effective from")
