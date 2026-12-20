@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Configurable result refinement
+- Added `ResultTuner` and `tune_markdown` with minimal, standard, and strict profiles for deterministic Markdown cleanup and structural quality findings.
+- Added a `tune` CLI command that preserves the original artifact by writing a `.tuned.md` sibling by default and can emit a JSON report.
+- Added tests for formatting normalization, duplicate bullets, missing required headings, unresolved placeholders, and profile validation.
+- Integrated the refinement pass into the portable skill, OpenCode prompts, README, and cost-efficient planning guide.
+
 ### Evidence-backed analysis and planning profiles
 - Added SHA-256 evidence manifests for selected source files, with bounded-memory hashing, safe repository-relative path checks, and verification that detects missing or changed files.
 - Added hash-chained project decision memory linked directly to evidence-manifest and source-file digests, including stale-evidence verification.
