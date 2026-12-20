@@ -23,7 +23,7 @@ Clone the repository, then add the local plugin entry to the target project's `o
 }
 ```
 
-Copy the repository's `.opencode/plugins/intel-planning/` directory into the target project, or configure the path to this repository's plugin directory if the checkout is shared and the path is stable.
+Copy both `.opencode/plugins/intel-planning/` and `packages/opencode-plugin/` into the target project, preserving their relative paths. The local entrypoint re-exports the implementation from the package directory. If the repository checkout is shared, configure the plugin path to that checkout instead of copying the files.
 
 Install the local plugin dependency in the target project's OpenCode directory:
 
