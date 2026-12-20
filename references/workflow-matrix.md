@@ -32,6 +32,11 @@ A lens is a repeatable inspection question set. Activate only lenses relevant to
 - accessibility: keyboard, semantics, contrast, screen-reader behavior.
 - documentation: canonical docs, stale references, links, examples, release notes.
 - cost: context bytes, files inspected, skills read, prompt size, rework and test effort.
+- context: source relevance, required/optional classification, freshness, provenance, omission handles and recovery.
+- retrieval: targeted paths, dependency-aware expansion, evidence fingerprints and stale-context invalidation.
+- prompt: required sections, character budget, optional context priority, and explicit over-budget state.
+- evaluation: baseline parity, provider-measured usage, regression/rework, cache behavior and recovery reliability.
+- privacy: sensitive-data exclusion, telemetry scope, retention, and explicit approval for durable payload storage.
 
 ## Tag taxonomy
 
@@ -47,6 +52,12 @@ Use stable IDs for identity and tags for classification. Tags never replace task
 | coordination | atomic, sequential, parallel, gated | execution coordination |
 | ownership | role:backend, role:qa, role:platform | responsibility profile |
 | state signal | blocked, needs-decision, needs-review, external-dependency | workflow signals |
+| context | context:compact, retrieval:targeted, recovery:available | context selection and recovery policy |
+| prompt | prompt:minimal, prompt:standard, prompt:comprehensive | compilation profile; character budgets are not token counts |
+| optimization | optimization:retrieval, optimization:prompt, optimization:cache | optimization surface, not proof of savings |
+| evaluation | eval:required, eval:passed, eval:regression | evaluation gate and outcome |
+| execution | execution:local, execution:agent, execution:parallel | execution mode |
+| cost | cost:measured, cost:estimated, cost:unknown | measurement confidence, never a fabricated value |
 
 Do not encode volatile dates, names, branch IDs or free-form prose as tags. Store those in structured fields. Avoid near-duplicate synonyms.
 
