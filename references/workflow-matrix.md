@@ -88,3 +88,17 @@ Unknown attributes remain unknown and become discovery tasks when material. Do n
 ## Workflow change rules
 
 If task attributes change, record the change in task history, identify affected dependencies, and re-run the relevant lens. Changes to workflow, risk, role, owned_files, depends_on, replacement_for or lifecycle always trigger plan re-lint and impact review. Changes to acceptance criteria invalidate prior verification until rerun.
+
+
+## Automatic selection contract
+
+The default planning path uses intel_planning.selector.select_attributes to select workflow, lenses, planning/tasking/prompt profiles and tags. Supply verified changed paths and observed repository signals. Explicit user choices override inference.
+
+- Workflow: weighted task phrases plus path evidence; ambiguous ties lower confidence.
+- Lenses: union of workflow-required lenses, task/repository signals and changed-file families.
+- Profiles: risk/scope/uncertainty rules from recommend_profiles.
+- Prompt profile: derived from planning depth unless explicitly supplied.
+- Tags: generated from selected attributes, never status.
+- Review: required for weak confidence, high/critical risk, or unresolved material facts.
+
+Never treat an inferred attribute as a repository fact. Re-run selection after relevant attribute changes and invalidate stale approvals. See ../docs/automatic-selection.md.
