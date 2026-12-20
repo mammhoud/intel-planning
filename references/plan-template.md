@@ -165,3 +165,56 @@ assignment:
 ```
 
 If the owner, runtime or command is unknown, record it as unknown and create a discovery task. Never fabricate an agent identity, permission or test command.
+
+
+## Attribute-driven task metadata
+
+Use this compact block for tasks that need delegation, lifecycle tracking or cross-plan reconciliation. Omit irrelevant fields; never invent unknown values.
+
+```yaml
+id: PL-042
+status: in-progress
+tags: [PL-042, deprecated, migration, risk:high, role:backend]
+workflow: DEPRECATION
+lenses: [environment, dependency, deprecation, quality]
+priority: p1
+risk: high
+assignment:
+  role: Backend Engineer
+  level: L2
+  owner: verified-agent-or-unassigned
+  permissions: confirmed-tool-scope-or-unknown
+  owned_files: [src/api/legacy.py, tests/test_legacy.py]
+  excluded_files: [src/billing/]
+  reviewer: independent-reviewer
+  deliverables: [migration, focused-tests, docs]
+  verification: [pytest tests/test_legacy.py]
+lifecycle: deprecated
+deprecation:
+  subject: legacy-export-v1
+  announced_at: "2026-10-02T10:00:00Z"
+  effective_from: "2026-10-15"
+  removal_on: "2027-03-01"
+  last_verified_at: "2026-12-20"
+  source: "docs/decisions/ADR-014.md"
+  replacement: "PL-057"
+  depends_on: ["PL-057"]
+  reason: "V2 is the supported replacement."
+  removal_evidence: null
+```
+
+For the Markdown task block consumed by scripts/lint_plan.py, mirror the lifecycle metadata using these fields: Lifecycle, Tags, Announced at, Effective from, Removal on, Last verified at, Deprecation source, Replacement, Deprecation reason, and Removal evidence. The linter accepts snake_case equivalents in an indented metadata block. It checks ISO date parsing and ordering, future verification dates, replacement task existence and removal evidence. Unknown dates produce warnings; malformed or contradictory dates fail lint.
+
+### Related-plan reconciliation
+
+- Search all active and archived spec plans for the deprecated subject, aliases and consumer contracts.
+- Create or identify one canonical replacement/removal task; do not create competing replacements in multiple plans.
+- Add the replacement task's stable PL ID to every affected task's relationship metadata.
+- Tag tasks that still rely on the retired feature as deprecated or blocked, and re-point dependencies to the replacement when safe.
+- If a dependent task must remain during migration, create a bridge task with an explicit end date and acceptance condition.
+- Run cross-spec tag/dependency analysis after edits and record every affected plan in deprecations.md or followups.md.
+- Keep task execution status independent from lifecycle. Never delete a task row or recycle its PL ID.
+
+### Delegation and workflow changes
+
+Task assignment must identify a responsibility profile, competency level (L1-L4), verified owner, permissions, exclusive file ownership, excluded files, reviewer, deliverables and exact verification. If any of these attributes changes, record why, rerun impacted lenses, re-check dependencies, invalidate stale acceptance evidence and lint again. Parallel delegates must have disjoint write ownership.
