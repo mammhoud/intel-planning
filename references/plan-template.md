@@ -123,3 +123,45 @@ Template for `meta.json`, `usecase.md`, `analysis.md`, `plan.md` in intel-planni
 - Graphify removed in favor of skill discovery; references to graphify in docs should be treated as stale.
 - Progress tracking is mandatory for every spec.
 - Project design simulation is optional but recommended for complex features.
+
+## Deprecation metadata contract
+
+Task lifecycle is separate from execution status. Add optional `tags` and `deprecation` metadata when a task is affected by a deprecation:
+
+```yaml
+id: PL-042
+status: blocked
+tags: [deprecated, migration]
+lifecycle: deprecated
+deprecation:
+  subject: <feature-or-contract>
+  announced_at: <ISO-8601-or-unknown>
+  effective_from: <ISO-8601-date-or-unknown>
+  removal_on: <ISO-8601-date-or-unknown>
+  last_verified_at: <ISO-8601-date>
+  source: <decision-or-release-reference>
+  replacement: PL-057
+  depends_on: [PL-057]
+  reason: <why-this-task-is-no-longer-current>
+  removal_evidence: null
+```
+
+The dates above are placeholders, not example facts. Use source-verified values only. Do not use `deprecated` as an execution status. Keep the task ID and history; link it to the replacement/removal task. See `references/deprecation-lifecycle.md`.
+
+## Project environment and role metadata
+
+For standard/deep specs, include an environment snapshot in `analysis.md` or `environment.md`, with evidence paths, confidence, versions and checked date. Add a task assignment block:
+
+```yaml
+assignment:
+  role: Backend Engineer
+  level: L2
+  owner: <verified-agent-or-person>
+  permissions: <confirmed-tool-scope>
+  owned_files: [src/path/module.py, tests/path/test_module.py]
+  reviewer: <independent-reviewer>
+  deliverables: [implementation, focused-tests, docs]
+  verification: [<exact-command>]
+```
+
+If the owner, runtime or command is unknown, record it as unknown and create a discovery task. Never fabricate an agent identity, permission or test command.
