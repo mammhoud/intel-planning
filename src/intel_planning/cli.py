@@ -182,7 +182,7 @@ def cmd_init(args: argparse.Namespace) -> int:
     print(f"Created spec: {dest.relative_to(repo_root)}")
     print("")
     print("Next steps:")
-    print(f"  1. Fill usecase.md and analysis.md")
+    print("  1. Fill usecase.md and analysis.md")
     print(f"  2. python scripts/discover.py --repo-root {repo_root}")
     print(f"  3. python scripts/tags.py next -n 12 --spec {dest}")
     print(f"  4. python scripts/lint_plan.py {dest}")
