@@ -74,6 +74,6 @@ Do not publish placeholder values as benchmark results. Preserve raw records and
 
 No historical percentage or count is treated as measured unless its raw run record and calculation are available.
 
-## 4.6 Decision rule
+## 4.6 Context, recovery, and cost dimensions\n\nThe benchmark schema accepts optional context, quality, cost, cache, recovery, execution, and tag fields. Record provider cost and token counts only when supplied by provider usage or billing evidence. Character counts, local estimates, and inferred token savings must remain labeled as estimates. Recovery failure, regression, or requirement-coverage loss invalidates an apparent efficiency win. See [evaluation and cost accounting](evaluation-and-cost.md).\n\n## 4.7 Decision rule
 
 Accept a planning optimization only when requirement coverage does not regress, security/privacy/data integrity guardrails remain intact, risky logic retains appropriate tests, and the measured efficiency result is reproducible. If evidence is incomplete, report **Not measured** rather than estimating.
