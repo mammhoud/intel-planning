@@ -114,7 +114,7 @@ memory.remember_from_manifest(
 )
 ```
 
-Persist the JSONL timeline with `memory.to_jsonl()`. On a later run, load it with `ProjectMemory.from_jsonl(...)`, call `verify()` before searching or using it, and use `find("keyword")` to retrieve relevant decisions. Re-verify the referenced evidence manifest against the current checkout before treating an old decision as current.
+Persist the JSONL timeline with `memory.to_jsonl()`. On a later run, load it with `ProjectMemory.from_jsonl(...)`, call `verify()` before searching or using it, and use `find("keyword")` to retrieve relevant decisions. Call `verify_against_manifest(root, manifest)` to validate both the memory chain and current source files before treating an old decision as current.
 
 Memory is explicit project knowledge, not automatic conversation capture. Do not store secrets, personal data, credentials, or entire source files. Do not silently overwrite prior decisions; append a superseding decision with its own rationale and evidence. Hash chaining detects modification relative to the trusted copy/checkpoint; it does not authenticate who wrote an entry or prove its timestamp is truthful.
 
@@ -139,6 +139,9 @@ The skill includes an installable Python package (see `pyproject.toml`):
 | `intel_planning.discovery` | `discover_skills` — bounded skill discovery with deterministic skill-name/domain relevance scoring |
 | `intel_planning.timeline` | `HashChain` — SHA-256 hash-chained execution timeline |
 | `intel_planning.predictive` | `forecast` — evidence-aware impact forecasts |
+| `intel_planning.evidence` | `snapshot_files`, `verify_manifest`, `manifest_digest` — SHA-256 source evidence manifests |
+| `intel_planning.memory` | `ProjectMemory` — hash-chained decisions linked to source evidence |
+| `intel_planning.profiles` | planning/tasking profile definitions and rules-based recommendations |
 | `intel_planning.diagrams` | `dependency_diagram`, `gantt_diagram` — Mermaid diagram generation |
 
 Install from the skill directory:
