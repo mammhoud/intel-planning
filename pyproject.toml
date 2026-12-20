@@ -54,5 +54,10 @@ addopts = "-q --tb=short"
 line-length = 100
 target-version = "py310"
 
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F"]
+# Scripts bootstrap local helper imports through sys.path.
+ignore = ["E402"]
+
 [tool.setuptools.package-data]
 intel_planning = ["py.typed"]
