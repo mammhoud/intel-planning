@@ -196,7 +196,7 @@ def check_task_deprecations(tasks: list[dict]) -> None:
         fields = {}
         for key, aliases in keys.items():
             for alias in aliases:
-                match = re.search(rf"(?mi)^{re.escape(alias)}\s*:\s*(.+)$", content)
+                match = re.search(rf"(?mi)^[ \\t]*{re.escape(alias)}\\s*:\\s*(.+)$", content)
                 if match:
                     value = match.group(1).strip().strip(chr(34) + chr(39))
                     fields[key] = "" if value.lower() in {"null", "none", "n/a", "-"} else value
