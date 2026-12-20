@@ -20,7 +20,7 @@ Add the local plugin directory to your project `opencode.json` or `opencode.json
 }
 ```
 
-The repository includes a thin local entrypoint at `.opencode/plugins/intel-planning/index.ts` that re-exports this package implementation. Add the OpenCode plugin runtime dependency to `.opencode/package.json`:
+The repository includes a thin local entrypoint at `.opencode/plugins/intel-planning/index.ts` that re-exports this package implementation. When copying the adapter into another project, preserve both the local entrypoint directory and the `packages/opencode-plugin/` directory, or install this package from its published registry location once a release is available. Add the OpenCode plugin runtime dependency to `.opencode/package.json`:
 
 ```json
 {
