@@ -80,3 +80,31 @@ Use execution status for progress (`not-started`, `in-progress`, `done`, `blocke
 - [ ] Migration/compatibility tasks have explicit exit criteria.
 - [ ] No history or task IDs were silently deleted.
 - [ ] Removal is only claimed after code/release evidence is checked.
+
+
+## Automated plan-lint checks
+
+The plan linter reads the lifecycle fields from a task's Markdown block or an indented snake_case metadata block. It validates:
+
+- Lifecycle values and the matching lifecycle tag.
+- Required announcement, effective, removal and last-verified dates.
+- ISO-8601 date parsing; timestamps containing a time must include an explicit UTC offset or timezone.
+- Announcement <= effective date <= removal date.
+- Last-verified date is not in the future.
+- Replacement points to a task defined in the same plan and cannot point to itself.
+- A task marked removed includes removal evidence.
+
+Unknown dates are warnings, not invented values. A plan with an unknown date must remain visibly uncertain and should not pass a human approval gate until the source is checked. The current linter verifies replacement IDs within one plan; cross-plan discovery still requires the repository-wide search and cross-spec tag/dependency review described above.
+
+## Required DEPRECATION workflow
+
+1. Run the environment and dependency lenses.
+2. Search active and archived plans, docs, source, manifests, changelog and release records for the subject and aliases.
+3. Record source-backed dates with provenance; distinguish a date-only value from a timestamp.
+4. Create or identify one canonical replacement/removal task.
+5. Tag dependent tasks in every affected plan and update their dependency links.
+6. Add bridge/migration tasks where consumers cannot switch immediately.
+7. Run the plan linter and cross-spec analysis.
+8. Execute migration and removal in gated stages.
+9. Verify target branch/release absence and attach commit, tests and release evidence.
+10. Close only after all dependent plans and documentation are reconciled.
