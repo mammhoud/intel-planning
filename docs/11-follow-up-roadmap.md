@@ -1,7 +1,7 @@
 # Intel Planning follow-up roadmap
 
 **Status:** Maintained improvement register  
-**Updated:** 2026-12-20  
+**Updated:** 2026-12-21  
 **Policy:** A follow-up is closed only with acceptance evidence.
 
 ## Status definitions
@@ -32,7 +32,7 @@
 | FU-015 | P3 | Deferred | Integrations | Additional hosts wait until the OpenCode adapter contract and runtime smoke test are stable. |
 | FU-016 | P1 | Verified | Deprecation intelligence | Lifecycle/date/replacement/removal-evidence checks, regression tests, lifecycle guide and plan-template contract merged; Python CI passed. Cross-plan discovery remains a documented repository-wide review step. |
 | FU-017 | P1 | Verified | Project lens and role delegation | Environment lenses, evidence confidence, role catalogue, L1-L4 levels, file-family ownership and delegation contract merged; documentation and CI checks passed. |
-| FU-018 | P2 | Verified | Attribute-driven workflows and prompt efficiency | Workflow matrix, reusable lenses, tag taxonomy, attribute-change invalidation rules and cost-aware prompt guidance merged; docs link and skill-sync checks passed. |
+| FU-018 | P2 | Verified | Attribute-driven workflows and prompt efficiency | Workflow matrix, reusable lenses, tag taxonomy, attribute-change invalidation rules and cost-aware prompt guidance merged; docs link and skill-sync checks passed. |\n| FU-019 | P0 | Implemented, awaiting CI | Context intelligence | Added deterministic priority-based context assembly, required-context preservation, content fingerprints and exact in-memory recovery handles. Durable cross-session storage remains a host responsibility. |\n| FU-020 | P0 | Implemented, awaiting CI | Prompt compiler | Added minimal/standard/comprehensive character budgets, required-first sections, optional context omission and explicit over-budget failure. Character counts are not token measurements. |\n| FU-021 | P1 | Implemented, awaiting CI | Reusable workflow blocks | Added typed workflow catalog for investigation, lean build, surgical patch, safe refactor, migration, verify, deprecation, docs cascade, release and integration review. |\n| FU-022 | P0 | Implemented, awaiting CI | Quality and cost evaluation | Extended benchmark schema with optional context, quality, cost, cache, recovery, execution and tags metrics; no synthetic benchmark records added. |\n| FU-023 | P1 | Implemented, awaiting CI | Documentation and distribution | Added context, prompt/workflow and evaluation guides; repaired malformed README/index line breaks; synchronized canonical and bundled skill content. |\n| FU-024 | P1 | Blocked | Runtime telemetry and persistent recovery | Requires a host adapter contract, retention policy, storage backend, and explicit privacy review before collecting payload metadata or persisting recovery data. |\n| FU-025 | P2 | Deferred | Model routing and automatic optimization | Requires representative eval dataset and provider-level cost/quality evidence before model selection or automatic tuning is enabled. |
 
 ## Verification commands
 
@@ -55,3 +55,14 @@ The benchmark validator expects maintainer-supplied JSONL records. Do not create
 ## Closeout record
 
 For every item, preserve status, owner, commit/PR, exact command or inspection, result, timestamp, and residual risk. If a check cannot run in the current environment, leave it blocked or awaiting CI rather than marking it verified.
+
+
+## Caveman-inspired acceptance gates
+
+These additions adopt design principles, not a Caveman runtime dependency or copied implementation. See the upstream Caveman Engine and its recoverable context model for reference. No upstream benchmark percentage is treated as an Intel Planning result.
+
+- Context: required facts are never silently omitted; optional omissions have recovery handles; stale evidence invalidates dependent analysis.
+- Prompts: required outcome/constraints/acceptance/verification survive budget pressure; over-budget output fails visibly.
+- Workflow blocks: each block declares trigger, lenses, steps, and exit evidence.
+- Evaluation: benchmark records separate provider-measured data from estimates and preserve correctness/rework signals.
+- Privacy: runtime telemetry and durable recovery remain blocked until storage, retention, access control, and opt-in contracts are reviewed.
