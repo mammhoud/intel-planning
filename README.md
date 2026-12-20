@@ -9,7 +9,7 @@
 <p align="center">Turn feature intent into traceable requirements, implementation tasks, tests, documentation, and accountable follow-ups.</p>
 
 <p align="center">
-  <a href="https://github.com/mammhoud/intel-planning/actions/workflows/lint-specs.yml"><img src="https://github.com/mammhoud/intel-planning/actions/workflows/lint-specs.yml/badge.svg?branch=generic" alt="CI" /></a>
+  <a href="https://github.com/mammhoud/intel-planning/actions/workflows/lint-specs.yml"><img src="https://github.com/mammhoud/intel-planning/actions/workflows/lint-specs.yml/badge.svg?branch=main" alt="CI" /></a>
   <img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white" alt="Python 3.10+" />
   <img src="https://img.shields.io/badge/OpenCode-V2-64748b" alt="OpenCode V2" />
   <img src="https://img.shields.io/badge/Status-Beta-d97706" alt="Beta" />
@@ -100,113 +100,198 @@ The source checkout is the recommended route for repository scripts and template
 
 ## Planning profiles
 
-Intel Planning supports three risk-based planning profiles. Choose the smallest profile that can cover the change safely. The profile controls the depth of discovery and the expected planning artifacts; it does not lower the acceptance or verification standard.
+Planning depth and task execution are separate decisions. A profile determines **how much analysis is required**; a tasking profile determines **how work is divided and controlled**. Neither profile bypasses approval, acceptance criteria, or verification.
 
-| Profile | Choose it when | Expected planning output | Typical analysis depth |
+### Planning profiles
+
+| Profile | Scope and risk | Required outputs | Typical use |
 |---|---|---|---|
-| `quick` | One bounded, low-risk change with known paths and limited uncertainty | Short task brief, ordered tasks, acceptance checks, focused verification, and an explicit gap list | Relevant instructions, narrow searches, affected files and symbols |
-| `standard` | A cross-file feature, moderate uncertainty, or several related components | Structured spec artifacts, requirement-to-task traceability, focused impact analysis, dependencies, risks, and useful diagrams | Relevant project areas, integrations, dependencies, tests, and documentation |
-| `deep` | Security-sensitive work, data migrations, architecture changes, broad integrations, or high uncertainty | Standard artifacts plus option comparison, deeper risk analysis, simulation, staged verification, and decision records | Broader architecture and dependency analysis, alternatives, failure modes, and rollout concerns |
+| `micro` | One obvious, reversible, very-low-risk edit | Scope, one task, one acceptance check | Typo, isolated config value, small wording correction |
+| `quick` | One bounded, low-risk behavior change with known paths | Brief, ordered tasks, acceptance checks, focused tests, explicit gaps | Small bug fix or isolated API validation |
+| `standard` | Several related files, moderate uncertainty, or a normal feature | Requirements, REQ-to-PL traceability, impact analysis, dependencies, risks, verification plan, relevant diagrams | Cross-file feature within one application |
+| `deep` | High uncertainty, architecture, migration, or broad integration | Standard outputs plus alternatives, failure modes, simulation, staged verification, rollout and rollback | Database redesign, external integration, major refactor |
+| `critical` | High-consequence security, financial, privacy, compliance, or continuity impact | Deep outputs plus threat/abuse analysis, independent review, recovery evidence, audit trail, explicit go/no-go | Authorization boundary, financial ledger, sensitive-data migration |
 
-A long prompt does not automatically require `deep`. Select by scope, uncertainty, and impact. Escalate when repository evidence reveals that the initial profile is insufficient.
+Use the lowest profile that safely covers the change. A long prompt is not automatically a deep project. Raise the profile when repository evidence reveals higher impact, uncertainty, or hidden dependencies.
 
-### Quick Plan: what it does
+### Tasking profiles
 
-Quick Plan is a scope-controlled workflow for a small change. It reduces unnecessary discovery and documentation, not engineering safeguards.
+| Tasking profile | Coordination model | Use when | Required safeguards |
+|---|---|---|---|
+| `atomic` | One small task at a time | A single isolated change | Small diff, focused check, revert path |
+| `sequential` | Dependency-ordered tasks | Shared state, schema, interfaces, or tightly coupled components | Declare dependencies; verify prerequisites before downstream work |
+| `parallel` | Independent bounded work streams | Separate components with low file/state contention | Assign file ownership; avoid concurrent edits; run integration checks |
+| `gated` | Human-approved phases and checkpoints | Security, production, data, migration, or release-critical work | Approval before implementation; evidence at every gate; recovery plan |
 
-1. **Confirm the task boundary.** Restate the requested behavior, what is in scope, and what must remain unchanged.
-2. **Capture a small baseline.** Record the current branch, base commit, and dirty working-tree state before planning.
-3. **Inspect only relevant context.** Read root instructions and the nested `AGENTS.md` or `CLAUDE.md` files governing the affected paths. Search for the relevant route, function, component, or test rather than dumping the repository.
-4. **Identify the smallest affected surface.** List verified files and symbols. Mark files that do not exist yet as `(new)`; never invent paths.
-5. **Write actionable tasks.** Each task states the requirement, intended change, target path, and verification. Use stable `REQ-###` and `PL-###` identifiers when the spec workflow requires them.
-6. **Define observable acceptance checks.** State what must pass and what must not regress. Include focused tests or a justified reason why a test is not applicable.
-7. **Record gaps and risks.** Make unknowns, assumptions, blockers, and excluded work visible instead of silently treating them as solved.
-8. **Stop at the approval gate.** Planning does not authorize source edits. The plan must pass the applicable lint and receive human approval before implementation.
+A planning profile and tasking profile can be paired. For example, `deep + sequential` is appropriate for a multi-stage migration; `critical + gated` is appropriate for a high-consequence security change.
 
-Quick Plan deliberately avoids full architecture simulations, broad dependency inventories, multiple option matrices, and large Gantt diagrams when they add no decision value. If a change touches multiple subsystems, sensitive data, migrations, authorization boundaries, or uncertain integrations, escalate to `standard` or `deep`.
+### Profile selection API
 
-### Quick Plan example: fix API email validation
+The repository package exposes a transparent rules-based recommendation. It is not an ML model and does not replace engineering judgment:
+
+```python
+from intel_planning.profiles import recommend_profiles
+
+planning, tasking = recommend_profiles(
+    risk="critical",
+    scope="cross-system",
+    uncertainty="high",
+)
+assert (planning, tasking) == ("critical", "gated")
+```
+
+List all profiles from a source checkout or installed package:
+
+```bash
+intel-planning profiles
+```
+
+Create a spec using a supported planning profile:
+
+```bash
+intel-planning init payment-validation --name "Payment validation" --profile quick
+```
+
+### Quick Plan: end-to-end example
 
 **Request:** Reject malformed email addresses in an existing user API endpoint without changing the response contract for valid requests.
 
-**Illustrative scope** (the actual paths must be confirmed in the target repository):
+Quick is appropriate only after discovery confirms that this is one bounded change, the endpoint and tests are known, and no authentication, schema migration, or cross-service behavior is affected.
 
-| Area | Inspect | Expected result |
-|---|---|---|
-| API endpoint | Existing request handler | Invalid input is rejected consistently |
-| Validation schema | Current email field definition | Validation follows the project's existing conventions |
-| API tests | Existing endpoint test module | Valid and invalid cases are covered |
+**1. Establish the baseline and discover the real paths**
 
-**Example plan output:**
-
-```text
-Decision: Use Quick Plan
-Reason: One bounded validation change; affected endpoint and tests are known.
-
-REQ-001: The endpoint must reject malformed email addresses.
-PL-001: Inspect current endpoint and validation behavior.
-PL-002: Add or correct validation using the existing project convention.
-PL-003: Add tests for valid, malformed, missing, and boundary inputs.
-PL-004: Run the focused test module and record the result.
-
-Acceptance:
-- A valid email follows the existing successful response path.
-- A malformed email is rejected using the existing error format.
-- Missing input follows the documented required-field behavior.
-- Existing endpoint tests continue to pass.
-
-Risks:
-- Do not change unrelated registration or authentication behavior.
-- Check whether clients depend on the current error response shape.
-
-Gaps:
-- Confirm the real endpoint, schema, and test paths before implementation.
-- Record any uncovered compatibility behavior.
+```bash
+git status --short --branch
+git rev-parse HEAD
+rg -n "email|EmailStr|validate_email" .
 ```
 
-The paths above are intentionally described by role, not presented as verified repository paths. A real plan must discover and cite the actual paths and symbols before assigning implementation tasks.
+Read the root instructions and only nested `AGENTS.md` or `CLAUDE.md` files that govern the discovered paths. Inspect the endpoint, validation definition, existing error response, and nearest tests. Do not copy the illustrative paths below into a plan until they have been confirmed in the target repository.
+
+**2. Example plan after paths have been verified**
+
+| ID | Task | Evidence required | Acceptance |
+|---|---|---|---|
+| REQ-001 | Reject malformed email input | Existing endpoint contract and validation code | Invalid email receives the established validation error |
+| PL-001 | Inspect endpoint and validation flow | Verified path, symbol, and current behavior | Existing success and error behavior documented |
+| PL-002 | Add validation using project conventions | Focused source diff | Valid input behavior remains unchanged |
+| PL-003 | Add regression tests | Test path and test names | Valid, malformed, missing, and boundary inputs covered |
+| PL-004 | Run focused tests and review diff | Exact command and exit status | Focused tests pass; no unrelated changes |
+
+**3. Fingerprint the code used by the analysis**
+
+After confirming the actual source and test paths, create a SHA-256 evidence manifest. Replace the example paths with the paths discovered in your repository:
+
+```bash
+intel-planning evidence snapshot \
+  --repo-root . \
+  --paths src/users/api.py src/users/schemas.py tests/test_users_api.py \
+  --base-commit "$(git rev-parse HEAD)" \
+  --analysis-id "email-validation-001" \
+  --output .intel-planning/email-validation.evidence.json
+```
+
+The manifest stores relative paths, file sizes, SHA-256 digests, the optional base commit, and analysis ID. It does **not** store source contents, environment variables, credentials, or secrets. Keep the manifest with the planning record if you need to reproduce the analysis.
+
+Check whether the analyzed files still match before relying on the plan:
+
+```bash
+intel-planning evidence verify \
+  --repo-root . \
+  --manifest .intel-planning/email-validation.evidence.json
+```
+
+A changed or missing file makes verification fail. Re-run the relevant analysis and refresh the manifest after intentional source changes. A matching hash proves byte equality with that manifest, not correctness, authorship, or that tests passed.
+
+**4. Store a decision in hash-chained project memory**
+
+```python
+from pathlib import Path
+
+from intel_planning.evidence import manifest_digest, read_manifest
+from intel_planning.memory import ProjectMemory
+
+manifest = read_manifest(".intel-planning/email-validation.evidence.json")
+memory = ProjectMemory()
+
+memory.remember(
+    "Preserve the existing API validation error format",
+    "The endpoint contract is consumed by existing clients.",
+    evidence_manifest_sha256=manifest_digest(manifest),
+    source_hashes={
+        item["path"]: item["sha256"]
+        for item in manifest["files"]
+    },
+    tags=["api", "compatibility", "email-validation"],
+)
+
+Path(".intel-planning/project-memory.jsonl").write_text(
+    memory.to_jsonl() + "\\n",
+    encoding="utf-8",
+)
+```
+
+Reload and verify memory before using it in a later planning run:
+
+```python
+from pathlib import Path
+from intel_planning.memory import ProjectMemory
+
+memory = ProjectMemory.from_jsonl(
+    Path(".intel-planning/project-memory.jsonl").read_text(encoding="utf-8")
+)
+valid, message = memory.verify()
+if not valid:
+    raise RuntimeError(f"Project memory integrity check failed: {message}")
+
+for record in memory.find("validation error"):
+    print(record.payload["decision"], record.payload["evidence_manifest_sha256"])
+```
+
+Memory is explicit project knowledge: decisions, rationale, tags, and references to source evidence. It does not silently absorb every conversation or automatically treat old decisions as current truth. Re-check the referenced evidence manifest before reusing a memory entry after code changes.
+
+**5. Verify implementation, not just the plan**
+
+```bash
+pytest <verified-focused-test-path>
+git diff --check
+git diff --stat
+```
+
+Record the actual command, exit status, commit, and relevant test names. Mark a requirement `verified` only after implementation evidence and test evidence are both recorded.
 
 ### When Quick should escalate
 
-Escalate the profile if discovery finds any of the following:
+Escalate to `standard` when work crosses application boundaries or has moderate uncertainty. Escalate to `deep` for architecture changes, migrations, broad integrations, or high uncertainty. Use `critical` for high-consequence security, privacy, financial, compliance, or continuity work. Use `gated` tasking whenever implementation needs explicit approval checkpoints.
 
-- The change crosses multiple applications, services, or independently owned components.
-- A database schema change, migration, backfill, or rollback is needed.
-- Authentication, authorization, tenant isolation, personal data, or security boundaries are affected.
-- External integrations, asynchronous processing, retries, idempotency, or concurrency change.
-- Requirements are ambiguous or acceptance criteria cannot be made observable.
-- The focused test surface cannot provide enough confidence in compatibility.
+### Evidence, memory, and context efficiency
 
-Use `standard` for moderate cross-component work. Use `deep` when failure impact or uncertainty warrants architecture analysis, explicit alternatives, simulation, and staged verification. Escalation is a planning decision; it must not be described as an automatic runtime feature unless a tested implementation enforces it.
-
-### Context-efficiency rules
-
-The profiles share the same evidence discipline:
-
-- Read only instructions that govern the affected paths.
-- Search narrowly and inspect relevant symbols or line ranges.
-- Discover skills once per planning run; read only the most relevant skills and map them to concrete tasks.
-- Reuse analysis only while the source commit, branch context, and requirements remain unchanged.
-- Generate diagrams only when they clarify dependencies, sequencing, architecture, or a decision.
-- Track cost proxies such as files and bytes scanned, skills read, and artifacts reused. Do not claim token or time savings without measurements.
-- Revalidate evidence after relevant source or requirement changes.
+- Record the branch, base commit, and dirty state before analysis.
+- Hash only relevant, verified source paths. Avoid hashing build output, secrets, caches, or generated artifacts.
+- Keep the evidence manifest and memory log in a project-controlled location with appropriate access controls.
+- Reuse analysis only while requirements and the referenced source hashes remain unchanged.
+- If a file hash changes, mark dependent findings stale and re-analyze the affected area.
+- Discover skills once per run; read only relevant skills and map them to concrete tasks.
+- Track cost proxies such as files/bytes scanned, skills read, and artifacts reused. Do not claim token savings without measurements.
+- Generate diagrams only when they clarify a real dependency, sequence, architecture, or decision.
 
 ### Profile selection at a glance
 
 ```mermaid
 flowchart TD
-  A[New request] --> B{One bounded, low-risk change?}
-  B -->|Yes| C[Quick]
-  B -->|No| D{Cross-file work or moderate uncertainty?}
-  D -->|Yes| E[Standard]
-  D -->|No| F[Deep]
-  C --> G{New risk or complexity discovered?}
-  G -->|No| H[Focused plan + acceptance checks]
-  G -->|Yes| D
-  E --> I{Security, migration, architecture, or broad integration risk?}
-  I -->|Yes| F
-  I -->|No| J[Traceable plan + focused diagrams]
-  F --> K[Alternatives + risk analysis + staged verification]
+  A[New request] --> B{High-consequence impact?}
+  B -->|Yes| C[Critical + gated]
+  B -->|No| D{Architecture, migration, or broad integration?}
+  D -->|Yes| E[Deep + sequential or gated]
+  D -->|No| F{Cross-file or moderate uncertainty?}
+  F -->|Yes| G[Standard + sequential or parallel]
+  F -->|No| H{Tiny and reversible?}
+  H -->|Yes| I[Micro + atomic]
+  H -->|No| J[Quick + atomic]
+  I --> K{Complexity discovered?}
+  J --> K
+  K -->|Yes| F
+  K -->|No| L[Focused implementation and verification]
 ```
 
 ## Quick examples
