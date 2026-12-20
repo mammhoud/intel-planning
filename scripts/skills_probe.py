@@ -164,7 +164,7 @@ def main() -> int:
     lines.append("")
     lines.append("- **Active**: installed AND domain matches feature AND referenced in project config")
     lines.append("- **Disabled**: installed but not referenced in project config OR domain does not match")
-    lines.append("- **Recommended**: not installed but domain matches feature (optional install)")
+    lines.append("- **Discovery keywords**: search hints only; not proof that a skill exists or is installable")
     lines.append("")
     lines.append("## Installed Skills Evaluation")
     lines.append("")
