@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
-from _common import spec_root, find_docs_root, find_skills_installed  # noqa: E402
+from _common import spec_root  # noqa: E402
 
 
 def spec_list(repo_root: Path) -> list[Path]:
@@ -195,8 +195,6 @@ def main() -> int:
     p_run.add_argument("--repo-root", default=".")
 
     args = parser.parse_args()
-    repo_root = Path(args.repo_root).resolve()
-
     if args.command == "intake":
         return cmd_intake(args)
     if args.command == "status":
