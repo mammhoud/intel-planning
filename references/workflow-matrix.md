@@ -98,7 +98,7 @@ The default planning path uses intel_planning.selector.select_attributes to sele
 - Lenses: union of workflow-required lenses, task/repository signals and changed-file families.
 - Profiles: risk/scope/uncertainty rules from recommend_profiles.
 - Prompt profile: derived from planning depth unless explicitly supplied.
-- Tags: generated from selected attributes, never status.
+- Tags: generated from selected attributes, never status. Multiple changed files do not imply independent work streams; use sequential coordination unless disjoint ownership and independence are evidenced.
 - Review: required for weak confidence, high/critical risk, or unresolved material facts.
 
 Never treat an inferred attribute as a repository fact. Re-run selection after relevant attribute changes and invalidate stale approvals. See ../docs/automatic-selection.md.
