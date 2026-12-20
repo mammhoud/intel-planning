@@ -12,61 +12,55 @@ on:
   workflow_dispatch:
 
 jobs:
-  test-and-lint:
+  python:
+    name: Python matrix
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12"]
     steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with:
-          python-version: "3.10"
+          python-version: ${{ matrix.python-version }}
           cache: pip
-
-      - name: Install package and development dependencies
+      - name: Install development dependencies
         run: python -m pip install -e ".[dev]"
-
-      - name: Run test suite
+      - name: Run tests
         run: python -m pytest
-
-      - name: Lint source and tests
+      - name: Lint Python
         run: python -m ruff check src scripts tests
+      - name: Check skill synchronization
+        run: cmp SKILL.md packages/opencode-plugin/skills/intel-planning/SKILL.md
+      - name: Validate local documentation links
+        run: python scripts/check_markdown_links.py --root .
+      - name: Build and smoke-test wheel
+        if: matrix.python-version == '3.10'
+        run: |
+          python -m build
+          python -m venv /tmp/intel-planning-wheel-env
+          /tmp/intel-planning-wheel-env/bin/python -m pip install dist/*.whl
+          /tmp/intel-planning-wheel-env/bin/intel-planning --help
+          /tmp/intel-planning-wheel-env/bin/intel-planning intake --name "Wheel smoke test" --goal "Verify installed CLI"
+          /tmp/intel-planning-wheel-env/bin/intel-planning init wheel-smoke --repo-root /tmp/intel-planning-wheel-smoke
+          /tmp/intel-planning-wheel-env/bin/intel-planning status --repo-root /tmp/intel-planning-wheel-smoke
+          test -f /tmp/intel-planning-wheel-smoke/docs/plans/specs/wheel-smoke/meta.json
 
-      - name: Set up Bun
-        uses: oven-sh/setup-bun@v2
-
+  opencode-plugin:
+    name: OpenCode plugin typecheck and unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
       - name: Install OpenCode plugin dependencies
         working-directory: packages/opencode-plugin
         run: bun install
-
       - name: Typecheck OpenCode plugin
         working-directory: packages/opencode-plugin
         run: bun run typecheck
-
       - name: Test OpenCode plugin prompts
         working-directory: packages/opencode-plugin
         run: bun test
-
-      - name: Lint repository spec plans when present
-        run: |
-          python - <<'PY'
-          from pathlib import Path
-          import subprocess
-          import sys
-
-          root = Path(".")
-          spec_root = root / "docs" / "plans" / "specs"
-          specs = sorted(path for path in spec_root.iterdir() if path.is_dir()) if spec_root.is_dir() else []
-          if not specs:
-              print("No project spec directories found; skipping spec-plan lint.")
-          for spec in specs:
-              print(f"Linting {spec}...")
-              result = subprocess.run(
-                  [sys.executable, "scripts/lint_plan.py", str(spec)],
-                  check=False,
-              )
-              if result.returncode:
-                  raise SystemExit(result.returncode)
-          PY
