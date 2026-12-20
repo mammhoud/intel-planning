@@ -261,3 +261,50 @@ Stop and report if any gate fails.
 
 Base directory: /Users/mammhoud/.agents/skills/intel-planning
 Relative paths in this skill (e.g., scripts/, references/, examples/, assets/) are relative to this base directory.
+
+## Cost-efficient planning and quality assurance (v0.3)
+
+Use the lowest planning profile that covers the risk:
+
+- **quick**: one bounded, low-risk change with known paths; brief, tasks, acceptance checks and gaps.
+- **standard**: cross-file work or moderate uncertainty; requirement traceability, focused impact analysis and relevant diagrams.
+- **deep**: security, data migration, architecture, broad integration or high uncertainty; alternatives, risk analysis, simulation and staged verification.
+
+### Context budget rules
+
+1. Read root instructions and only nested AGENTS.md / CLAUDE.md files governing affected paths.
+2. Record branch, base commit and dirty files before planning.
+3. Search narrowly; inspect only relevant files and symbols. Prefer excerpts and line ranges over whole-file dumps.
+4. Discover skills once per planning run. Read at most three highly relevant skills by default, and map each to a concrete task.
+5. Reuse analysis and evidence while the source commit and requirements remain unchanged. Revalidate after either changes.
+6. Avoid duplicate diagrams, duplicate prompts and repeated artifact prose. Group related tasks into component hand-offs.
+7. Do not claim token savings without measurements. Record cost proxies such as files and bytes scanned, skills read, and artifacts reused.
+8. Escalate from quick to standard/deep only when repository evidence or risk requires it.
+
+### Requirement coverage and implementation proof
+
+Assign stable REQ-### identifiers. Every requirement must map to observable acceptance criteria, one or more PL-### tasks, implementation evidence, and test evidence.
+
+Use statuses: covered, partial, gap, blocked, deferred, verified. **Covered means planned; verified means implemented and independently checked.** A plan task is never proof of implementation.
+
+Review applicable edge cases: invalid/missing/duplicate inputs, authorization and tenant isolation, persistence and idempotency, concurrency, migration and rollback, error handling, observability, accessibility, performance, configuration, deployment and documentation.
+
+Before closing, produce a requirement coverage matrix and identify every unmapped requirement, missing acceptance criterion, implementation gap, and untested behavior. Release-blocking gaps must remain open or blocked; do not reclassify them as optional follow-ups.
+
+### Verification-driven completion
+
+- Capture the baseline: branch, commit, dirty state, existing failures.
+- Lint and obtain approval before source changes.
+- Implement one coherent task at a time and update progress.md immediately.
+- Run focused tests, then relevant integration, type, lint and build checks.
+- Link every verified requirement to concrete paths/symbols and actual command results.
+- Mark a feature done only when required gates pass and no release-blocking requirement is unresolved.
+- Report partial completion honestly, including blocked tasks and residual risks.
+
+### Follow-up contract
+
+Each follow-up must include source REQ/PL tag, observed evidence, impact, action, priority, owner, trigger, and measurable acceptance condition. Separate defects/requirements gaps from risk-reduction work and optional enhancements.
+
+### Ponytail / prompt-tail compatibility
+
+Do not assume a Ponytail dependency or invent an API. If Ponytail is a named framework/runtime in a target project, first verify its package, version, lifecycle hooks, schemas and test harness. Until then, apply the framework-neutral context-budget and output-quality rules in docs/cost-efficient-planning.md.
