@@ -315,8 +315,67 @@ from intel_planning.timeline import HashChain
 
 timeline = HashChain()
 timeline.append("task.completed", {"task_id": "PL-001"})
-assert timeline.verify()
+valid, reason = timeline.verify()\nassert valid, reason
 ```
+
+### Fingerprint source files and verify analysis freshness
+
+```bash
+intel-planning evidence snapshot \
+  --repo-root . \
+  --paths src/intel_planning/timeline.py tests/test_core.py \
+  --base-commit "$(git rev-parse HEAD)" \
+  --analysis-id "timeline-review" \
+  --output .intel-planning/timeline.evidence.json
+
+intel-planning evidence verify \
+  --repo-root . \
+  --manifest .intel-planning/timeline.evidence.json
+```
+
+A manifest contains relative paths, byte sizes, and SHA-256 hashes, not source contents. Verification exits non-zero if a file is missing or its content/size differs. Re-run analysis for changed evidence; matching hashes do not prove code correctness or test success.
+
+### Link project memory to the exact code evidence
+
+```python
+from pathlib import Path
+from intel_planning.evidence import manifest_digest, read_manifest
+from intel_planning.memory import ProjectMemory
+
+manifest = read_manifest(".intel-planning/timeline.evidence.json")
+memory = ProjectMemory()
+memory.remember(
+    "Keep timeline verification deterministic",
+    "The planning audit relies on stable integrity checks.",
+    evidence_manifest_sha256=manifest_digest(manifest),
+    source_hashes={item["path"]: item["sha256"] for item in manifest["files"]},
+    tags=["timeline", "integrity"],
+)
+Path(".intel-planning/project-memory.jsonl").write_text(
+    memory.to_jsonl() + "\\n", encoding="utf-8"
+)
+
+loaded = ProjectMemory.from_jsonl(
+    Path(".intel-planning/project-memory.jsonl").read_text(encoding="utf-8")
+)
+valid, reason = loaded.verify()
+assert valid, reason
+```
+
+Project memory is explicit decision history, not automatic chat capture. Verify its hash chain and re-check the referenced evidence manifest before reusing a decision against a newer checkout.
+
+### Select planning and tasking profiles
+
+```python
+from intel_planning.profiles import recommend_profiles
+
+planning, tasking = recommend_profiles(
+    risk="high", scope="multi", uncertainty="medium"
+)
+print(planning, tasking)  # deep, gated
+```
+
+Use `intel-planning profiles` to list all supported profiles. Planning profiles are `micro`, `quick`, `standard`, `deep`, and `critical`; tasking profiles are `atomic`, `sequential`, `parallel`, and `gated`.
 
 ### Run skill discovery
 
