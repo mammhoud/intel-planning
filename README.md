@@ -76,7 +76,7 @@ Add this to the target project's `opencode.json` or `opencode.jsonc`:
 }
 ```
 
-Copy the repository's `.opencode/plugins/intel-planning/` directory into the target project. Add the plugin dependency to `.opencode/package.json`:
+Copy both `.opencode/plugins/intel-planning/` and `packages/opencode-plugin/` into the target project, preserving their relative paths. The small local entrypoint re-exports the implementation from the package directory. Add the plugin dependency to `.opencode/package.json`:
 
 ```json
 {
