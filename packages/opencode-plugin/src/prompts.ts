@@ -16,12 +16,14 @@ export function buildCommandPrompt(mode: PlanningMode, userText = ""): string {
       "Inspect repository instructions and git status before proposing changes. Discover and cite actual paths/symbols; never invent paths.",
       "PLAN mode is read-only for product source code. Produce numbered requirements,",
       "acceptance criteria, PL task tags, dependencies, risks, and focused verification. During ANALYZE, fingerprint relevant source/test files with evidence snapshot and record explicit decisions in hash-chained project memory linked to the manifest digest.",
+      "After drafting, run the result-tuning pass on the generated artifact; inspect changes and findings, preserve the original, and resolve gaps without inventing content.",
       "Do not implement until the plan is linted and explicitly approved.",
     ].join(" "),
     review: [
       "Use the intel-planning skill to audit the current feature or change.",
       "Trace each requirement to implementation and test evidence. Verify the relevant evidence manifest before reusing analysis; treat changed hashes as stale findings. Verify project-memory chains and revalidate their referenced source evidence before relying on stored decisions.",
       "Classify findings as release-blocking gap, risk, or optional enhancement.",
+      "Run the result tuner on the review artifact, inspect all cleanup and structural findings, and do not treat a passing tuning report as semantic verification.",
       "Never mark a requirement verified without concrete code and test evidence.",
       "Return prioritized findings with impact, evidence, fix, and acceptance criteria.",
     ].join(" "),
@@ -30,6 +32,7 @@ export function buildCommandPrompt(mode: PlanningMode, userText = ""): string {
       "Inspect only relevant spec artifacts and current git state.",
       "Summarize requirement coverage, PL task progress, gates, blockers, and follow-ups.",
       "Distinguish verified facts from stale, missing, or inferred information.",
+      "Before presenting generated status documentation, apply conservative result tuning and inspect its report; preserve original artifacts.",
     ].join(" "),
   };
   return `${instructions[mode]}\n\nUser request:\n${request}`;
