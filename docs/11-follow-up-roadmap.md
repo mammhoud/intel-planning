@@ -40,6 +40,7 @@
 | FU-023 | P1 | Verified | Documentation and distribution | Context, prompt/workflow and evaluation guides passed Markdown link checks; README/index formatting was repaired; canonical and bundled skills matched byte-for-byte in CI. |
 | FU-024 | P1 | Blocked | Runtime telemetry and persistent recovery | Requires a host adapter contract, retention policy, storage backend, and explicit privacy review before collecting payload metadata or persisting recovery data. |
 | FU-025 | P2 | Deferred | Model routing and automatic optimization | Requires representative eval dataset and provider-level cost/quality evidence before model selection or automatic tuning is enabled. |
+| FU-026 | P0 | Implemented, awaiting CI | Automatic attribute selection | Added deterministic selection of workflow, profiles, lenses and tags with explicit overrides, evidence, confidence, conservative fallbacks and mandatory review gates. |
 
 ## Verification commands
 
@@ -73,5 +74,3 @@ These additions adopt design principles, not a Caveman runtime dependency or cop
 - Workflow blocks: each block declares trigger, lenses, steps, and exit evidence.
 - Evaluation: benchmark records separate provider-measured data from estimates and preserve correctness/rework signals.
 - Privacy: runtime telemetry and durable recovery remain blocked until storage, retention, access control, and opt-in contracts are reviewed.
-
-| FU-026 | P0 | Implemented, awaiting CI | Automatic attribute selection | Added deterministic selection of workflow, profiles, lenses and tags with explicit overrides, evidence, confidence, conservative fallbacks and mandatory review gates. |
