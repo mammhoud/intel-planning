@@ -6,6 +6,7 @@ import re
 from typing import Any, Iterable
 
 from .timeline import HashChain, TimelineRecord
+from .evidence import manifest_digest, verify_manifest
 
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
 
@@ -51,6 +52,66 @@ class ProjectMemory:
             "tags": sorted(set(normalized_tags)),
         }
         return self.chain.append("memory.decision", payload)
+
+    def remember_from_manifest(
+        self,
+        decision: str,
+        rationale: str,
+        manifest: dict[str, Any],
+        *,
+        tags: list[str] | None = None,
+    ) -> TimelineRecord:
+        """Append a decision using hashes extracted directly from its manifest."""
+        files = manifest.get("files")
+        if not isinstance(files, list) or not files:
+            raise ValueError("manifest must contain file evidence")
+        source_hashes: dict[str, str] = {}
+        for item in files:
+            if not isinstance(item, dict):
+                raise ValueError("manifest contains an invalid file entry")
+            path, digest = item.get("path"), item.get("sha256")
+            if not isinstance(path, str) or not isinstance(digest, str):
+                raise ValueError("manifest file entries require path and sha256")
+            if path in source_hashes:
+                raise ValueError(f"duplicate manifest path: {path}")
+            source_hashes[path] = digest
+        return self.remember(
+            decision,
+            rationale,
+            evidence_manifest_sha256=manifest_digest(manifest),
+            source_hashes=source_hashes,
+            tags=tags,
+        )
+
+    def verify_against_manifest(
+        self, root: str, manifest: dict[str, Any]
+    ) -> tuple[bool, list[str]]:
+        """Verify current files and confirm memory entries reference this manifest."""
+        chain_valid, chain_message = self.verify()
+        if not chain_valid:
+            return False, [chain_message]
+        files_valid, findings = verify_manifest(root, manifest)
+        if not files_valid:
+            return False, findings
+        expected_digest = manifest_digest(manifest)
+        expected_hashes = {
+            item["path"]: item["sha256"] for item in manifest["files"]
+        }
+        linked = [
+            record for record in self.chain.records
+            if record.event_type == "memory.decision"
+            and record.payload.get("evidence_manifest_sha256") == expected_digest
+        ]
+        if not linked:
+            return False, ["no memory entries reference this evidence manifest"]
+        mismatches = [
+            record.event_id for record in linked
+            if record.payload.get("source_hashes") != expected_hashes
+        ]
+        if mismatches:
+            return False, [f"memory source hashes differ from manifest in {event_id}"
+                           for event_id in mismatches]
+        return True, ["memory chain and referenced source evidence verified"]
 
     def verify(self) -> tuple[bool, str]:
         """Verify sequence, linkage, and every memory event digest."""
