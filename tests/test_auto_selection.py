@@ -128,3 +128,12 @@ def test_migration_precedes_generic_bug_fix_when_both_signals_match():
         changed_paths=("migrations/0044_fix.sql", "src/db/consumer.py"),
     ))
     assert result.workflow == "MIGRATION"
+
+
+def test_freshness_is_a_supported_lens():
+    """Context freshness can be explicitly selected and appears in the output."""
+    result = select_attributes(SelectionRequest(
+        task="Check whether repository context is stale",
+        explicit_lenses=("freshness",),
+    ))
+    assert "freshness" in result.lenses
