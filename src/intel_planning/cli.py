@@ -12,6 +12,7 @@ from pathlib import Path
 
 from .evidence import manifest_digest, read_manifest, snapshot_files, verify_manifest, write_manifest
 from .profiles import PLANNING_PROFILES, TASKING_PROFILES
+from .result_tuning import TUNING_PROFILES, tune_markdown
 
 
 def _find_skill_scripts() -> Path | None:
@@ -197,6 +198,23 @@ def cmd_profiles(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_tune(args: argparse.Namespace) -> int:
+    """Tune a generated Markdown artifact and emit a quality report."""
+    source = Path(args.input)
+    content = source.read_text(encoding="utf-8")
+    report = tune_markdown(
+        content, profile=args.profile, required_headings=args.require_heading
+    )
+    destination = Path(args.output) if args.output else source
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    destination.write_text(report.tuned, encoding="utf-8")
+    payload = report.to_dict()
+    print(json.dumps(payload, indent=2))
+    if args.report:
+        Path(args.report).write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    return 0 if report.passed else 1
+
+
 def cmd_evidence(args: argparse.Namespace) -> int:
     """Create or verify SHA-256 fingerprints for selected source files."""
     root = Path(args.repo_root).resolve()
@@ -241,6 +259,12 @@ def main() -> None:
     run.add_argument("--tag")
     run.add_argument("--repo-root", default=".")
     sub.add_parser("profiles", help="list planning and tasking profiles")
+    tune = sub.add_parser("tune", help="refine and quality-check a generated Markdown result")
+    tune.add_argument("input", help="Markdown artifact to tune")
+    tune.add_argument("--output", help="output path; defaults to in-place update")
+    tune.add_argument("--profile", choices=sorted(TUNING_PROFILES), default="standard")
+    tune.add_argument("--require-heading", action="append", default=[])
+    tune.add_argument("--report", help="optional JSON quality report path")
     evidence = sub.add_parser("evidence", help="create or verify source evidence hashes")
     evidence_sub = evidence.add_subparsers(dest="evidence_action", required=True)
     snapshot = evidence_sub.add_parser("snapshot", help="hash selected source files")
@@ -255,6 +279,8 @@ def main() -> None:
     args = parser.parse_args()
     if args.command == "profiles":
         sys.exit(cmd_profiles(args))
+    if args.command == "tune":
+        sys.exit(cmd_tune(args))
     if args.command == "evidence":
         sys.exit(cmd_evidence(args))
     if args.command == "intake":
