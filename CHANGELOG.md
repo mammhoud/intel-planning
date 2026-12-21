@@ -67,9 +67,9 @@
 
 ## 0.2.0
 
-### Merged with spec-plan-docs
+### Merged with intel-plan
 - Full OpenCode skill integration (SKILL.md + scripts/) — single canonical repository, no delegate skills.
-- Added spec → plan → docs loop modes: INTAKE, ANALYZE, PLAN, DESIGN, EXECUTE, DOCUMENT, FOLLOWUP, CLOSE, REORG-DOCS, MCP-INTEGRATE, AUTO, STATUS
+- Added intel-plan loop modes: INTAKE, ANALYZE, PLAN, DESIGN, EXECUTE, DOCUMENT, FOLLOWUP, CLOSE, REORG-DOCS, MCP-INTEGRATE, AUTO, STATUS
 - Added progress tracking (progress.md with Added/Not Added per PL-### tag)
 - Added project design simulation (project-design.md + simulation.md)
 - Added agent/path impact analysis and docs impact trace tables

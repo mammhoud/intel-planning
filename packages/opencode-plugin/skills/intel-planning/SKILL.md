@@ -8,7 +8,7 @@
 # Intel Planning — Evidence-Driven Planning & Delivery Intelligence
 
 > This repository is the **only** home for these instructions. Everything that used to
-> live in `intel-planning` (spec → plan → docs loop, skill discovery, progress tracking,
+> live in `intel-planning` (intel-plan loop, skill discovery, progress tracking,
 > project design simulation, lint_plan, tags, discover, project_design) is contained here
 > in full: `SKILL.md`, `scripts/`, `references/`, `examples/`, `assets/`, `spec-template/`,
 > `src/intel_planning/`, and `tests/`. There are no delegates and no external skill
@@ -21,7 +21,7 @@ End-to-end strategic planning, analysis, execution tracking, documentation intel
 Core capabilities:
 
 1. **Strategic intake** — Parse business goals into features, epics, and executable specs.
-2. **Spec-plan-docs loop** — Run the full spec → plan → docs cycle (ANALYZE → PLAN → DESIGN → EXECUTE → DOCUMENT → FOLLOWUP → CLOSE).
+2. **Intel-plan loop** — Run the full intel-plan cycle (ANALYZE → PLAN → DESIGN → EXECUTE → DOCUMENT → FOLLOWUP → CLOSE).
 3. **Skill discovery & activation** — Find installed skills via find-skills, map them to PL-### tasks, activate/disable/recommend.
 4. **Progress tracking** — `progress.md` records Added/Not Added per PL-### tag.
 5. **Project design simulation** — `project-design.md` + `simulation.md` simulate planned vs implemented, code, architecture, and runtime behavior.
@@ -314,7 +314,7 @@ The `DESIGN` mode produces a complete simulation of the project: Planned vs Impl
 | writing-for-agents | Writing documents for agents (AGENTS.md, skills) | Updating AGENTS.md and SKILL.md files |
 | web-design-guidelines | UI/web interface review | Reviewing docs site UI and navigation |
 | writing-guidelines | Prose/writing style review | Checking docs voice and tone |
-| intel-planning | Spec → plan → docs loop | This skill itself |
+| intel-planning | intel-plan loop | This skill itself |
 | find-skills | Skill discovery | Finding relevant skills for tasks |
 | code-review | Review changes since fixed point | Reviewing docs reorganization diffs |
 | process-docs | SOPs, playbooks, runbooks | Documenting new docs workflows |
