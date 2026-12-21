@@ -1,7 +1,7 @@
 # Skill: intel-planning
 
 - **Name:** intel-planning
-- **Version:** 0.3.0
+- **Version:** 0.3.1
 - **Repository:** https://github.com/mammhoud/intel-planning (branch `main`) — single canonical source
 - **Distribution:** Canonical portable skill; the OpenCode package bundles this exact file.
 

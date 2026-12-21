@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.3.1 - 2026-12-21
+
 ### Automatic planning intelligence and visual refresh
 - Added deterministic selection of workflows, risk, scope, planning/tasking/prompt profiles, lenses and classification tags from supplied evidence.
 - Added confidence, per-attribute evidence, conservative fallbacks, mandatory safety lenses and review gates.
