@@ -32,6 +32,11 @@ A lens is a repeatable inspection question set. Activate only lenses relevant to
 - accessibility: keyboard, semantics, contrast, screen-reader behavior.
 - documentation: canonical docs, stale references, links, examples, release notes.
 - cost: context bytes, files inspected, skills read, prompt size, rework and test effort.
+- context: source relevance, required/optional classification, freshness, provenance, omission handles and recovery.
+- retrieval: targeted paths, dependency-aware expansion, evidence fingerprints and stale-context invalidation.
+- prompt: required sections, character budget, optional context priority, and explicit over-budget state.
+- evaluation: baseline parity, provider-measured usage, regression/rework, cache behavior and recovery reliability.
+- privacy: sensitive-data exclusion, telemetry scope, retention, and explicit approval for durable payload storage.
 
 ## Tag taxonomy
 
@@ -47,6 +52,12 @@ Use stable IDs for identity and tags for classification. Tags never replace task
 | coordination | atomic, sequential, parallel, gated | execution coordination |
 | ownership | role:backend, role:qa, role:platform | responsibility profile |
 | state signal | blocked, needs-decision, needs-review, external-dependency | workflow signals |
+| context | context:compact, retrieval:targeted, recovery:available | context selection and recovery policy |
+| prompt | prompt:minimal, prompt:standard, prompt:comprehensive | compilation profile; character budgets are not token counts |
+| optimization | optimization:retrieval, optimization:prompt, optimization:cache | optimization surface, not proof of savings |
+| evaluation | eval:required, eval:passed, eval:regression | evaluation gate and outcome |
+| execution | execution:local, execution:agent, execution:parallel | execution mode |
+| cost | cost:measured, cost:estimated, cost:unknown | measurement confidence, never a fabricated value |
 
 Do not encode volatile dates, names, branch IDs or free-form prose as tags. Store those in structured fields. Avoid near-duplicate synonyms.
 
@@ -77,3 +88,17 @@ Unknown attributes remain unknown and become discovery tasks when material. Do n
 ## Workflow change rules
 
 If task attributes change, record the change in task history, identify affected dependencies, and re-run the relevant lens. Changes to workflow, risk, role, owned_files, depends_on, replacement_for or lifecycle always trigger plan re-lint and impact review. Changes to acceptance criteria invalidate prior verification until rerun.
+
+
+## Automatic selection contract
+
+The default planning path uses intel_planning.selector.select_attributes to select workflow, lenses, planning/tasking/prompt profiles and tags. Supply verified changed paths and observed repository signals. Explicit user choices override inference.
+
+- Workflow: weighted task phrases plus path evidence; ambiguous ties lower confidence.
+- Lenses: union of workflow-required lenses, task/repository signals and changed-file families.
+- Profiles: risk/scope/uncertainty rules from recommend_profiles.
+- Prompt profile: derived from planning depth unless explicitly supplied.
+- Tags: generated from selected attributes, never status. Multiple changed files do not imply independent work streams; use sequential coordination unless disjoint ownership and independence are evidenced.
+- Review: required for weak confidence, high/critical risk, or unresolved material facts.
+
+Never treat an inferred attribute as a repository fact. Re-run selection after relevant attribute changes and invalidate stale approvals. See ../docs/automatic-selection.md.

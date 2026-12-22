@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "intel-planning"
-version = "0.3.0"
+version = "0.4.0"
 description = "Evidence-driven planning, requirement traceability, agent skill discovery, hash-chained timelines, and OpenCode V2 plugin integration."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -13,7 +13,7 @@ license-files = ["LICENSE"]
 authors = [{name = "Mahmoud Ezzat"}]
 keywords = [
     "planning",
-    "spec-plan-docs",
+    "intel-plan",
     "skill-discovery",
     "predictive-analysis",
     "hash-chain",
