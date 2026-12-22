@@ -1,6 +1,6 @@
 {
   "name": "@mammhoud/intel-planning-opencode",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "OpenCode V2 plugin and bundled Intel Planning skill.",
   "license": "MIT",
   "type": "module",

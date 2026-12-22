@@ -59,3 +59,85 @@ def test_missing_spec_is_rejected(tmp_path):
     """Unknown specs fail before invoking any repository scripts."""
     args = Namespace(spec="missing", mode="PLAN", repo_root=str(tmp_path), tag=None)
     assert cli.cmd_run_mode(args) == 2
+
+
+def test_update_already_up_to_date(tmp_path, monkeypatch):
+    """Update returns 0 and prints up-to-date when local equals remote."""
+    skill = tmp_path / "skill"
+    (skill / ".git").mkdir(parents=True)
+    calls = []
+
+    def run(argv, **kwargs):
+        calls.append(argv)
+        if argv[1] == "remote":
+            return type("R", (), {"returncode": 0, "stdout": "origin\n", "stderr": ""})()
+        if argv[1:3] == ["rev-parse", "HEAD"]:
+            return type("R", (), {"returncode": 0, "stdout": "abc123\n", "stderr": ""})()
+        if argv[1:3] == ["rev-parse", "origin/main"]:
+            return type("R", (), {"returncode": 0, "stdout": "abc123\n", "stderr": ""})()
+        return type("R", (), {"returncode": 0, "stdout": "", "stderr": ""})()
+
+    monkeypatch.setattr(cli, "shutil", __import__("shutil"))
+    monkeypatch.setattr(cli, "subprocess", type("S", (), {"run": staticmethod(run)})())
+    result = cli.cmd_update(Namespace(skill_dir=str(skill), repo="origin"))
+    assert result == 0
+    assert any(v[1:3] == ["fetch", "origin"] for v in calls)
+
+
+def test_update_fast_forwards_when_behind(tmp_path, monkeypatch):
+    """Update fast-forwards when local is strictly behind remote."""
+    skill = tmp_path / "skill"
+    (skill / ".git").mkdir(parents=True)
+    calls = []
+    state = {"step": 0}
+
+    def run(argv, **kwargs):
+        calls.append(argv)
+        a, b = argv[1], argv[2] if len(argv) > 2 else None
+        if a == "remote":
+            return type("R", (), {"returncode": 0, "stdout": "origin\n", "stderr": ""})()
+        if a == "fetch":
+            return type("R", (), {"returncode": 0, "stdout": "", "stderr": ""})()
+        if a == "rev-parse" and b == "HEAD":
+            if state.get("merged"):
+                return type("R", (), {"returncode": 0, "stdout": "remote000\n", "stderr": ""})()
+            return type("R", (), {"returncode": 0, "stdout": "local000\n", "stderr": ""})()
+        if a == "rev-parse" and b == "origin/main":
+            return type("R", (), {"returncode": 0, "stdout": "remote000\n", "stderr": ""})()
+        if a == "merge-base":
+            return type("R", (), {"returncode": 0, "stdout": "local000\n", "stderr": ""})()
+        if a == "merge" and "--ff-only" in argv:
+            state["merged"] = True
+            return type("R", (), {"returncode": 0, "stdout": "", "stderr": ""})()
+        return type("R", (), {"returncode": 0, "stdout": "", "stderr": ""})()
+
+    monkeypatch.setattr(cli, "shutil", __import__("shutil"))
+    monkeypatch.setattr(cli, "subprocess", type("S", (), {"run": staticmethod(run)})())
+    result = cli.cmd_update(Namespace(skill_dir=str(skill), repo="origin"))
+    assert result == 0
+    assert state.get("merged") is True
+
+
+def test_update_refuses_diverged(tmp_path, monkeypatch, capsys):
+    """Update refuses when local and remote have diverged."""
+    skill = tmp_path / "skill"
+    (skill / ".git").mkdir(parents=True)
+
+    def run(argv, **kwargs):
+        if argv[1] == "remote":
+            return type("R", (), {"returncode": 0, "stdout": "origin\n", "stderr": ""})()
+        if argv[1:3] == ["fetch", "origin"]:
+            return type("R", (), {"returncode": 0, "stdout": "", "stderr": ""})()
+        if argv[1:3] == ["rev-parse", "HEAD"]:
+            return type("R", (), {"returncode": 0, "stdout": "local000\n", "stderr": ""})()
+        if argv[1:3] == ["rev-parse", "origin/main"]:
+            return type("R", (), {"returncode": 0, "stdout": "remote000\n", "stderr": ""})()
+        if argv[1] == "merge-base":
+            return type("R", (), {"returncode": 0, "stdout": "base000\n", "stderr": ""})()
+        return type("R", (), {"returncode": 0, "stdout": "", "stderr": ""})()
+
+    monkeypatch.setattr(cli, "shutil", __import__("shutil"))
+    monkeypatch.setattr(cli, "subprocess", type("S", (), {"run": staticmethod(run)})())
+    result = cli.cmd_update(Namespace(skill_dir=str(skill), repo="origin"))
+    assert result == 2
+    assert "diverged" in capsys.readouterr().err

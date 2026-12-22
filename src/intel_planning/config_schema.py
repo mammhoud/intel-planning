@@ -2,8 +2,8 @@
 
 SPEC_PLAN_SCHEMA = {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "title": "spec-plan-docs config",
-    "description": "Optional configuration for spec-plan-docs skill behavior.",
+    "title": "intel-plan config",
+    "description": "Optional configuration for intel-plan skill behavior.",
     "type": "object",
     "properties": {
         "docs_root": {
