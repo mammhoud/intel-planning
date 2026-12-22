@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
+  <title id="title">Automatic attribute selection pipeline</title>
+  <desc id="desc">A five-stage evidence-driven process: task and repository inputs, evidence ranking, automatic attribute selection, safety and confidence gates, and an explainable planning result.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#0b1220"/><stop offset="1" stop-color="#162b43"/></linearGradient>
+    <linearGradient id="node" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#1e3a5f"/><stop offset="1" stop-color="#15283f"/></linearGradient>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="9" refY="6" orient="auto"><path d="M0 0 L12 6 L0 12Z" fill="#67e8f9"/></marker>
+  </defs>
+  <rect width="1600" height="900" rx="32" fill="url(#bg)"/>
+  <g font-family="Inter,Segoe UI,Arial,sans-serif">
+    <text x="88" y="100" fill="#f8fafc" font-size="44" font-weight="700">Automatic attribute selection</text>
+    <text x="90" y="145" fill="#a9bdd4" font-size="22">Deterministic recommendations, grounded in supplied evidence</text>
+    <g>
+      <rect x="80" y="245" width="260" height="270" rx="24" fill="url(#node)" stroke="#3b82f6" stroke-width="2"/>
+      <circle cx="122" cy="290" r="20" fill="#2563eb"/><text x="122" y="297" text-anchor="middle" fill="#fff" font-size="18" font-weight="700">1</text>
+      <text x="112" y="350" fill="#93c5fd" font-size="24" font-weight="700">Inputs</text>
+      <text x="112" y="395" fill="#e2e8f0" font-size="18">Task request</text>
+      <text x="112" y="430" fill="#e2e8f0" font-size="18">Changed paths</text>
+      <text x="112" y="465" fill="#e2e8f0" font-size="18">Verified repo signals</text>
+    </g>
+    <g>
+      <rect x="390" y="245" width="260" height="270" rx="24" fill="url(#node)" stroke="#0d9488" stroke-width="2"/>
+      <circle cx="432" cy="290" r="20" fill="#0f766e"/><text x="432" y="297" text-anchor="middle" fill="#fff" font-size="18" font-weight="700">2</text>
+      <text x="422" y="350" fill="#5eead4" font-size="24" font-weight="700">Evidence ranking</text>
+      <text x="422" y="395" fill="#e2e8f0" font-size="18">Explicit choices first</text>
+      <text x="422" y="430" fill="#e2e8f0" font-size="18">Repository facts next</text>
+      <text x="422" y="465" fill="#e2e8f0" font-size="18">Task heuristics last</text>
+    </g>
+    <g>
+      <rect x="700" y="245" width="260" height="270" rx="24" fill="url(#node)" stroke="#8b5cf6" stroke-width="2"/>
+      <circle cx="742" cy="290" r="20" fill="#6d28d9"/><text x="742" y="297" text-anchor="middle" fill="#fff" font-size="18" font-weight="700">3</text>
+      <text x="732" y="350" fill="#c4b5fd" font-size="24" font-weight="700">Selection</text>
+      <text x="732" y="395" fill="#e2e8f0" font-size="18">Workflow + risk</text>
+      <text x="732" y="430" fill="#e2e8f0" font-size="18">Scope + profiles</text>
+      <text x="732" y="465" fill="#e2e8f0" font-size="18">Lenses + tags</text>
+    </g>
+    <g>
+      <rect x="1010" y="245" width="260" height="270" rx="24" fill="url(#node)" stroke="#d97706" stroke-width="2"/>
+      <circle cx="1052" cy="290" r="20" fill="#b45309"/><text x="1052" y="297" text-anchor="middle" fill="#fff" font-size="18" font-weight="700">4</text>
+      <text x="1042" y="350" fill="#fcd34d" font-size="24" font-weight="700">Safety gates</text>
+      <text x="1042" y="395" fill="#e2e8f0" font-size="18">Confidence threshold</text>
+      <text x="1042" y="430" fill="#e2e8f0" font-size="18">Mandatory risk lenses</text>
+      <text x="1042" y="465" fill="#e2e8f0" font-size="18">Review when uncertain</text>
+    </g>
+    <g>
+      <rect x="1320" y="245" width="200" height="270" rx="24" fill="#123b3c" stroke="#2dd4bf" stroke-width="2"/>
+      <circle cx="1362" cy="290" r="20" fill="#0f766e"/><text x="1362" y="297" text-anchor="middle" fill="#fff" font-size="18" font-weight="700">5</text>
+      <text x="1352" y="350" fill="#99f6e4" font-size="24" font-weight="700">Plan</text>
+      <text x="1352" y="395" fill="#e2e8f0" font-size="18">Decision report</text>
+      <text x="1352" y="430" fill="#e2e8f0" font-size="18">Evidence trail</text>
+      <text x="1352" y="465" fill="#e2e8f0" font-size="18">Review flag</text>
+    </g>
+    <g stroke="#67e8f9" stroke-width="4" fill="none" marker-end="url(#arrow)">
+      <path d="M340 380 H378"/><path d="M650 380 H688"/><path d="M960 380 H998"/><path d="M1270 380 H1308"/>
+    </g>
+    <rect x="80" y="590" width="1440" height="190" rx="24" fill="#101e31" stroke="#334e68" stroke-width="2"/>
+    <text x="120" y="645" fill="#f8fafc" font-size="25" font-weight="700">Accuracy contract</text>
+    <g fill="#cbd5e1" font-size="19">
+      <text x="120" y="695">• Unknown facts stay unknown; the selector does not crawl or verify the repository.</text>
+      <text x="120" y="735">• Multiple files do not imply parallel work. High-risk safeguards cannot be excluded by ordinary overrides.</text>
+      <text x="850" y="695">• Every recommendation carries its source and reason.</text>
+      <text x="850" y="735">• Low confidence or conflicting evidence means pause for review, not pretend certainty.</text>
+    </g>
+    <text x="80" y="840" fill="#8ea6c1" font-size="17">The engine is deterministic rules-based guidance, not a machine-learning accuracy guarantee.</text>
+  </g>
+</svg>

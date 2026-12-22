@@ -1,13 +1,16 @@
 """Intel Planning Python CLI.
 
 Evidence hashing and profile commands are package-native. The wheel supports
-intake, init, and status. Repository-script modes require a source checkout or
-INTEL_PLANNING_SCRIPTS pointing to the scripts directory.
+intake, init, status, and update. Repository-script modes require a source
+checkout or INTEL_PLANNING_SCRIPTS pointing to the scripts directory.
 """
 from __future__ import annotations
 import argparse
 import json
+import os
 import re
+import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -234,6 +237,86 @@ def cmd_evidence(args: argparse.Namespace) -> int:
     return 0 if valid else 1
 
 
+def cmd_update(args: argparse.Namespace) -> int:
+    """Update the installed skill to the latest from GitHub.
+
+    Resolves the skill source directory (``--skill-dir`` or
+    ``INTEL_PLANNING_SKILL_DIR`` env or the editable install location), fetches
+    from the configured remote (``--repo`` / ``origin``), fast-forwards the
+    local branch onto the remote branch when local is behind and non-divergent,
+    then re-installs the package in place so the ``intel-planning`` console
+    script reflects the latest code.
+    """
+    skill_dir = Path(args.skill_dir or os.environ.get("INTEL_PLANNING_SKILL_DIR", "")).expanduser()
+    remote = args.repo or "origin"
+    if not skill_dir or not skill_dir.is_dir():
+        # Resolve the editable install location from the imported package.
+        import intel_planning
+        skill_dir = Path(intel_planning.__file__).resolve().parents[1]
+        # intel_planning/__init__.py -> <skill>/src/intel_planning/ -> parents[1] = src
+        # parents[2] = skill root
+        skill_dir = skill_dir.parent
+
+    git = shutil.which("git")
+    if git is None:
+        print("git is required to update from GitHub.", file=sys.stderr)
+        return 2
+
+    def run(argv: list[str], **kwargs) -> subprocess.CompletedProcess:
+        return subprocess.run(argv, cwd=str(skill_dir), text=True,
+                              capture_output=True, **kwargs)
+
+    # Sanity: must be a git repository with the configured remote.
+    if not (skill_dir / ".git").is_dir():
+        print(f"Not a git repository: {skill_dir}", file=sys.stderr)
+        return 2
+    remotes = run(["git", "remote"]).stdout.split()
+    if remote not in remotes:
+        print(f"No '{remote}' remote configured.", file=sys.stderr)
+        return 2
+
+    # Fetch the latest from the remote.
+    fetch = run(["git", "fetch", remote, "--prune"])
+    if fetch.returncode != 0:
+        print(f"git fetch {remote} failed:", fetch.stderr.strip(), file=sys.stderr)
+        return 2
+
+    local_head = run(["git", "rev-parse", "HEAD"]).stdout.strip()
+    remote_head = run(["git", "rev-parse", f"{remote}/main"]).stdout.strip()
+    merge_base = run(["git", "merge-base", "HEAD", f"{remote}/main"]).stdout.strip()
+
+    if local_head == remote_head:
+        print(f"Already up to date ({local_head[:12]}).")
+        return 0
+
+    if merge_base == local_head:
+        # Local main is strictly behind remote/main: fast-forward.
+        ff = run(["git", "merge", "--ff-only", f"{remote}/main"])
+        if ff.returncode != 0:
+            print("Fast-forward merge failed:", ff.stderr.strip(), file=sys.stderr)
+            return 2
+        new_head = run(["git", "rev-parse", "HEAD"]).stdout.strip()
+        print(f"Updated to {new_head[:12]} (was {local_head[:12]}).")
+    elif merge_base == remote_head:
+        print("Local main has commits not on remote/main; refusing to overwrite.",
+              file=sys.stderr)
+        return 2
+    else:
+        print("Local main and remote/main have diverged; refusing to overwrite.",
+              file=sys.stderr)
+        return 2
+
+    # Re-install the package so the console script picks up the latest code.
+    reinstall = run([sys.executable, "-m", "pip", "install", "-e", ".", "--quiet"])
+    if reinstall.returncode != 0:
+        print("pip reinstall failed:", reinstall.stderr.strip(), file=sys.stderr)
+        return 2
+
+    import intel_planning as ip
+    print(f"Reinstalled intel-planning {ip.__version__}.")
+    return 0
+
+
 def main() -> None:
     """Parse CLI arguments and dispatch commands."""
     parser = argparse.ArgumentParser(
@@ -277,6 +360,9 @@ def main() -> None:
     verify = evidence_sub.add_parser("verify", help="check files against a manifest")
     verify.add_argument("--repo-root", default=".")
     verify.add_argument("--manifest", required=True)
+    update = sub.add_parser("update", help="update the installed skill to latest from GitHub")
+    update.add_argument("--skill-dir", help="skill source directory; defaults to the editable install location")
+    update.add_argument("--repo", default="origin", help="remote to fetch from")
     args = parser.parse_args()
     if args.command == "profiles":
         sys.exit(cmd_profiles(args))
@@ -292,6 +378,8 @@ def main() -> None:
         sys.exit(cmd_status(args))
     if args.command == "run-mode":
         sys.exit(cmd_run_mode(args))
+    if args.command == "update":
+        sys.exit(cmd_update(args))
 
 
 if __name__ == "__main__":

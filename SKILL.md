@@ -1,14 +1,14 @@
 # Skill: intel-planning
 
 - **Name:** intel-planning
-- **Version:** 0.3.0
+- **Version:** 0.4.0
 - **Repository:** https://github.com/mammhoud/intel-planning (branch `main`) — single canonical source
 - **Distribution:** Canonical portable skill; the OpenCode package bundles this exact file.
 
 # Intel Planning — Evidence-Driven Planning & Delivery Intelligence
 
 > This repository is the **only** home for these instructions. Everything that used to
-> live in `intel-planning` (spec → plan → docs loop, skill discovery, progress tracking,
+> live in `intel-planning` (intel-plan loop, skill discovery, progress tracking,
 > project design simulation, lint_plan, tags, discover, project_design) is contained here
 > in full: `SKILL.md`, `scripts/`, `references/`, `examples/`, `assets/`, `spec-template/`,
 > `src/intel_planning/`, and `tests/`. There are no delegates and no external skill
@@ -21,7 +21,7 @@ End-to-end strategic planning, analysis, execution tracking, documentation intel
 Core capabilities:
 
 1. **Strategic intake** — Parse business goals into features, epics, and executable specs.
-2. **Spec-plan-docs loop** — Run the full spec → plan → docs cycle (ANALYZE → PLAN → DESIGN → EXECUTE → DOCUMENT → FOLLOWUP → CLOSE).
+2. **Intel-plan loop** — Run the full intel-plan cycle (ANALYZE → PLAN → DESIGN → EXECUTE → DOCUMENT → FOLLOWUP → CLOSE).
 3. **Skill discovery & activation** — Find installed skills via find-skills, map them to PL-### tasks, activate/disable/recommend.
 4. **Progress tracking** — `progress.md` records Added/Not Added per PL-### tag.
 5. **Project design simulation** — `project-design.md` + `simulation.md` simulate planned vs implemented, code, architecture, and runtime behavior.
@@ -55,7 +55,9 @@ Choose analysis depth separately from task execution coordination.
 | `parallel` | Work streams are independent | Assign file ownership and integrate through explicit contracts |
 | `gated` | High-risk or production-sensitive work | Human approval and evidence checkpoints between phases |
 
-The recommendation helper is deterministic rules-based guidance, not machine learning:
+Automatic selection is enabled by default for new plans. It chooses workflow, planning/tasking/prompt profiles, lenses and tags from explicit user choices, task wording, changed paths and observed repository signals. It returns evidence, confidence and a review flag. It must not guess missing repository facts, assign real owners, or bypass high-risk approval gates. See docs/automatic-selection.md.
+
+The selector is deterministic rules-based guidance, not machine learning:
 
 ```python
 from intel_planning.profiles import recommend_profiles
@@ -312,7 +314,7 @@ The `DESIGN` mode produces a complete simulation of the project: Planned vs Impl
 | writing-for-agents | Writing documents for agents (AGENTS.md, skills) | Updating AGENTS.md and SKILL.md files |
 | web-design-guidelines | UI/web interface review | Reviewing docs site UI and navigation |
 | writing-guidelines | Prose/writing style review | Checking docs voice and tone |
-| intel-planning | Spec → plan → docs loop | This skill itself |
+| intel-planning | intel-plan loop | This skill itself |
 | find-skills | Skill discovery | Finding relevant skills for tasks |
 | code-review | Review changes since fixed point | Reviewing docs reorganization diffs |
 | process-docs | SOPs, playbooks, runbooks | Documenting new docs workflows |
@@ -581,3 +583,31 @@ Select relevant blocks from the Python catalog: investigate-first, lean-build, s
 - Track requirements verified, tests, regressions, rework, context bytes, tool calls, recovery success, and elapsed time.
 - Label estimates separately from measurements. Never publish synthetic benchmark records.
 - Reject optimization if correctness, security, privacy, data integrity, or recovery reliability regresses.
+
+
+## Automatic workflow, lens, profile, and tag selection
+
+Run select_attributes(SelectionRequest(...)) before writing a plan unless the user explicitly supplied all relevant attributes. Provide the task, verified changed paths, and observed repository signals. Explicit user selections win; otherwise the selector ranks evidence and emits an auditable decision report.
+
+    from intel_planning.selector import SelectionRequest, select_attributes
+
+    selection = select_attributes(SelectionRequest(
+        task="Migrate the customer schema and update API consumers",
+        changed_paths=("src/customers/models.py", "migrations/0043_customer.sql",
+                       "tests/customers/test_api.py"),
+        repository_signals=("PostgreSQL confirmed by project manifest and CI",),
+    ))
+    # Use selection.workflow, selection.lenses, selection.tags,
+    # selection.planning_profile, selection.tasking_profile, selection.prompt_profile.
+    # Inspect selection.evidence and stop for review when selection.needs_review.
+
+Selection rules:
+1. Explicit user attributes override inferred values.
+2. Direct repository evidence outranks task-wording heuristics.
+3. Workflow defaults add required lenses; task and path signals add relevant lenses.
+4. Risk, scope and uncertainty determine planning/tasking profiles.
+5. Prompt profile follows planning depth unless explicitly supplied.
+6. Tags derive from selected attributes; they never replace status.
+7. Low confidence, high/critical risk, conflicting evidence, or unknown material facts require review.
+8. Re-run selection and invalidate affected approvals/evidence whenever task scope, paths, requirements, risk, or repository facts change.
+9. Never auto-assign real agents, permissions, or file ownership without confirmed capability and approval.

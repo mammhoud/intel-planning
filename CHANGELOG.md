@@ -1,6 +1,28 @@
 # Changelog
 
-## Unreleased\n\n### Deprecation-aware planning and delegation\n- Added source-date-aware lifecycle states and cross-plan reconciliation for deprecated, sunset, removed and superseded work.\n- Added task metadata guidance that preserves execution status, stable PL IDs, history and replacement dependencies.\n- Added a project environment lens for manifests, lockfiles, runtimes, workspace boundaries, scoped instructions, CI, tests and deployment evidence.\n- Added role catalogue, L1-L4 competency profiles, file-family ownership/reviewer matrix and safe delegation contracts.\n- Added bounded coding hand-off prompts using minimum-sufficient, Ponytail-inspired engineering principles without assuming a runtime/API or weakening verification.\n- Updated canonical and bundled skill documentation, plan templates, discovery guidance, README and documentation index.
+## Unreleased
+
+## 0.4.0 - 2026-12-21
+
+### Self-update command
+- Added `intel-planning update` command: fetches the latest from the configured GitHub remote, fast-forwards the local branch when it is strictly behind and non-divergent, refuses on diverged history, and reinstalls the package so the console script reflects the latest code.
+- Added `--skill-dir` and `--repo` options; defaults to the editable install location and `origin`.
+- Added regression tests for up-to-date, fast-forward, and diverged update scenarios.
+
+### Automatic planning intelligence and visual refresh
+- Added deterministic selection of workflows, risk, scope, planning/tasking/prompt profiles, lenses and classification tags from supplied evidence.
+- Added confidence, per-attribute evidence, conservative fallbacks, mandatory safety lenses and review gates.
+- Added regression tests for ambiguous requests, migration precedence, parallel-task evidence and non-bypassable critical-risk profiles.
+- Added an automatic-selection guide and original SVG visuals for the selection pipeline and estimated improvement-scope distribution.
+- Repaired Python package exports, documentation formatting and canonical/bundled skill synchronization.
+
+### Deprecation-aware planning and delegation
+- Added source-date-aware lifecycle states and cross-plan reconciliation for deprecated, sunset, removed and superseded work.
+- Added task metadata guidance that preserves execution status, stable PL IDs, history and replacement dependencies.
+- Added a project environment lens for manifests, lockfiles, runtimes, workspace boundaries, scoped instructions, CI, tests and deployment evidence.
+- Added role catalogue, L1-L4 competency profiles, file-family ownership/reviewer matrix and safe delegation contracts.
+- Added bounded coding hand-off prompts using minimum-sufficient, Ponytail-inspired engineering principles without assuming a runtime/API or weakening verification.
+- Updated canonical and bundled skill documentation, plan templates, discovery guidance, README and documentation index.
 
 ### Configurable result refinement
 - Added `ResultTuner` and `tune_markdown` with minimal, standard, and strict profiles for deterministic Markdown cleanup and structural quality findings.
@@ -26,7 +48,8 @@
 - Made the root skill the canonical source and synchronized the bundled copy.
 - Replaced the mislabeled JSON Schema example with a real configuration example and retained the schema separately.
 
-## 0.3.0
+## 0.3.1 - 2026-12-21
+
 
 ### OpenCode V2 integration
 - Added a native OpenCode V2 server plugin package with canonical bundled skill registration.
@@ -44,9 +67,9 @@
 
 ## 0.2.0
 
-### Merged with spec-plan-docs
+### Merged with intel-plan
 - Full OpenCode skill integration (SKILL.md + scripts/) — single canonical repository, no delegate skills.
-- Added spec → plan → docs loop modes: INTAKE, ANALYZE, PLAN, DESIGN, EXECUTE, DOCUMENT, FOLLOWUP, CLOSE, REORG-DOCS, MCP-INTEGRATE, AUTO, STATUS
+- Added intel-plan loop modes: INTAKE, ANALYZE, PLAN, DESIGN, EXECUTE, DOCUMENT, FOLLOWUP, CLOSE, REORG-DOCS, MCP-INTEGRATE, AUTO, STATUS
 - Added progress tracking (progress.md with Added/Not Added per PL-### tag)
 - Added project design simulation (project-design.md + simulation.md)
 - Added agent/path impact analysis and docs impact trace tables
