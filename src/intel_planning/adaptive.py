@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Any, Callable, Iterable, Mapping, Sequence
 
 from .execution import Action, ActionExecutor
+from .graphs import GraphEngine
 from .learning import LearningEvent, OutcomeLearner
 from .selector import AttributeSelection, SelectionRequest, VALID_LENSES, WORKFLOW_LENSES, select_attributes
 
@@ -447,9 +448,28 @@ class AdaptivePlanningController:
         go_no_go = go_no_go or {}
         reviewed_outcomes = reviewed_outcomes or {}
         selection = self.select(request)
-        actions = tuple(planner(selection))
-        if any(not isinstance(action, Action) for action in actions):
+        planned = tuple(planner(selection))
+        if any(not isinstance(action, Action) for action in planned):
             raise TypeError("planner must return only Action instances")
+        action_ids = [action.action_id for action in planned]
+        if len(set(action_ids)) != len(action_ids):
+            raise ValueError("planned action IDs must be unique")
+        known_ids = set(action_ids)
+        action_graph = GraphEngine.from_dict({
+            "nodes": [{"id": action.action_id, "label": action.action_id,
+                       "risk": action.risk} for action in planned],
+            "edges": [
+                {"source": dependency, "target": action.action_id, "kind": "depends_on"}
+                for action in planned for dependency in action.depends_on
+                if dependency in known_ids
+            ],
+        })
+        graph_result = action_graph.analyze()
+        if not graph_result.is_dag:
+            raise ValueError("planned action dependencies contain a cycle: "
+                             + ", ".join(graph_result.cycle_nodes))
+        action_by_id = {action.action_id: action for action in planned}
+        actions = tuple(action_by_id[action_id] for action_id in graph_result.topological_order)
         execution_results = []
         learned = []
         for action in actions:
@@ -477,6 +497,7 @@ class AdaptivePlanningController:
             "phases": ["ANALYZE", "PLAN", "EXECUTE", "VERIFY", "LEARN"],
             "selection": selection.to_dict(),
             "planned_actions": [asdict(action) for action in actions],
+            "action_graph": graph_result.to_dict(),
             "execution": execution_results,
             "learned_outcomes": learned,
             "metrics": self.metrics(),
