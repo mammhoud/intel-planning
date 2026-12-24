@@ -255,3 +255,26 @@ def test_one_immutable_review_record_per_pl_task(tmp_path):
     controller.record_outcome("PL-030", selection, **kwargs)
     with pytest.raises(ValueError, match="already recorded"):
         controller.record_outcome("PL-030", selection, **kwargs)
+
+
+def test_benchmark_becomes_stale_when_reviewed_learning_history_changes(tmp_path):
+    """A candidate must be rebenchmarked after new reviewed outcomes arrive."""
+    controller = AdaptivePlanningController(tmp_path / "learning.jsonl")
+    request = SelectionRequest(task="Fix API bug", risk="low")
+    baseline = select_attributes(request)
+    case = BenchmarkCase(request, ("security",), baseline.lenses, baseline.workflow)
+
+    def candidate(request, learner=None):
+        return replace(select_attributes(request, learner=learner), focus=("security",))
+
+    result = controller.benchmark_proposal("security-focus-stale", candidate, [case, case])
+    assert result["eligible_for_approval"]
+    selection = controller.select(request)
+    controller.record_outcome(
+        "PL-099", selection, task_success=True, rework_count=0,
+        evidence="new reviewed selection labels",
+        reviewed=True, expected_focus=selection.focus,
+        expected_lenses=selection.lenses, expected_workflow=selection.workflow,
+    )
+    with pytest.raises(ValueError, match="rebenchmark"):
+        controller.approve_proposal("security-focus-stale", approved=True)
