@@ -94,6 +94,7 @@ class SelectionRequest:
     explicit_lenses: tuple[str, ...] = ()
     excluded_lenses: tuple[str, ...] = ()
     extra_tags: tuple[str, ...] = ()
+    explicit_focus: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -111,6 +112,7 @@ class AttributeSelection:
     confidence: float
     needs_review: bool
     evidence: tuple[SelectionEvidence, ...] = field(default_factory=tuple)
+    focus: tuple[str, ...] = ()
 
     def to_dict(self) -> dict[str, object]:
         """Return a JSON-compatible selection report."""
@@ -307,7 +309,7 @@ def select_attributes(request: SelectionRequest) -> AttributeSelection:
             scores[lens] = scores.get(lens, 0) + 2
             reasons.setdefault(lens, []).append(f"mandatory safeguard for {risk} risk")
 
-    invalid = (set(request.explicit_lenses) | set(request.excluded_lenses)) - VALID_LENSES
+    invalid = (set(request.explicit_lenses) | set(request.excluded_lenses) | set(request.explicit_focus)) - VALID_LENSES
     if invalid:
         raise ValueError("unknown lens: " + ", ".join(sorted(invalid)))
     selected = {name for name, score in scores.items() if score >= 2}
@@ -318,6 +320,16 @@ def select_attributes(request: SelectionRequest) -> AttributeSelection:
         mandatory_lenses.update(("security", "recovery"))
     selected.update(mandatory_lenses)
     lenses = tuple(sorted(selected))
+    # Focus is a small, prioritized subset; lenses remain the complete inspection set.
+    focus = tuple(request.explicit_focus) or tuple(
+        name for name, _ in sorted(scores.items(), key=lambda item: (-item[1], item[0]))
+        if name in selected
+    )[:3]
+    for name in request.explicit_focus:
+        evidence.append(SelectionEvidence("focus", name, "explicit", "explicit user focus", 100))
+    for name in focus:
+        if name not in request.explicit_focus:
+            evidence.append(SelectionEvidence("focus", name, "inference", "highest evidence-weighted lens priority", scores.get(name, 0)))
     for name in request.explicit_lenses:
         evidence.append(SelectionEvidence("lens", name, "explicit", "explicit user inclusion", 100))
     for name in request.excluded_lenses:
@@ -344,4 +356,4 @@ def select_attributes(request: SelectionRequest) -> AttributeSelection:
     ))
     needs_review = confidence < 0.7 or risk in {"high", "critical"} or uncertainty == "high"
     return AttributeSelection(workflow, planning, tasking, prompt, risk, scope, uncertainty,
-                              lenses, tuple(sorted(tags)), confidence, needs_review, tuple(evidence))
+                              lenses, tuple(sorted(tags)), confidence, needs_review, tuple(evidence), focus)
