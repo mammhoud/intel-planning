@@ -148,7 +148,8 @@ if benchmark["eligible_for_approval"]:
 
 The candidate is rejected when it violates mandatory safeguards or does not
 exceed the baseline by the configured minimum. A benchmark result is not
-approval. The proposal callable and its activation are in-memory; the host
+approval. If the reviewed learning ledger changes after benchmarking, the
+proposal becomes stale and must be benchmarked again before approval. The proposal callable and its activation are in-memory; the host
 must version and persist reviewed rule code/configuration separately.
 
 ## Five-phase orchestration
