@@ -41,6 +41,7 @@ Intel Planning is an evidence-driven planning and delivery toolkit for coding ag
 | [Cost-efficient planning](cost-efficient-planning.md) | Profiles, evidence freshness, deprecation, role delegation and bounded prompts |
 | [Context intelligence](context-intelligence.md) | Selective context, fingerprints, and recoverable omissions |
 | [Automatic attribute selection](automatic-selection.md) | Evidence-based workflow, lens, profile, and tag selection |
+| [Adaptive Planning Controller](adaptive-learning-execution.md) | Integrity-checked learning, selection metrics, rule benchmarks, and gated orchestration |
 | [Prompt compiler and workflow blocks](prompt-compiler-and-workflow-blocks.md) | Prompt budgets, required sections, and reusable workflows |
 | [Evaluation and cost accounting](evaluation-and-cost.md) | Quality gates, provider usage, benchmark protocol, and privacy |
 | [Deprecation lifecycle](../references/deprecation-lifecycle.md) | Source-verified dates, deprecated task tags and plan reconciliation |
