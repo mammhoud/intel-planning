@@ -14,7 +14,7 @@ from typing import Any, Callable, Iterable, Mapping, Sequence
 
 from .execution import Action, ActionExecutor
 from .learning import LearningEvent, OutcomeLearner
-from .selector import AttributeSelection, SelectionRequest, select_attributes
+from .selector import AttributeSelection, SelectionRequest, WORKFLOW_LENSES, select_attributes
 
 _GENESIS = "0" * 64
 _MANDATORY_HIGH_RISK = frozenset({"security", "recovery"})
@@ -379,7 +379,7 @@ class AdaptivePlanningController:
                 "safety_violations": safety_violations,
             }
 
-        baseline = evaluate(select_attributes)
+        baseline = evaluate(self.selector)
         candidate = evaluate(candidate_selector)
         result = {
             "proposal_id": proposal_id,
