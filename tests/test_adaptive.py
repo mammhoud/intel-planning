@@ -131,7 +131,8 @@ def test_cycle_respects_approval_and_learns_only_reviewed_verified_actions(tmp_p
     )
     controller = AdaptivePlanningController(tmp_path / "learning.jsonl", executor=executor)
     request = SelectionRequest(task="Add a small API endpoint")
-    plan = lambda selection: [Action("PL-001", "write-result", risk="high")]
+    def plan(selection):
+        return [Action("PL-001", "write-result", risk="high")]
 
     blocked = controller.run_cycle(
         request, plan,
