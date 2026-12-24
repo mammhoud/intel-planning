@@ -166,6 +166,18 @@ def test_cycle_respects_approval_and_learns_only_reviewed_verified_actions(tmp_p
     assert result["execution"][0]["verified"]
     assert len(result["learned_outcomes"]) == 1
     assert calls == ["executed"]
+    replay = controller.run_cycle(
+        request, plan, approvals={"PL-001": True},
+        reviewed_outcomes={"PL-001": {
+            "reviewed": True, "task_success": True, "rework_count": 0,
+            "evidence": "reviewed CI verification",
+            "expected_focus": selected.focus, "expected_lenses": selected.lenses,
+            "expected_workflow": selected.workflow,
+        }},
+    )
+    assert replay["learned_outcomes"][0]["status"] == "already_recorded"
+    assert replay["metrics"]["reviewed_tasks"] == 1
+    assert calls == ["executed"]
 
 
 def test_cli_adaptive_status_and_verify(tmp_path, capsys):
