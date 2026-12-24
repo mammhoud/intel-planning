@@ -26,7 +26,7 @@ and activates a candidate only after explicit approval.
   selection accuracy across available labels, rework rate, average rework,
   and successful-task counts. Metrics are null when no labeled denominator
   exists; the controller does not invent accuracy.
-- **Pattern detector:** groups reviewed outcomes by workflow and Focus lens.
+- **Pattern detector:** groups reviewed outcomes by workflow, attribute family (Focus or full Lenses), and lens value.
   It flags repeated failures, rework, or label mismatches only after the
   configured minimum sample size. Correlation is a review signal, not proof
   that a lens caused the failure.
@@ -107,7 +107,7 @@ The default location is `.intel-planning/adaptive-learning.jsonl`.
 
 ```python
 for pattern in controller.detect_patterns():
-    print(pattern["workflow"], pattern["focus"])
+    print(pattern["workflow"], pattern["attribute"], pattern["value"])
     print(pattern["samples"], pattern["failure_or_rework_rate"])
     print(pattern["recommendation"])
 ```
