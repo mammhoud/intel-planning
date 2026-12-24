@@ -176,3 +176,35 @@ def test_cli_adaptive_status_and_verify(tmp_path, capsys):
     assert '"reviewed_tasks": 0' in capsys.readouterr().out
     assert cmd_adaptive(Namespace(ledger=str(ledger), adaptive_action="verify")) == 0
     assert '"valid": true' in capsys.readouterr().out
+
+
+def test_cycle_uses_graph_topology_to_order_actions_and_reject_cycles(tmp_path):
+    """Graph analysis orders dependent actions and blocks cyclic plans before effects."""
+    calls = []
+    executor = ActionExecutor(
+        {"first": lambda: calls.append("first") or True,
+         "second": lambda: calls.append("second") or True},
+        {"PL-001": bool, "PL-002": bool},
+    )
+    controller = AdaptivePlanningController(tmp_path / "learning.jsonl", executor=executor)
+    request = SelectionRequest(task="Add a small API endpoint")
+    result = controller.run_cycle(
+        request,
+        lambda selection: [
+            Action("PL-002", "second", depends_on=("PL-001",)),
+            Action("PL-001", "first"),
+        ],
+    )
+    assert [item["action_id"] for item in result["planned_actions"]] == ["PL-001", "PL-002"]
+    assert calls == ["first", "second"]
+    assert result["action_graph"]["is_dag"]
+
+    cyclic = AdaptivePlanningController(tmp_path / "other.jsonl")
+    with pytest.raises(ValueError, match="cycle"):
+        cyclic.run_cycle(
+            request,
+            lambda selection: [
+                Action("PL-010", "unknown", depends_on=("PL-011",)),
+                Action("PL-011", "unknown", depends_on=("PL-010",)),
+            ],
+        )
