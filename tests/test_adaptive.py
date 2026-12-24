@@ -77,6 +77,7 @@ def test_rework_patterns_require_minimum_samples_and_surface_repeat_errors(tmp_p
     assert patterns
     assert all(item["samples"] == 3 for item in patterns)
     assert all(item["failure_or_rework_rate"] == 1.0 for item in patterns)
+    assert {"focus", "lens"} <= {item["attribute"] for item in patterns}
     assert controller.metrics()["rework_rate"] == 1.0
 
 
