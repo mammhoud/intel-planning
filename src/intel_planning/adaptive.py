@@ -107,6 +107,7 @@ class IntegrityLedger:
             return []
         records: list[AdaptiveOutcome] = []
         envelopes: list[dict[str, Any]] = []
+        seen_tasks: set[str] = set()
         previous = _GENESIS
         for line_number, line in enumerate(self.path.read_text(encoding="utf-8").splitlines(), 1):
             try:
@@ -132,7 +133,11 @@ class IntegrityLedger:
                 normalized = dict(payload)
                 for key in ("focus", "lenses", "expected_focus", "expected_lenses"):
                     normalized[key] = tuple(normalized.get(key, ()))
-                records.append(AdaptiveOutcome(**normalized))
+                outcome = AdaptiveOutcome(**normalized)
+                if outcome.task_id in seen_tasks:
+                    raise ValueError("duplicate task_id in reviewed outcome ledger")
+                seen_tasks.add(outcome.task_id)
+                records.append(outcome)
                 envelopes.append(envelope)
                 previous = expected
             except (KeyError, TypeError, ValueError, json.JSONDecodeError) as exc:
@@ -148,6 +153,8 @@ class IntegrityLedger:
         # Revalidate the on-disk tail before writing so external edits fail closed.
         if self.path.exists():
             self.load()
+        if any(record.task_id == outcome.task_id for record in self.records):
+            raise ValueError(f"task outcome already recorded: {outcome.task_id}")
         previous = self._envelopes[-1]["record_hash"] if self._envelopes else _GENESIS
         body = {
             "version": 1,
@@ -272,6 +279,8 @@ class AdaptivePlanningController:
         """Persist a reviewed PL-task outcome linked to its selection and evidence."""
         if reviewed is not True:
             raise ValueError("outcome must be explicitly reviewed before learning")
+        if any(item.task_id == task_id for item in self.ledger.records):
+            raise ValueError(f"task outcome already recorded: {task_id}")
         if not isinstance(evidence, str) or not evidence.strip():
             raise ValueError("review evidence must be non-empty text")
         if isinstance(expected_focus, str):
