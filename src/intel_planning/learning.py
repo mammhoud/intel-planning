@@ -20,8 +20,12 @@ class LearningEvent:
 
     def __post_init__(self) -> None:
         """Reject incomplete or untraceable feedback."""
-        if not self.attribute.strip() or not self.value.strip():
+        if not isinstance(self.attribute, str) or not isinstance(self.value, str) or not self.attribute.strip() or not self.value.strip():
             raise ValueError("attribute and value must be non-empty")
+        if not isinstance(self.accepted, bool):
+            raise ValueError("accepted must be a boolean reviewed outcome")
+        if not isinstance(self.note, str):
+            raise ValueError("note must be text")
         if not _SHA256.fullmatch(self.evidence_sha256):
             raise ValueError("evidence_sha256 must be a lowercase SHA-256 digest")
 
