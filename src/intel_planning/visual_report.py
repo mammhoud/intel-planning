@@ -58,6 +58,30 @@ def prepare_report(payload: Mapping[str, Any]) -> dict[str, Any]:
         statuses[status] = statuses.get(status, 0) + 1
     completed = sum(v for k, v in statuses.items()
                     if k in {"done", "added", "complete", "completed", "verified"})
+    insights: list[dict[str, str]] = []
+    if graph_result.get("cycle_nodes"):
+        insights.append({"severity": "critical", "title": "Dependency cycle detected",
+                         "description": "Resolve cyclic task relationships before trusting sequencing or critical-path estimates."})
+    if graph_result.get("validation_error"):
+        insights.append({"severity": "high", "title": "Graph validation needs attention",
+                         "description": str(graph_result["validation_error"])})
+    for metric in graph_result.get("node_metrics", []):
+        if metric.get("risk_score", 0) >= 3 and metric.get("downstream_impact", 0) >= 2:
+            insights.append({"severity": "high", "title": "High-risk dependency bottleneck: " + metric["id"],
+                             "description": metric["label"] + " has elevated risk and affects " + str(metric["downstream_impact"]) + " downstream nodes. Review mitigation and sequencing."})
+    blocked = [task for task in tasks if str(task.get("status", "")).lower() == "blocked"]
+    if blocked:
+        insights.append({"severity": "medium", "title": str(len(blocked)) + " blocked task(s)",
+                         "description": "Review blockers, missing inputs, and dependency ownership before expanding execution."})
+    isolated = [metric for metric in graph_result.get("node_metrics", [])
+                if metric.get("in_degree", 0) == 0 and metric.get("out_degree", 0) == 0]
+    if isolated:
+        insights.append({"severity": "low", "title": str(len(isolated)) + " isolated graph node(s)",
+                         "description": "Confirm whether these records are intentionally independent or missing relationship links."})
+    unlinked = [item for item in requirements if not (item.get("tasks") or item.get("task_ids") or item.get("evidence"))]
+    if unlinked:
+        insights.append({"severity": "medium", "title": str(len(unlinked)) + " requirement(s) lack traceability links",
+                         "description": "Connect requirements to implementation tasks and verification evidence."})
     generated = {
         "tasks_total": len(tasks), "tasks_completed": completed,
         "tasks_open": len(tasks) - completed,
