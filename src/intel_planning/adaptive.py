@@ -504,6 +504,9 @@ class AdaptivePlanningController:
             review = reviewed_outcomes.get(action.action_id)
             if (review and review.get("reviewed") is True
                     and result.status in {"succeeded", "verification_failed", "failed"}):
+                if any(item.task_id == action.action_id for item in self.ledger.records):
+                    learned.append({"task_id": action.action_id, "status": "already_recorded"})
+                    continue
                 learned.append(asdict(self.record_outcome(
                     action.action_id, selection,
                     task_success=result.verified and bool(review.get("task_success", True)),
