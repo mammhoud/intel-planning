@@ -140,7 +140,8 @@ def test_cycle_respects_approval_and_learns_only_reviewed_verified_actions(tmp_p
     assert blocked["phases"] == ["ANALYZE", "PLAN", "EXECUTE", "VERIFY", "LEARN"]
     assert blocked["execution"][0]["status"] == "approval_required"
     assert calls == []
-    assert blocked["learned_outcomes"][0]["task_success"] is False
+    assert blocked["learned_outcomes"] == []
+    assert blocked["metrics"]["reviewed_tasks"] == 0
 
     controller = AdaptivePlanningController(
         tmp_path / "second.jsonl",
