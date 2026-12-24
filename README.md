@@ -32,7 +32,7 @@ The report embeds its data, styles, and JavaScript in one HTML artifact. Optiona
 
 ## Interactive feature tour
 
-Explore the [complete visual report demo](examples/feature-tour-report.html), its [JSON input payload](examples/feature-tour-analysis.json), and the [regeneration guide](docs/visual-report-demo.md). All example metrics and records are clearly synthetic.
+Open the [rendered interactive preview](https://htmlpreview.github.io/?https://github.com/mammhoud/intel-planning/blob/main/examples/feature-tour-report.html), inspect the [HTML artifact](examples/feature-tour-report.html) or its [JSON input payload](examples/feature-tour-analysis.json), and follow the [regeneration guide](docs/visual-report-demo.md). The rendered preview uses a third-party HTML preview proxy; do not enter sensitive information there. All example metrics and records are synthetic.
 
 ## Why Intel Planning?
 
