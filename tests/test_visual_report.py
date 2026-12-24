@@ -45,3 +45,24 @@ def test_report_includes_deterministic_optimization_signals():
     titles = [item["title"] for item in result["insights"]]
     assert any("blocked" in title for title in titles)
     assert any("traceability" in title for title in titles)
+
+
+def test_report_surfaces_adaptive_integrity_failure_and_review_patterns():
+    """The visual report must not hide a corrupt learning ledger."""
+    payload = sample()
+    payload["adaptive"] = {
+        "integrity": {"valid": False, "error": "record hash mismatch"},
+        "metrics": {"reviewed_tasks": 4, "rework_rate": 0.5},
+        "patterns": [{
+            "workflow": "BUG", "focus": "security", "samples": 4,
+            "failure_or_rework_rate": 0.75,
+            "recommendation": "Review security focus trigger rules.",
+        }],
+    }
+    result = prepare_report(payload)
+    titles = [item["title"] for item in result["insights"]]
+    assert "Adaptive learning ledger integrity failure" in titles
+    assert any("Recurring selection pattern" in title for title in titles)
+    html = render_report(payload, use_cdn=False)
+    assert "Adaptive learning" in html
+    assert "record hash mismatch" in html
