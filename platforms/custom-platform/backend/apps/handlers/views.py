@@ -548,3 +548,13 @@ class Error500View(PageHandler):
 
     def get_context_data(self, request=None, **kwargs):
         return super().get_context_data(request=request, **kwargs)
+
+
+# ── fusion.doctor() diagnostic endpoint (dev/staging only) ──
+from django.http import JsonResponse
+from django_fusion.core.doctor import Doctor
+
+
+def doctor_view(request):
+    """Run fusion.doctor() diagnostics and return JSON report."""
+    return JsonResponse(Doctor().report().to_dict())

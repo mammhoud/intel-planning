@@ -6,6 +6,7 @@ from django.contrib.staticfiles.urls import staticfiles_urlpatterns
 from django.urls import include, path
 from django.views.generic import RedirectView, TemplateView
 from django_fusion.core.middlewares.language import set_language_api
+from django_fusion.contrib.api import health, branding, layouts
 from django_fusion.designer import urls as fusion_designer_urls
 from django_fusion.tasks.views import TaskCenterView
 from plugins.learning import views as learning_views
@@ -19,6 +20,7 @@ from wagtail.documents import urls as wagtaildocs_urls
 from apps.content.views import BroadcastEmailView
 from apps.handlers.fusion import landing_pages_application
 from apps.handlers import inertia_views
+from apps.handlers.views import doctor_view
 from apps.pages import api as pages_api
 from apps.pages.views import InviteAcceptView
 
@@ -154,7 +156,13 @@ urlpatterns = [
     path("api/courses/", courses_api.list_courses, name="api_courses_list"),
     path("api/courses/filters/", courses_api.course_filters, name="api_courses_filters"),
     path("api/courses/<slug:slug>/", courses_api.course_detail, name="api_courses_detail"),
+    # ── Health / Branding / Layouts API (django-fusion contrib) ──
+    path("apis/health/", health, name="health_api"),
+    path("apis/branding/", branding, name="branding_api"),
+    path("apis/layouts/", layouts, name="layouts_api"),
     path("apis/brand/", pages_api.brand_api, name="brand_api"),
+    # ── fusion.doctor() diagnostic (dev/staging only) ──
+    path("apis/doctor/", doctor_view, name="doctor_api"),
     # ── Shop (ecomm plugin storefront — JSON road for the Astro island) ──
     path("apis/shop/", pages_api.shop_api, name="shop_api"),
     path("apis/ecomm/cart/", pages_api.shop_cart_api, name="shop_cart_api"),
