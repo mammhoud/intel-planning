@@ -330,32 +330,41 @@ class AdaptivePlanningController:
         }
 
     def detect_patterns(self) -> list[dict[str, Any]]:
-        """Find recurring workflow/focus/lens combinations linked to poor outcomes."""
-        buckets: dict[tuple[str, str], list[AdaptiveOutcome]] = {}
+        """Find recurring workflow/Focus/Lens combinations linked to poor outcomes."""
+        buckets: dict[tuple[str, str, str], list[AdaptiveOutcome]] = {}
         for row in self.ledger.records:
             for lens in set(row.focus):
-                buckets.setdefault((row.workflow, lens), []).append(row)
+                buckets.setdefault((row.workflow, "focus", lens), []).append(row)
+            for lens in set(row.lenses):
+                buckets.setdefault((row.workflow, "lens", lens), []).append(row)
         patterns = []
-        for (workflow, lens), rows in buckets.items():
+        for (workflow, attribute, value), rows in buckets.items():
             if len(rows) < self.min_pattern_samples:
                 continue
+            expected = [
+                row.expected_focus if attribute == "focus" else row.expected_lenses
+                for row in rows
+            ]
             failures = sum(
                 (not row.task_success) or row.rework_count >= self.rework_threshold
-                or (bool(row.expected_focus) and lens not in row.expected_focus)
-                for row in rows
+                or (bool(labels) and value not in labels)
+                for row, labels in zip(rows, expected)
             )
             rate = failures / len(rows)
             if rate >= 0.5:
                 patterns.append({
-                    "workflow": workflow, "focus": lens, "samples": len(rows),
+                    "workflow": workflow, "attribute": attribute,
+                    "focus": value, "value": value, "samples": len(rows),
                     "failure_or_rework_rate": rate,
                     "recommendation": (
-                        f"Review the {lens!r} focus rule for {workflow}; compare its trigger "
-                        "phrases and repository evidence against the reviewed task labels."
+                        f"Review the {attribute} rule for {value!r} in {workflow}; compare its "
+                        "trigger phrases and repository evidence against reviewed task labels."
                     ),
                 })
-        return sorted(patterns, key=lambda item: (-item["failure_or_rework_rate"],
-                                                   -item["samples"], item["workflow"], item["focus"]))
+        return sorted(patterns, key=lambda item: (
+            -item["failure_or_rework_rate"], -item["samples"],
+            item["workflow"], item["attribute"], item["value"],
+        ))
 
     def benchmark_proposal(
         self,
