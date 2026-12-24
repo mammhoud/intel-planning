@@ -228,3 +228,18 @@ def test_learner_records_missed_expected_lenses_as_positive_examples(tmp_path):
     )
     assert controller.learner.score("focus", "security") > 0.5
     assert controller.learner.score("lens", "security") > 0.5
+
+
+def test_one_immutable_review_record_per_pl_task(tmp_path):
+    """Duplicate task reviews cannot silently inflate accuracy or rework metrics."""
+    controller = AdaptivePlanningController(tmp_path / "learning.jsonl")
+    selection = controller.select(SelectionRequest(task="Fix API bug"))
+    kwargs = {
+        "task_success": True, "rework_count": 0,
+        "evidence": "reviewed final result", "reviewed": True,
+        "expected_focus": selection.focus, "expected_lenses": selection.lenses,
+        "expected_workflow": selection.workflow,
+    }
+    controller.record_outcome("PL-030", selection, **kwargs)
+    with pytest.raises(ValueError, match="already recorded"):
+        controller.record_outcome("PL-030", selection, **kwargs)
