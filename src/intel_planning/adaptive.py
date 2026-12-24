@@ -377,9 +377,15 @@ class AdaptivePlanningController:
                 focus.append(_set_score(result.focus, case.expected_focus)["f1"])
                 lenses.append(_set_score(result.lenses, case.expected_lenses)["f1"])
                 workflows.append(float(result.workflow == case.expected_workflow))
-                if baseline.risk in {"high", "critical"} and not _MANDATORY_HIGH_RISK <= set(result.lenses):
-                    safety_violations += 1
-                if not set(baseline.lenses) <= set(result.lenses):
+                required = (
+                    set(case.request.explicit_lenses)
+                    | set(case.request.explicit_focus)
+                    | set(WORKFLOW_LENSES.get(baseline.workflow, ()))
+                    | {"quality", "provenance"}
+                )
+                if baseline.risk in {"high", "critical"}:
+                    required.update(_MANDATORY_HIGH_RISK)
+                if not required <= set(result.lenses):
                     safety_violations += 1
             components = [sum(values) / len(values) for values in (focus, lenses, workflows)]
             return {
