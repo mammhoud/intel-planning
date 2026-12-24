@@ -82,6 +82,16 @@ def prepare_report(payload: Mapping[str, Any]) -> dict[str, Any]:
     if unlinked:
         insights.append({"severity": "medium", "title": str(len(unlinked)) + " requirement(s) lack traceability links",
                          "description": "Connect requirements to implementation tasks and verification evidence."})
+    adaptive = data.get("adaptive", {})
+    if isinstance(adaptive, Mapping) and adaptive:
+        integrity = adaptive.get("integrity", {})
+        if isinstance(integrity, Mapping) and integrity.get("valid") is False:
+            insights.append({"severity": "critical", "title": "Adaptive learning ledger integrity failure",
+                             "description": str(integrity.get("error", "Ledger verification failed. Do not use these learning records."))})
+        patterns = adaptive.get("patterns", [])
+        for pattern in patterns if isinstance(patterns, list) else []:
+            insights.append({"severity": "medium", "title": "Recurring selection pattern: " + str(pattern.get("workflow", "unknown")) + " / " + str(pattern.get("focus", "unknown")),
+                             "description": str(pattern.get("recommendation", "Review this recurring outcome pattern."))})
     generated = {
         "tasks_total": len(tasks), "tasks_completed": completed,
         "tasks_open": len(tasks) - completed,
