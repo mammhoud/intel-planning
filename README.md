@@ -44,10 +44,6 @@ Engineering work often loses the thread between a request, its requirements, the
 - **Deprecation intelligence:** reconcile feature removals across plans using source-verified dates, lifecycle tags, replacement links and dependency updates.
 - **Project lens and role delegation:** inspect real manifests, toolchains and project conventions, then assign bounded file ownership to verified engineering roles and levels.
 - **Cost-aware coding prompts:** create small, evidence-backed hand-offs inspired by minimum-sufficient engineering, without removing quality or security checks.
-- **Deprecation intelligence:** reconcile feature removals across plans using source-verified dates, lifecycle tags, replacement links and dependency updates.
-- **Project lens and role delegation:** inspect real manifests, toolchains and project conventions, then assign bounded file ownership to verified engineering roles and levels.
-- **Cost-aware coding prompts:** create small, evidence-backed hand-offs inspired by minimum-sufficient engineering, without removing quality or security checks.
-- **Cost-aware coding prompts:** create small, evidence-backed hand-offs inspired by minimum-sufficient engineering, without removing quality or security checks.
 - **Automatic attribute selection:** infer workflow, risk, scope, profiles, lenses, and tags from task and verified repository evidence, with confidence and review gates.
 - **Recoverable context selection:** prioritize source-backed evidence, fingerprint included context, and preserve exact recovery handles for omitted records.
 - **Prompt compilation:** assemble required outcomes, constraints, acceptance criteria, and verification before optional context.
@@ -89,6 +85,15 @@ The plugin does not itself execute shell commands, edit source files, create bra
 ## Adaptive learning and guarded execution
 
 The Python API now includes evidence-linked outcome ranking and an approval-aware action executor. Learning is advisory and cannot lower risk or remove mandatory safeguards. Execution uses explicit host handlers, dependency checks, approval gates, and mandatory verification; it does not run arbitrary shell commands. See [adaptive learning and execution](docs/adaptive-learning-execution.md).
+
+The integrated **Adaptive Planning Controller** now connects the selector, reviewed PL-task outcomes, integrity-checked learning history, accuracy/rework metrics, recurring error-pattern detection, benchmarked rule proposals, and guarded execution:
+
+```bash
+intel-planning adaptive status
+intel-planning adaptive verify
+```
+
+The Python API runs `ANALYZE → PLAN → EXECUTE → VERIFY → LEARN`. It automatically loads and validates `.intel-planning/adaptive-learning.jsonl`, learns only from reviewed labels with evidence, and requires an explicit approval after a candidate selector passes its benchmark. Approval and go/no-go gates remain outside the learning system. See [Adaptive Planning Controller](docs/adaptive-learning-execution.md).
 
 ## Workflow
 
@@ -275,8 +280,7 @@ memory.remember(
 )
 
 Path(".intel-planning/project-memory.jsonl").write_text(
-    memory.to_jsonl() + "
-",
+    memory.to_jsonl() + "\\n",
     encoding="utf-8",
 )
 ```
@@ -443,8 +447,7 @@ memory.remember_from_manifest(
     tags=["timeline", "integrity"],
 )
 Path(".intel-planning/project-memory.jsonl").write_text(
-    memory.to_jsonl() + "
-", encoding="utf-8"
+    memory.to_jsonl() + "\\n", encoding="utf-8"
 )
 
 loaded = ProjectMemory.from_jsonl(
