@@ -1,0 +1,473 @@
+"""Closed-loop adaptive planning controller with integrity-checked learning.
+
+The controller connects deterministic selection, reviewed task outcomes,
+benchmark-gated rule proposals, and approval-aware execution. It never grants
+approval or applies a candidate policy without an explicit human decision.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+from dataclasses import asdict, dataclass
+from pathlib import Path
+from typing import Any, Callable, Iterable, Mapping, Sequence
+
+from .execution import Action, ActionExecutor
+from .learning import LearningEvent, OutcomeLearner
+from .selector import AttributeSelection, SelectionRequest, select_attributes
+
+_GENESIS = "0" * 64
+_MANDATORY_HIGH_RISK = frozenset({"security", "recovery"})
+
+
+def _canonical(value: Mapping[str, Any]) -> str:
+    """Serialize a mapping deterministically for integrity hashing."""
+    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+
+
+def _digest(value: Mapping[str, Any]) -> str:
+    """Return the SHA-256 digest of a canonical mapping."""
+    return hashlib.sha256(_canonical(value).encode("utf-8")).hexdigest()
+
+
+@dataclass(frozen=True)
+class AdaptiveOutcome:
+    """Reviewed result for one PL task and the selection that guided it."""
+
+    task_id: str
+    workflow: str
+    focus: tuple[str, ...]
+    lenses: tuple[str, ...]
+    task_success: bool
+    rework_count: int
+    evidence_sha256: str
+    reviewed: bool
+    expected_focus: tuple[str, ...] = ()
+    expected_lenses: tuple[str, ...] = ()
+    expected_workflow: str | None = None
+    selection_confidence: float = 0.0
+    note: str = ""
+
+    def __post_init__(self) -> None:
+        """Reject incomplete, unreviewed, or untraceable outcome records."""
+        if not self.task_id.strip() or not self.workflow.strip():
+            raise ValueError("task_id and workflow must be non-empty")
+        if not self.reviewed:
+            raise ValueError("only explicitly reviewed outcomes may enter adaptive learning")
+        if not isinstance(self.task_success, bool):
+            raise ValueError("task_success must be boolean")
+        if isinstance(self.rework_count, bool) or not isinstance(self.rework_count, int) or self.rework_count < 0:
+            raise ValueError("rework_count must be a non-negative integer")
+        if len(self.evidence_sha256) != 64 or any(
+            char not in "0123456789abcdef" for char in self.evidence_sha256
+        ):
+            raise ValueError("evidence_sha256 must be a lowercase SHA-256 digest")
+        if not 0.0 <= self.selection_confidence <= 1.0:
+            raise ValueError("selection_confidence must be between 0 and 1")
+        if not isinstance(self.note, str):
+            raise ValueError("note must be text")
+
+
+class IntegrityLedger:
+    """Persist append-only reviewed outcomes with a verifiable hash chain.
+
+    The ledger is rewritten atomically after each append. A broken sequence,
+    altered payload, invalid digest, or broken previous-hash link fails closed.
+    This protects integrity against accidental or unsophisticated tampering;
+    it is not a digital signature or a multi-writer database.
+    """
+
+    def __init__(self, path: str | Path) -> None:
+        """Load and verify an existing ledger, or start an empty ledger."""
+        self.path = Path(path)
+        self.records: list[AdaptiveOutcome] = []
+        self._envelopes: list[dict[str, Any]] = []
+        if self.path.exists():
+            self.load()
+
+    def load(self) -> list[AdaptiveOutcome]:
+        """Reload the ledger and validate every sequence and hash link."""
+        if not self.path.exists():
+            self.records = []
+            self._envelopes = []
+            return []
+        records: list[AdaptiveOutcome] = []
+        envelopes: list[dict[str, Any]] = []
+        previous = _GENESIS
+        for line_number, line in enumerate(self.path.read_text(encoding="utf-8").splitlines(), 1):
+            try:
+                envelope = json.loads(line)
+                if not isinstance(envelope, dict) or envelope.get("version") != 1:
+                    raise ValueError("unsupported ledger envelope")
+                if envelope.get("sequence") != line_number:
+                    raise ValueError("sequence mismatch")
+                if envelope.get("previous_hash") != previous:
+                    raise ValueError("previous hash mismatch")
+                payload = envelope.get("record")
+                if not isinstance(payload, dict):
+                    raise ValueError("record must be an object")
+                body = {
+                    "version": envelope["version"],
+                    "sequence": envelope["sequence"],
+                    "previous_hash": envelope["previous_hash"],
+                    "record": payload,
+                }
+                expected = _digest(body)
+                if envelope.get("record_hash") != expected:
+                    raise ValueError("record hash mismatch")
+                normalized = dict(payload)
+                for key in ("focus", "lenses", "expected_focus", "expected_lenses"):
+                    normalized[key] = tuple(normalized.get(key, ()))
+                records.append(AdaptiveOutcome(**normalized))
+                envelopes.append(envelope)
+                previous = expected
+            except (KeyError, TypeError, ValueError, json.JSONDecodeError) as exc:
+                raise ValueError(f"learning ledger integrity failure at line {line_number}: {exc}") from exc
+        self.records = records
+        self._envelopes = envelopes
+        return list(records)
+
+    def append(self, outcome: AdaptiveOutcome) -> None:
+        """Append one reviewed outcome and atomically persist the verified chain."""
+        if not isinstance(outcome, AdaptiveOutcome):
+            raise TypeError("outcome must be an AdaptiveOutcome")
+        previous = self._envelopes[-1]["record_hash"] if self._envelopes else _GENESIS
+        body = {
+            "version": 1,
+            "sequence": len(self._envelopes) + 1,
+            "previous_hash": previous,
+            "record": asdict(outcome),
+        }
+        envelope = {**body, "record_hash": _digest(body)}
+        next_envelopes = [*self._envelopes, envelope]
+        serialized = "".join(_canonical(item) + "\n" for item in next_envelopes)
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        temporary = self.path.with_name(self.path.name + ".tmp")
+        temporary.write_text(serialized, encoding="utf-8")
+        temporary.replace(self.path)
+        self._envelopes = next_envelopes
+        self.records.append(outcome)
+
+    def verify(self) -> dict[str, Any]:
+        """Return ledger integrity and record-count metadata."""
+        self.load()
+        return {
+            "valid": True,
+            "records": len(self.records),
+            "head": self._envelopes[-1]["record_hash"] if self._envelopes else _GENESIS,
+            "path": str(self.path),
+        }
+
+
+def _set_score(actual: Sequence[str], expected: Sequence[str]) -> dict[str, float]:
+    """Calculate precision, recall, and F1 for a selected attribute set."""
+    predicted, truth = set(actual), set(expected)
+    if not predicted and not truth:
+        return {"precision": 1.0, "recall": 1.0, "f1": 1.0}
+    true_positive = len(predicted & truth)
+    precision = true_positive / len(predicted) if predicted else 0.0
+    recall = true_positive / len(truth) if truth else 0.0
+    f1 = 2 * precision * recall / (precision + recall) if precision + recall else 0.0
+    return {"precision": precision, "recall": recall, "f1": f1}
+
+
+@dataclass(frozen=True)
+class BenchmarkCase:
+    """A labeled historical request used to compare selection policies."""
+
+    request: SelectionRequest
+    expected_focus: tuple[str, ...]
+    expected_lenses: tuple[str, ...]
+    expected_workflow: str
+
+
+class AdaptivePlanningController:
+    """Coordinate selection, learning, benchmark proposals, and gated execution.
+
+    The default ledger path is .intel-planning/adaptive-learning.jsonl. Existing
+    records are loaded and integrity-checked during construction. Only reviewed
+    outcomes are persisted. Learned scores can break selector ties but cannot
+    remove mandatory lenses, override explicit choices, or approve actions.
+    """
+
+    def __init__(
+        self,
+        ledger_path: str | Path = ".intel-planning/adaptive-learning.jsonl",
+        *,
+        executor: ActionExecutor | None = None,
+        min_pattern_samples: int = 3,
+        rework_threshold: int = 1,
+    ) -> None:
+        """Initialize the controller and automatically verify/load its ledger."""
+        if min_pattern_samples < 2:
+            raise ValueError("min_pattern_samples must be at least 2")
+        if rework_threshold < 1:
+            raise ValueError("rework_threshold must be at least 1")
+        self.ledger = IntegrityLedger(ledger_path)
+        self.executor = executor or ActionExecutor({})
+        self.min_pattern_samples = min_pattern_samples
+        self.rework_threshold = rework_threshold
+        self.selector: Callable[..., AttributeSelection] = select_attributes
+        self._proposals: dict[str, dict[str, Any]] = {}
+        self.learner = self._build_learner()
+
+    def _build_learner(self) -> OutcomeLearner:
+        """Convert reviewed task outcomes into per-attribute learning events."""
+        events: list[LearningEvent] = []
+        for item in self.ledger.records:
+            for lens in item.lenses:
+                accepted = (
+                    lens in item.expected_lenses
+                    if item.expected_lenses
+                    else item.task_success and item.rework_count < self.rework_threshold
+                )
+                events.append(LearningEvent("lens", lens, accepted, item.evidence_sha256,
+                                            f"reviewed task {item.task_id}"))
+            for lens in item.focus:
+                accepted = (
+                    lens in item.expected_focus
+                    if item.expected_focus
+                    else item.task_success and item.rework_count < self.rework_threshold
+                )
+                events.append(LearningEvent("focus", lens, accepted, item.evidence_sha256,
+                                            f"reviewed task {item.task_id}"))
+            workflow_ok = (
+                item.workflow == item.expected_workflow
+                if item.expected_workflow
+                else item.task_success and item.rework_count < self.rework_threshold
+            )
+            events.append(LearningEvent("workflow", item.workflow, workflow_ok,
+                                        item.evidence_sha256, f"reviewed task {item.task_id}"))
+        return OutcomeLearner(events)
+
+    def select(self, request: SelectionRequest) -> AttributeSelection:
+        """Select planning attributes using verified feedback as a tie-breaker."""
+        return self.selector(request, learner=self.learner)
+
+    def record_outcome(
+        self,
+        task_id: str,
+        selection: AttributeSelection,
+        *,
+        task_success: bool,
+        rework_count: int,
+        evidence: str,
+        reviewed: bool,
+        expected_focus: Sequence[str] = (),
+        expected_lenses: Sequence[str] = (),
+        expected_workflow: str | None = None,
+        note: str = "",
+    ) -> AdaptiveOutcome:
+        """Persist a reviewed PL-task outcome linked to its selection and evidence."""
+        if not reviewed:
+            raise ValueError("outcome must be explicitly reviewed before learning")
+        if not evidence or not evidence.strip():
+            raise ValueError("review evidence must be non-empty")
+        outcome = AdaptiveOutcome(
+            task_id=task_id,
+            workflow=selection.workflow,
+            focus=tuple(selection.focus),
+            lenses=tuple(selection.lenses),
+            task_success=task_success,
+            rework_count=rework_count,
+            evidence_sha256=hashlib.sha256(evidence.encode("utf-8")).hexdigest(),
+            reviewed=True,
+            expected_focus=tuple(expected_focus),
+            expected_lenses=tuple(expected_lenses),
+            expected_workflow=expected_workflow,
+            selection_confidence=selection.confidence,
+            note=note,
+        )
+        self.ledger.append(outcome)
+        self.learner = self._build_learner()
+        return outcome
+
+    def metrics(self) -> dict[str, Any]:
+        """Measure selection accuracy, workflow accuracy, and rework from reviews."""
+        rows = self.ledger.records
+        if not rows:
+            return {
+                "reviewed_tasks": 0, "selection_accuracy": None,
+                "focus_f1": None, "lens_f1": None, "workflow_accuracy": None,
+                "rework_rate": None, "average_rework": None,
+            }
+        focus_scores = [_set_score(row.focus, row.expected_focus)
+                        for row in rows if row.expected_focus]
+        lens_scores = [_set_score(row.lenses, row.expected_lenses)
+                       for row in rows if row.expected_lenses]
+        workflow_rows = [row for row in rows if row.expected_workflow]
+        focus_f1 = sum(x["f1"] for x in focus_scores) / len(focus_scores) if focus_scores else None
+        lens_f1 = sum(x["f1"] for x in lens_scores) / len(lens_scores) if lens_scores else None
+        workflow_accuracy = (
+            sum(row.workflow == row.expected_workflow for row in workflow_rows) / len(workflow_rows)
+            if workflow_rows else None
+        )
+        measured = [value for value in (focus_f1, lens_f1, workflow_accuracy) if value is not None]
+        return {
+            "reviewed_tasks": len(rows),
+            "selection_accuracy": sum(measured) / len(measured) if measured else None,
+            "focus_f1": focus_f1,
+            "lens_f1": lens_f1,
+            "workflow_accuracy": workflow_accuracy,
+            "rework_rate": sum(row.rework_count >= self.rework_threshold for row in rows) / len(rows),
+            "average_rework": sum(row.rework_count for row in rows) / len(rows),
+            "successful_tasks": sum(row.task_success for row in rows),
+        }
+
+    def detect_patterns(self) -> list[dict[str, Any]]:
+        """Find recurring workflow/focus/lens combinations linked to poor outcomes."""
+        buckets: dict[tuple[str, str], list[AdaptiveOutcome]] = {}
+        for row in self.ledger.records:
+            for lens in set(row.focus):
+                buckets.setdefault((row.workflow, lens), []).append(row)
+        patterns = []
+        for (workflow, lens), rows in buckets.items():
+            if len(rows) < self.min_pattern_samples:
+                continue
+            failures = sum(
+                (not row.task_success) or row.rework_count >= self.rework_threshold
+                or (bool(row.expected_focus) and lens not in row.expected_focus)
+                for row in rows
+            )
+            rate = failures / len(rows)
+            if rate >= 0.5:
+                patterns.append({
+                    "workflow": workflow, "focus": lens, "samples": len(rows),
+                    "failure_or_rework_rate": rate,
+                    "recommendation": (
+                        f"Review the {lens!r} focus rule for {workflow}; compare its trigger "
+                        "phrases and repository evidence against the reviewed task labels."
+                    ),
+                })
+        return sorted(patterns, key=lambda item: (-item["failure_or_rework_rate"],
+                                                   -item["samples"], item["workflow"], item["focus"]))
+
+    def benchmark_proposal(
+        self,
+        proposal_id: str,
+        candidate_selector: Callable[..., AttributeSelection],
+        cases: Iterable[BenchmarkCase],
+        *,
+        minimum_improvement: float = 0.02,
+    ) -> dict[str, Any]:
+        """Benchmark a candidate selector against the active policy on labeled cases."""
+        if not proposal_id.strip():
+            raise ValueError("proposal_id must be non-empty")
+        dataset = tuple(cases)
+        if len(dataset) < 2:
+            raise ValueError("benchmark requires at least two labeled cases")
+        if not 0.0 <= minimum_improvement <= 1.0:
+            raise ValueError("minimum_improvement must be between 0 and 1")
+
+        def evaluate(policy: Callable[..., AttributeSelection]) -> dict[str, Any]:
+            focus, lenses, workflows, safety_violations = [], [], [], 0
+            for case in dataset:
+                baseline = select_attributes(case.request)
+                result = policy(case.request, learner=self.learner)
+                focus.append(_set_score(result.focus, case.expected_focus)["f1"])
+                lenses.append(_set_score(result.lenses, case.expected_lenses)["f1"])
+                workflows.append(float(result.workflow == case.expected_workflow))
+                if baseline.risk in {"high", "critical"} and not _MANDATORY_HIGH_RISK <= set(result.lenses):
+                    safety_violations += 1
+                if not set(baseline.lenses) <= set(result.lenses):
+                    safety_violations += 1
+            components = [sum(values) / len(values) for values in (focus, lenses, workflows)]
+            return {
+                "focus_f1": components[0], "lens_f1": components[1],
+                "workflow_accuracy": components[2],
+                "score": sum(components) / len(components),
+                "safety_violations": safety_violations,
+            }
+
+        baseline = evaluate(select_attributes)
+        candidate = evaluate(candidate_selector)
+        result = {
+            "proposal_id": proposal_id,
+            "cases": len(dataset),
+            "baseline": baseline,
+            "candidate": candidate,
+            "improvement": candidate["score"] - baseline["score"],
+            "minimum_improvement": minimum_improvement,
+            "eligible_for_approval": (
+                candidate["safety_violations"] == 0
+                and candidate["score"] >= baseline["score"] + minimum_improvement
+            ),
+            "approved": False,
+        }
+        self._proposals[proposal_id] = {"selector": candidate_selector, "benchmark": result}
+        return result
+
+    def approve_proposal(self, proposal_id: str, *, approved: bool) -> dict[str, Any]:
+        """Activate a benchmark-qualified selector only after explicit approval."""
+        if not approved:
+            raise ValueError("explicit approval is required to activate a rule proposal")
+        proposal = self._proposals.get(proposal_id)
+        if not proposal:
+            raise KeyError(f"unknown or unbenchmarked proposal: {proposal_id}")
+        result = proposal["benchmark"]
+        if not result["eligible_for_approval"]:
+            raise ValueError("proposal did not meet benchmark improvement and safety gates")
+        self.selector = proposal["selector"]
+        result["approved"] = True
+        return result
+
+    def run_cycle(
+        self,
+        request: SelectionRequest,
+        planner: Callable[[AttributeSelection], Iterable[Action]],
+        *,
+        approvals: Mapping[str, bool] | None = None,
+        go_no_go: Mapping[str, bool] | None = None,
+        reviewed_outcomes: Mapping[str, Mapping[str, Any]] | None = None,
+    ) -> dict[str, Any]:
+        """Run ANALYZE → PLAN → EXECUTE → VERIFY → LEARN with explicit gates.
+
+        The planner returns bounded Action objects. The executor invokes
+        registered host handlers; approvals are supplied per action. Learning
+        occurs only for outcomes explicitly marked reviewed and linked to
+        non-empty evidence. This method never infers or fabricates approval.
+        """
+        approvals = approvals or {}
+        go_no_go = go_no_go or {}
+        reviewed_outcomes = reviewed_outcomes or {}
+        selection = self.select(request)
+        actions = tuple(planner(selection))
+        if any(not isinstance(action, Action) for action in actions):
+            raise TypeError("planner must return only Action instances")
+        execution_results = []
+        learned = []
+        for action in actions:
+            result = self.executor.execute(
+                action,
+                approved=bool(approvals.get(action.action_id, False)),
+                go_no_go=bool(go_no_go.get(action.action_id, False)),
+            )
+            execution_results.append(asdict(result))
+            review = reviewed_outcomes.get(action.action_id)
+            if review and review.get("reviewed") is True:
+                learned.append(asdict(self.record_outcome(
+                    action.action_id, selection,
+                    task_success=result.verified and bool(review.get("task_success", True)),
+                    rework_count=review.get("rework_count", 0),
+                    evidence=review.get("evidence", ""),
+                    reviewed=True,
+                    expected_focus=review.get("expected_focus", ()),
+                    expected_lenses=review.get("expected_lenses", ()),
+                    expected_workflow=review.get("expected_workflow"),
+                    note=review.get("note", ""),
+                )))
+        return {
+            "phases": ["ANALYZE", "PLAN", "EXECUTE", "VERIFY", "LEARN"],
+            "selection": selection.to_dict(),
+            "planned_actions": [asdict(action) for action in actions],
+            "execution": execution_results,
+            "learned_outcomes": learned,
+            "metrics": self.metrics(),
+            "patterns": self.detect_patterns(),
+        }
+
+
+__all__ = [
+    "AdaptiveOutcome", "IntegrityLedger", "BenchmarkCase",
+    "AdaptivePlanningController",
+]
