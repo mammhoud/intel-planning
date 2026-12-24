@@ -14,8 +14,10 @@ print(learner.recommend("workflow", ["BUG", "FEATURE"]))
 ```
 
 The learner uses Laplace smoothing and reports observation counts. Its score is
-a ranking signal, not a probability guarantee. Hard safety floors, mandatory
-lenses, explicit user choices, and critical-risk gates remain outside learning.
+a ranking signal, not a probability guarantee. Pass it explicitly to
+`select_attributes(request, learner=learner)`; reviewed feedback is used only as
+a tie-breaker between equally evidence-ranked focus lenses. Hard safety floors,
+mandatory lenses, explicit user choices, and critical-risk gates remain outside learning.
 Never train from unverified model claims, secrets, or raw private source code.
 
 ## Action execution loop
