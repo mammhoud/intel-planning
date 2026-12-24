@@ -1,0 +1,27 @@
+{
+  "feature": "merge-lms-custom-platform",
+  "name": "Merge LMS into Custom Platform",
+  "state": "designed",
+  "profile": "standard",
+  "engine": "rg",
+  "skills": ["operit-backend", "operit-industrial-ui", "operit-workspace"],
+  "tags": { "first": "PL-001", "last": "PL-015" },
+  "gates": {
+    "G1_usecase_approved": true,
+    "G2_plan_linted": true,
+    "G3_agent_impact": false,
+    "G4_docs_impact": false,
+    "G5_tasks_verified": false,
+    "G6_progress_current": false,
+    "G7_project_design": false,
+    "G8_docs_refactored": false,
+    "G9_leaf_followups": false,
+    "G10_learning_log": false
+  },
+  "history": [
+    { "state": "draft", "at": "2026-12-23T00:00:00Z", "by": "agent", "note": "initial intake" },
+    { "state": "designed", "at": "2026-12-23T00:00:00Z", "by": "agent", "note": "plan linted and approved" }
+  ],
+  "created": "2026-12-23T00:00:00Z",
+  "updated": "2026-12-23T00:00:00Z"
+}

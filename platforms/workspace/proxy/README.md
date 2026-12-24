@@ -1,0 +1,72 @@
+# Proxy Infrastructure
+
+`application/proxy/` owns Traefik TLS termination and the tools-proxy and assets-proxy Nginx pair
+front door. Self-hosted tools (Coder, Blinko, Mailpit) and the tools-proxy / assets-proxy
+(Nginx) now live under `application/tools/` — see `application/tools/README.md`.
+
+## Public routes
+
+| Host/path | Service | Container(s) |
+|---|---|---|
+| `space.structa.cloud/` | Coder control plane | `coder:7080` |
+| `docs.structa.cloud/` | Docus | `docus:3000` |
+| `tools.structa.cloud/notes/` | Blinko | `blinko:1111` (path-based) |
+| `tools.structa.cloud/` | Tools navigation + proxy | `tools-proxy:80` |
+| `structa.cloud/`, `www.structa.cloud/` | Structa Main | `structa-main-backend:8074` + `structa-main-frontend:3000` |
+| `dev.structa.cloud/` | Structa Dev (development) | `structa-dev-backend:8074` + `structa-dev-frontend:3000` |
+| `lms.structa.cloud/` | Structa Main (compatibility) | `structa-main-backend:8074` + `structa-main-frontend:3000` |
+| `ctc-research.com/` | CTC Research | `structa-ctc` frontend + backend |
+| `crm.structa.cloud/` | Operit | frontend shell + backend path |
+
+## Structa Main routing contract
+
+The historical `structa-landing` and `lms-fusion` router files are compatibility
+identities for the unified Structa product. Their load-balancer targets are:
+
+| Router file | Backend target | Frontend target |
+|---|---|---|
+| `configs/traefik/dynamic/structa-landing.yml` | `structa-main-backend:8074` | `structa-main-frontend:3000` |
+| `configs/traefik/dynamic/structa-dev.yml` | `structa-dev-backend:8074` | `structa-dev-frontend:3000` |
+
+## Shared services
+
+`docker-compose.nginx.yml` (under `application/tools/`) runs the `tools-proxy`
+which serves static/media content and proxies tools.structa.cloud subpaths.
+
+PostgreSQL and Redis are managed by `application/databases/`. Every service
+including Coder and Blinko connects to the single shared `postgres` container.
+
+## Required environment
+
+Copy `.env.example` to `.env` and set unique values. Database credentials live
+in `application/databases/.env`; Blinko and tool secrets are in
+`application/tools/.env`. The repo-root `.env` fills gaps.
+
+## Validation and startup
+
+```bash
+python3 application/proxy/scripts/validate-traefik-config.py
+
+# Full stack
+docker compose -f application/docker-compose.yml config -q
+docker compose -f application/docker-compose.yml up -d --build
+
+# Proxy only
+docker compose -f application/proxy/docker-compose.yml config -q
+docker compose -f application/proxy/docker-compose.yml up -d
+```
+
+## Certificate operations
+
+Traefik stores ACME state in `configs/acme.json`, which must remain mode 0600
+and is ignored by Git. Use the existing certificate scripts for backup and
+inspection. Never commit ACME state, DNS API tokens, or database passwords.
+
+## Remarks & Notes
+
+- The router/service identifiers may still contain historical Structa Landing or
+  LMS names; only the target URLs define the active Structa Main containers.
+- A running proxy cannot make an absent application stack healthy; deploy
+  `Clients/structa.cloud/docker-compose.yml` before diagnosing a 503.
+- ACME/DNS failures for unrelated configured hosts should be handled as
+  separate certificate operations.

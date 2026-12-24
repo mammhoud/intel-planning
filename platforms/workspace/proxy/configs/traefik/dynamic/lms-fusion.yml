@@ -1,0 +1,104 @@
+# =============================================================================
+# structa-lms (Structa LMS) — Traefik router config
+# =============================================================================
+# Source tree: Clients/structa.cloud
+# Containers: structa-main-backend  (Django + django-fusion, port 8074)
+#             structa-main-frontend (Astro shell, port 3000)
+# Public domain: lms.structa.cloud
+# Backend paths (/admin, /django-admin, /api, /apis/, /fragment/, /accounts/, /learning/,
+#   /profile/*) route to the backend; static/media/sites assets route to
+#   shared-proxy; everything else is served from the frontend.
+# Local development host: structa-lms.localhost (mkcert, no ACME).
+# TLS: Let's Encrypt HTTP-01 (certResolver: letsencrypt-http) for the public host.
+# =============================================================================
+
+http:
+  routers:
+    # ---- Public: lms.structa.cloud ----------------------------------------
+    structa-lms-backend-http:
+      rule: '(Host(`lms.structa.cloud`)) && (PathPrefix(`/admin`) || PathPrefix(`/django-admin`) || PathPrefix(`/api`) || PathPrefix(`/apis/`) || PathPrefix(`/fragment/`) || PathPrefix(`/accounts/`) || PathPrefix(`/learning/`) || PathPrefix(`/profile/`) || PathPrefix(`/i18n/`))'
+      entryPoints: [web]
+      middlewares: [redirect-to-https]
+      service: structa-lms-backend-service
+      priority: 200
+    structa-lms-backend-https:
+      rule: '(Host(`lms.structa.cloud`)) && (PathPrefix(`/admin`) || PathPrefix(`/django-admin`) || PathPrefix(`/api`) || PathPrefix(`/apis/`) || PathPrefix(`/fragment/`) || PathPrefix(`/accounts/`) || PathPrefix(`/learning/`) || PathPrefix(`/profile/`) || PathPrefix(`/i18n/`))'
+      entryPoints: [web-secure]
+      middlewares: [compress, csrf-headers, security-headers]
+      service: structa-lms-backend-service
+      priority: 200
+      tls:
+        certResolver: letsencrypt-http
+    structa-lms-media-public:
+      rule: '(Host(`lms.structa.cloud`)) && (PathPrefix(`/static/`) || PathPrefix(`/media/`) || PathPrefix(`/sites/`))'
+      entryPoints: [web, web-secure]
+      middlewares: [compress, security-headers]
+      service: structa-lms-media-service
+      priority: 210
+    structa-lms-site-http:
+      rule: 'Host(`lms.structa.cloud`)'
+      entryPoints: [web]
+      middlewares: [redirect-to-https]
+      service: structa-lms-frontend-service
+      priority: 100
+    structa-lms-site-https:
+      rule: 'Host(`lms.structa.cloud`)'
+      entryPoints: [web-secure]
+      middlewares: [compress, security-headers]
+      service: structa-lms-frontend-service
+      priority: 100
+      tls:
+        certResolver: letsencrypt-http
+
+    # ---- Local dev: structa-lms.localhost (mkcert, no ACME) -----------------
+    structa-lms-site-local-http:
+      rule: 'Host(`structa-lms.localhost`)'
+      entryPoints: [web]
+      middlewares: [redirect-to-https]
+      service: structa-lms-frontend-service
+      priority: 10
+
+    structa-lms-site-localhost-https:
+      rule: 'Host(`structa-lms.localhost`)'
+      entryPoints: [web-secure]
+      middlewares: [compress, csrf-headers, security-headers]
+      service: structa-lms-frontend-service
+      priority: 10
+
+    structa-lms-api-localhost:
+      rule: '(Host(`structa-lms.localhost`)) && (PathPrefix(`/api`) || PathPrefix(`/apis/`) || PathPrefix(`/fragment/`) || PathPrefix(`/accounts/`) || PathPrefix(`/admin`) || PathPrefix(`/django-admin`) || PathPrefix(`/learning/`) || PathPrefix(`/i18n/`) || PathPrefix(`/profile/`))'
+      entryPoints: [web, web-secure]
+      middlewares: [compress, csrf-headers, security-headers]
+      service: structa-lms-backend-service
+      priority: 100
+
+    structa-lms-media-local:
+      rule: '(Host(`structa-lms.localhost`)) && (PathPrefix(`/static/`) || PathPrefix(`/media/`) || PathPrefix(`/sites/`))'
+      entryPoints: [web, web-secure]
+      middlewares: [compress, security-headers]
+      service: structa-lms-media-service
+      priority: 110
+
+  services:
+    structa-lms-frontend-service:
+      loadBalancer:
+        servers:
+          - url: 'http://structa-main-frontend:3000'
+        healthCheck:
+          path: /
+          interval: 30s
+          timeout: 10s
+
+    structa-lms-backend-service:
+      loadBalancer:
+        servers:
+          - url: 'http://structa-main-backend:8074'
+        healthCheck:
+          path: /apis/pages/
+          interval: 30s
+          timeout: 10s
+
+    structa-lms-media-service:
+      loadBalancer:
+        servers:
+          - url: 'http://assets-proxy:80'
