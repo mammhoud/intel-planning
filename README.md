@@ -28,7 +28,7 @@ intel-planning report --repo-root . --output reports/portfolio.html
 intel-planning report --input analysis.json --output reports/offline.html --no-cdn
 ```
 
-The report embeds its data, styles, and JavaScript in one HTML artifact. Optional CDN assets are progressive enhancements; local graph rendering and report content do not require a running backend. See [visual reports and graph intelligence](docs/visual-reports-and-graph-intelligence.md).
+The report embeds its data, styles, and JavaScript in one HTML artifact. Optional CDN assets use Tailwind Browser v4, daisyUI v5 CSS/themes, Inter, and Chart.js; `--no-cdn` keeps the report offline-capable. FlyonUI was not selected because its official installation requires a Tailwind build and does not provide CDN support. See [visual reports and graph intelligence](docs/visual-reports-and-graph-intelligence.md).
 
 ## Why Intel Planning?
 
