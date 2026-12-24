@@ -210,3 +210,21 @@ def test_cycle_uses_graph_topology_to_order_actions_and_reject_cycles(tmp_path):
                 Action("PL-011", "unknown", depends_on=("PL-010",)),
             ],
         )
+
+
+def test_learner_records_missed_expected_lenses_as_positive_examples(tmp_path):
+    """A correct lens omitted by the old selector becomes a learnable positive label."""
+    controller = AdaptivePlanningController(tmp_path / "learning.jsonl")
+    selection = controller.select(SelectionRequest(
+        task="Fix API bug", explicit_focus=("quality",),
+    ))
+    assert "security" not in selection.focus
+    controller.record_outcome(
+        "PL-020", selection, task_success=True, rework_count=0,
+        evidence="Reviewer identified a missed security review concern",
+        reviewed=True, expected_focus=("security",),
+        expected_lenses=tuple(set(selection.lenses) | {"security"}),
+        expected_workflow=selection.workflow,
+    )
+    assert controller.learner.score("focus", "security") > 0.5
+    assert controller.learner.score("lens", "security") > 0.5
