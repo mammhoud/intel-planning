@@ -79,7 +79,7 @@ class GraphEngine:
         edges = [GraphEdge(
             source=str(item["source"]), target=str(item["target"]),
             kind=str(item.get("kind", item.get("type", "depends_on"))),
-            weight=max(0.0, float(item.get("weight", 1) or 0)),
+            weight=float(item.get("weight", 1) or 0),
             label=str(item.get("label", "")),
         ) for item in payload.get("edges", [])]
         return cls(nodes, edges)
@@ -122,10 +122,16 @@ class GraphEngine:
                 dependency_incoming[edge.target].append(edge.source)
         propagated_risk: dict[str, int] = {}
         if dag:
-            for key in reversed(order):
-                for target in outgoing[key]:
-                    downstream[key].add(target)
-                    downstream[key].update(downstream[target])
+            for key in self.nodes:
+                visited: set[str] = set()
+                pending = list(outgoing[key])
+                while pending:
+                    target = pending.pop()
+                    if target == key or target in visited:
+                        continue
+                    visited.add(target)
+                    pending.extend(outgoing[target])
+                downstream[key] = visited
             for key in order:
                 parents = dependency_incoming[key]
                 parent = max(parents, key=lambda p: critical_weight.get(p, 0), default=None)
