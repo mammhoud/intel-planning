@@ -70,8 +70,14 @@ finding; it is never silently treated as empty or healthy. See
 
 The default report uses a lightweight token-based component system with
 responsive cards, tables, filters, status pills, navigation, and print styles.
-It deliberately avoids requiring a React build or runtime: React-oriented
-component libraries such as ReUI would undermine the single-file artifact
-contract unless separately bundled. Optional CDN assets provide Inter
-typography and Chart.js doughnut rendering; the report falls back to local
-HTML/CSS/SVG bars and graph rendering when CDN access is disabled or unavailable.
+It deliberately avoids requiring a React build or runtime. When CDN assets are
+enabled, the report loads Tailwind Browser v4, daisyUI v5 CSS and themes, Inter
+typography, and Chart.js. daisyUI is used for semantic badges and filter
+controls; the report retains its own local layout and interaction logic.
+daisyUI documents a direct CDN stylesheet workflow for plain HTML and server
+rendered applications. FlyonUI was evaluated but is not selected for this
+single-file CDN mode: its official setup requires an npm/Tailwind plugin build
+and explicitly states that it does not provide CDN support. With --no-cdn,
+all external assets are omitted and local HTML/CSS/SVG rendering remains
+available. The Tailwind Browser CDN is intended for development/prototyping;
+production deployments should prefer a compiled, pinned stylesheet bundle.
