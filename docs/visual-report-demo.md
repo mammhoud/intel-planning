@@ -9,6 +9,10 @@ This committed preview is generated from the same HTML template used by the inte
 
 The report demonstrates executive KPIs, task status distribution, delivery health, adaptive-learning metrics and ledger integrity, false-positive/false-negative patterns, dependency graph and critical path, impact ranking, all five graph engines, optimization signals, searchable and filterable tasks, requirement traceability, risk and finding registers, evidence and decision logs, spec portfolio, metadata, theme switching, JSON export, and print/PDF styles.
 
+## Browser preview
+
+For a rendered browser view, use the [HTML Preview service](https://htmlpreview.github.io/?https://github.com/mammhoud/intel-planning/blob/main/examples/feature-tour-report.html). It fetches the public GitHub HTML through a third-party CORS proxy. Use this only for this public synthetic demo; do not enter secrets or private data into the preview origin. The [repository HTML file](../examples/feature-tour-report.html) remains the canonical artifact.
+
 ## Data integrity of this example
 
 Every task, requirement, risk, evidence record, adaptive metric, and graph edge is synthetic demonstration data. It is not a benchmark, production accuracy claim, or real learning-ledger record. The commit in metadata identifies the repository baseline only.
