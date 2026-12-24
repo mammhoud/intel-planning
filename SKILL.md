@@ -638,3 +638,29 @@ CLI diagnostics:
 - `intel-planning adaptive verify` validates the ledger chain without executing actions.
 
 The ledger hash chain detects accidental or unsophisticated tampering; it is not a digital signature, encryption, or a multi-writer database. Do not store secrets or raw private source in learning notes. See `docs/adaptive-learning-execution.md`.
+
+## OpenCode workflow commands and execution contract
+
+The OpenCode V2 adapter exposes focused commands that route work through this canonical skill. Commands are prompt entry points, not privileged tools.
+
+| Command | Workflow | Required output / boundary |
+|---|---|---|
+| `/intel-plan` | ANALYZE → PLAN → DESIGN | Evidence-backed requirements, profile/workflow/lens selection, REQ-to-PL map, risks, dependencies, acceptance and verification. PLAN remains source-read-only until approval. |
+| `/intel-review` | VERIFY / REVIEW | Requirement-to-code-to-test traceability, stale-evidence detection, prioritized defects and residual risk. |
+| `/intel-status` | STATUS | Current branch/spec state, completion gates, blockers, stale evidence and follow-ups. |
+| `/intel-followup` | FOLLOWUP | Evidence-linked follow-up tasks with source REQ/PL, impact, priority, trigger and measurable acceptance. |
+| `/intel-deprecations` | DEPRECATION | Audit dates, replacement mapping, dependent tasks across plans, lifecycle tags and removal evidence. Unknown dates stay unknown. |
+| `/intel-adaptive` | ADAPTIVE / LEARN | Verify the learning ledger, report labeled Focus/Lens/workflow metrics and sample floors, inspect patterns, and propose but never silently activate selector changes. |
+
+### OpenCode command operating rules
+
+1. Read the registered skill and applicable repository instructions before acting.
+2. Inspect the actual repository, branch, working tree and relevant paths. Never infer that a CLI, package, test, MCP server or command exists from documentation alone.
+3. Select workflow, planning profile, tasking profile, Focus, full Lenses, tags and role profiles from explicit choices and observed evidence. Preserve the full Lens set; Focus only prioritizes inspection.
+4. Keep ANALYZE and PLAN read-only for product source. Planning artifacts may be created only in the approved planning location and under host permissions.
+5. EXECUTE requires explicit user approval for the proposed scope. High-risk/irreversible actions require per-action approval; critical work requires explicit go/no-go. Tool permissions do not imply approval.
+6. Verify changes with actual focused tests, then relevant integration, type, lint and build checks. Record commands and results; never claim tests ran when they did not.
+7. Reconcile deprecations against source-controlled dates and dependent plans before removal. Preserve stable PL identifiers and execution status; lifecycle is a separate dimension.
+8. Treat adaptive outcomes as labels only after human/trusted-CI review with evidence and successful verification. Missing expected labels mean metrics are unavailable.
+9. Use follow-ups to close gaps, not hide release blockers. Re-run affected lenses and invalidate stale evidence after material scope or source changes.
+10. Report completed, blocked, deferred and unverified work separately. The plugin grants no permissions, executes no commands itself, and bypasses no host approval.

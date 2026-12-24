@@ -27,7 +27,7 @@ Implementation:
 |---|---|---|
 | `intel-plan` | Lowest safe profile, numbered requirements, PL tasks, tests, approval gate | Modify product source during PLAN |
 | `intel-review` | Trace requirements to implementation/test evidence; prioritize findings | Claim verified without evidence |
-| `intel-status` | Report current progress, blockers, gates, follow-ups | Treat stale files as current facts |
+| `intel-status` | Report current progress, blockers, gates, follow-ups | Treat stale files as current facts |\n| `intel-followup` | Derive traceable follow-up tasks from evidence and gaps | Hide release blockers in optional work |\n| `intel-deprecations` | Audit dates, replacements and cross-plan dependencies | Guess dates or remove without removal evidence |\n| `intel-adaptive` | Verify ledger integrity and inspect labeled metrics/patterns | Learn from unreviewed outcomes or auto-activate rules |
 
 ## 3.4 Permissions and side effects
 
@@ -63,3 +63,13 @@ Use the OpenCode V2 API from `@opencode/plugin`. Do not replace it with the V1 `
 ## 3.7 Portability to other agents
 
 The canonical `SKILL.md` can be copied into other agents' native skill locations. This does not make the OpenCode plugin itself cross-host compatible. A separate adapter is required for each host's plugin lifecycle, command registration, permissions, and packaging contract.
+
+## 3.8 Extended workflow commands
+
+The adapter additionally registers `/intel-followup`, `/intel-deprecations`, and `/intel-adaptive`. Their prompt contracts are defined in `src/prompts.ts` and share common repository-inspection, evidence, Focus/Lens, and approval rules.
+
+- Follow-up mode requires source REQ/PL links, observed evidence, impact, priority, trigger, dependencies, and measurable acceptance.
+- Deprecation mode requires authoritative dates, replacement mapping, dependent-task reconciliation, stable IDs, and removal evidence.
+- Adaptive mode verifies the ledger before reporting metrics, requires expected labels and sample floors, and never activates candidate rules without approval.
+
+These are agent instructions, not plugin-side enforcement. Host permissions and the canonical skill remain authoritative.
