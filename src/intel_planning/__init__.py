@@ -4,6 +4,8 @@ from .options import PlanOption, OptionComparison, compare_options
 from .timeline import HashChain, TimelineRecord, GENESIS_HASH
 from .evidence import snapshot_files, verify_manifest, manifest_digest
 from .memory import ProjectMemory
+from .learning import LearningEvent, OutcomeLearner
+from .execution import Action, ActionResult, ActionExecutor
 from .selector import SelectionRequest, SelectionEvidence, AttributeSelection, select_attributes, VALID_LENSES
 from .context import ContextAssembler, ContextBundle, ContextItem
 from .prompt_compiler import PromptCompiler, PromptCompilation, PromptSection, PROMPT_PROFILES
@@ -40,6 +42,7 @@ __all__ = [
     "verify_manifest",
     "manifest_digest",
     "ProjectMemory",
+    "LearningEvent", "OutcomeLearner", "Action", "ActionResult", "ActionExecutor",
     "PlanningProfile",
     "TaskingProfile",
     "PLANNING_PROFILES",
