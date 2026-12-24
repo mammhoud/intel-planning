@@ -1,56 +1,222 @@
-# Adaptive Learning and Guarded Execution
+# Adaptive Planning Controller
 
-## Learning loop
+## Purpose and boundaries
 
-Record a `LearningEvent` only after a human or trusted CI process has reviewed
-the outcome and attached a SHA-256 digest for the evidence.
+The adaptive controller connects the deterministic selector, reviewed task
+outcomes, graph/plan execution primitives, and a guarded feedback loop. It is
+not an autonomous policy learner: it measures prior decisions, proposes
+candidate selector functions, benchmarks them on a frozen labeled dataset,
+and activates a candidate only after explicit approval.
+
+## Components
+
+- **IntegrityLedger:** automatically loads a JSONL history and validates each
+  record's sequence, previous-hash link, payload hash, and schema. A corrupt
+  record fails closed. The hash chain detects accidental or unsophisticated
+  tampering; it is not a digital signature or protection against an attacker
+  who can rewrite the entire file and recompute every hash.
+- **AdaptiveOutcome:** records the PL task ID, chosen workflow, Focus, full
+  Lenses, task result, rework count, reviewed expected labels, confidence, and
+  SHA-256 evidence digest.
+- **OutcomeLearner:** reconstructs its ranking data from the verified ledger.
+  It learns a lens/focus/workflow label only when the reviewer supplied the
+  corresponding expected label. Task success alone is not treated as proof
+  that every selected lens was correct.
+- **Metrics:** computes Focus and Lens precision/recall/F1, workflow accuracy,
+  selection accuracy across available labels, rework rate, average rework,
+  and successful-task counts. Metrics are null when no labeled denominator
+  exists; the controller does not invent accuracy.
+- **Pattern detector:** groups reviewed outcomes by workflow and Focus lens.
+  It flags repeated failures, rework, or label mismatches only after the
+  configured minimum sample size. Correlation is a review signal, not proof
+  that a lens caused the failure.
+- **Benchmark gate:** compares an injected candidate selector with the active
+  selector on caller-supplied, frozen labeled benchmark cases. It reports
+  Focus F1, Lens F1, workflow accuracy, aggregate score, improvement, and
+  safety violations. A candidate must exceed the minimum improvement and
+  preserve explicit, workflow-mandatory, baseline quality/provenance, and
+  high-risk security/recovery lenses.
+- **Approval gate:** a benchmark-qualified candidate still requires an
+  explicit approve call. The active selector changes only in that controller
+  instance. Persisting and distributing custom selector code remains the
+  host application's responsibility.
+- **Execution gate:** host-provided allowlisted handlers and verifiers are
+  required. High-risk actions need approval; critical actions also need
+  explicit go/no-go. Blocked or approval-pending actions are not learned as
+  failures. Only attempted, explicitly reviewed, evidence-backed outcomes
+  enter the ledger.
+
+## Quick start
 
 ```python
-from intel_planning.learning import LearningEvent, OutcomeLearner
-learner = OutcomeLearner()
-digest = learner.evidence_digest("CI run URL + reviewed result summary")
-learner.record(LearningEvent("workflow", "BUG", True, digest))
-print(learner.recommend("workflow", ["BUG", "FEATURE"]))
+from intel_planning.adaptive import AdaptivePlanningController
+from intel_planning.selector import SelectionRequest
+
+controller = AdaptivePlanningController()  # loads and verifies existing ledger
+request = SelectionRequest(
+    task="Fix API authentication regression and add tests",
+    changed_paths=("src/auth/token.py", "tests/auth/test_token.py"),
+)
+selection = controller.select(request)
+
+print(selection.workflow)
+print(selection.focus)   # prioritized inspection subset
+print(selection.lenses)  # complete inspection set
+print(selection.evidence)
+print(controller.metrics())
+print(controller.detect_patterns())
 ```
 
-The learner uses Laplace smoothing and reports observation counts. Its score is
-a ranking signal, not a probability guarantee. Pass it explicitly to
-`select_attributes(request, learner=learner)`; reviewed feedback is used only as
-a tie-breaker between equally evidence-ranked focus lenses. Hard safety floors,
-mandatory lenses, explicit user choices, and critical-risk gates remain outside learning.
-Never train from unverified model claims, secrets, or raw private source code.
+## Record one reviewed PL task
 
-## Action execution loop
+A task outcome must have reviewer confirmation and evidence. Expected labels
+are essential to measure whether the chosen attributes were actually correct.
 
-The executor is a host-side primitive, not a shell runner. A host registers
-explicit handlers and verifiers. Unknown handlers fail closed. High/critical
-actions require approval; critical actions also require explicit go/no-go.
-Dependencies must already be verified as successful. Verification failures
-are never marked successful.
+```python
+controller.record_outcome(
+    "PL-014",
+    selection,
+    task_success=True,
+    rework_count=0,
+    evidence="Reviewed CI run URL, test report digest, and reviewer decision",
+    reviewed=True,
+    expected_focus=("security", "quality"),
+    expected_lenses=("security", "quality", "dependency", "provenance"),
+    expected_workflow="BUG",
+    note="Reviewer confirmed the required inspection areas.",
+)
+```
+
+The evidence text is hashed before persistence. Avoid storing secrets, raw
+private source code, tokens, or unnecessary personal data in the ledger.
+The default location is `.intel-planning/adaptive-learning.jsonl`.
+
+## Accuracy and rework interpretation
+
+- Focus and Lens metrics use set-based precision, recall, and F1 against
+  reviewer-supplied expected labels.
+- Workflow accuracy is exact-match accuracy against expected workflow labels.
+- Selection accuracy is the mean of whichever of those labeled metrics exist.
+- Rework rate is the fraction of reviewed task records at or above the
+  configured rework threshold.
+- Average rework is the arithmetic mean of recorded rework counts.
+- No label means no selection-accuracy claim. A successful implementation
+  without reviewed expected labels does not train the selector.
+
+## Detect recurring selection errors
+
+```python
+for pattern in controller.detect_patterns():
+    print(pattern["workflow"], pattern["focus"])
+    print(pattern["samples"], pattern["failure_or_rework_rate"])
+    print(pattern["recommendation"])
+```
+
+Patterns require at least three samples by default and a failure/rework
+rate of at least 50%. Configure the sample floor and rework threshold when
+constructing the controller.
+
+## Benchmark and approve a rule proposal
+
+A host can inject a candidate selector function. The benchmark dataset must
+be labeled, representative, frozen before comparison, and kept separate from
+the data used to invent the candidate rule.
+
+```python
+from dataclasses import replace
+from intel_planning.adaptive import BenchmarkCase
+from intel_planning.selector import select_attributes
+
+cases = [...]  # frozen, reviewed BenchmarkCase records
+
+def candidate_selector(request, learner=None):
+    baseline = select_attributes(request, learner=learner)
+    # Example only: replace this with a proposed, evidence-backed rule.
+    return replace(baseline, focus=("security", "quality"))
+
+benchmark = controller.benchmark_proposal(
+    "focus-security-quality-v2",
+    candidate_selector,
+    cases,
+    minimum_improvement=0.02,
+)
+if benchmark["eligible_for_approval"]:
+    controller.approve_proposal("focus-security-quality-v2", approved=True)
+```
+
+The candidate is rejected when it violates mandatory safeguards or does not
+exceed the baseline by the configured minimum. A benchmark result is not
+approval. The proposal callable and its activation are in-memory; the host
+must version and persist reviewed rule code/configuration separately.
+
+## Five-phase orchestration
 
 ```python
 from intel_planning.execution import Action, ActionExecutor
-executor = ActionExecutor(
-    handlers={"write-release-note": lambda: "created"},
-    verifiers={"release-note": lambda result: result == "created"},
+
+controller = AdaptivePlanningController(
+    executor=ActionExecutor(
+        handlers={"run-tests": run_tests},
+        verifiers={"PL-014": tests_passed},
+    )
 )
-result = executor.execute(Action("release-note", "write-release-note"))
-assert result.verified
+
+result = controller.run_cycle(
+    request,
+    planner=lambda selected: [
+        Action("PL-014", "run-tests", risk="high"),
+    ],
+    approvals={"PL-014": operator_approved},
+    reviewed_outcomes={
+        "PL-014": {
+            "reviewed": True,
+            "task_success": True,
+            "rework_count": 0,
+            "evidence": "Reviewed CI result and acceptance checklist",
+            "expected_focus": ("quality", "security"),
+            "expected_lenses": ("quality", "security", "dependency", "provenance"),
+            "expected_workflow": "BUG",
+        }
+    },
+)
 ```
 
-## Closed-loop workflow
+The result reports the phase sequence:
+1. **ANALYZE:** select attributes from task and repository evidence.
+2. **PLAN:** ask the trusted host planner for bounded Action objects.
+3. **EXECUTE:** invoke only registered handlers, subject to per-action approval.
+4. **VERIFY:** require the registered verifier; handler completion alone is not success.
+5. **LEARN:** record only attempted actions with explicit review and evidence.
 
-1. Discover environment and source evidence.
-2. Select attributes using deterministic rules and explicit overrides.
-3. Build a plan with measurable acceptance and verification.
-4. Request approval for gated work.
-5. Execute one bounded action through an allowlisted host handler.
-6. Verify the result and record exact evidence.
-7. Collect reviewed feedback; never infer success from tool invocation alone.
-8. Re-score candidate attributes without changing safety policy.
-9. Invalidate stale findings when source fingerprints change.
+The controller does not discover source files, author a complete plan, grant
+approval, run arbitrary shell commands, deploy, merge, publish, or mutate
+security policy. The host agent remains responsible for repository discovery,
+plan quality, handler registration, approval UX, and verifier correctness.
 
-## Non-goals
+## CLI
 
-No arbitrary shell execution, implicit filesystem writes, automatic deployment,
-merge, release, autonomous policy mutation, or bypass of human approval.
+```bash
+# Read accuracy, rework, integrity, and recurring patterns
+intel-planning adaptive status
+
+# Verify the ledger hash chain only
+intel-planning adaptive verify
+
+# Use a non-default ledger
+intel-planning adaptive status --ledger .intel-planning/team-learning.jsonl
+```
+
+The CLI is read-only. Recording outcomes and running orchestration require the
+Python API so that a trusted host can supply explicit approvals and verifiers.
+
+## Operational safeguards
+
+- Corrupt or malformed ledgers fail closed; never silently reset them.
+- Only reviewed outcomes with evidence enter the training set.
+- Evidence is stored as a digest, not as raw evidence content.
+- Explicit user choices and mandatory lenses outrank learned scores.
+- Learned scores are advisory tie-breakers, not policy authority.
+- Candidate policies are benchmarked before activation and require explicit approval.
+- Critical actions require both approval and go/no-go.
+- Failed or blocked verification is never represented as success.
+- No automatic policy deployment or privilege escalation is provided.
