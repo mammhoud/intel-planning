@@ -28,6 +28,10 @@ def test_reviewed_outcomes_round_trip_and_metrics(tmp_path):
     assert restored.ledger.verify()["valid"]
     assert metrics["reviewed_tasks"] == 1
     assert metrics["selection_accuracy"] == 1.0
+    assert metrics["focus_precision"] == 1.0
+    assert metrics["focus_recall"] == 1.0
+    assert metrics["lens_precision"] == 1.0
+    assert metrics["lens_recall"] == 1.0
     assert metrics["rework_rate"] == 0.0
     assert len(restored.learner.events) > 0
 
