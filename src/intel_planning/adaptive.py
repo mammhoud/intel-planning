@@ -312,16 +312,25 @@ class AdaptivePlanningController:
         if not rows:
             return {
                 "reviewed_tasks": 0, "selection_accuracy": None,
-                "focus_f1": None, "lens_f1": None, "workflow_accuracy": None,
-                "rework_rate": None, "average_rework": None,
+                "focus_precision": None, "focus_recall": None, "focus_f1": None,
+                "lens_precision": None, "lens_recall": None, "lens_f1": None,
+                "workflow_accuracy": None, "rework_rate": None, "average_rework": None,
             }
         focus_scores = [_set_score(row.focus, row.expected_focus)
                         for row in rows if row.expected_focus]
         lens_scores = [_set_score(row.lenses, row.expected_lenses)
                        for row in rows if row.expected_lenses]
         workflow_rows = [row for row in rows if row.expected_workflow]
-        focus_f1 = sum(x["f1"] for x in focus_scores) / len(focus_scores) if focus_scores else None
-        lens_f1 = sum(x["f1"] for x in lens_scores) / len(lens_scores) if lens_scores else None
+        def mean_score(scores: list[dict[str, float]], key: str) -> float | None:
+            """Average one set-based metric across records with reviewer labels."""
+            return sum(item[key] for item in scores) / len(scores) if scores else None
+
+        focus_precision = mean_score(focus_scores, "precision")
+        focus_recall = mean_score(focus_scores, "recall")
+        focus_f1 = mean_score(focus_scores, "f1")
+        lens_precision = mean_score(lens_scores, "precision")
+        lens_recall = mean_score(lens_scores, "recall")
+        lens_f1 = mean_score(lens_scores, "f1")
         workflow_accuracy = (
             sum(row.workflow == row.expected_workflow for row in workflow_rows) / len(workflow_rows)
             if workflow_rows else None
@@ -330,7 +339,11 @@ class AdaptivePlanningController:
         return {
             "reviewed_tasks": len(rows),
             "selection_accuracy": sum(measured) / len(measured) if measured else None,
+            "focus_precision": focus_precision,
+            "focus_recall": focus_recall,
             "focus_f1": focus_f1,
+            "lens_precision": lens_precision,
+            "lens_recall": lens_recall,
             "lens_f1": lens_f1,
             "workflow_accuracy": workflow_accuracy,
             "rework_rate": sum(row.rework_count >= self.rework_threshold for row in rows) / len(rows),
