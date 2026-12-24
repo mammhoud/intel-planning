@@ -14,7 +14,7 @@ from typing import Any, Callable, Iterable, Mapping, Sequence
 
 from .execution import Action, ActionExecutor
 from .learning import LearningEvent, OutcomeLearner
-from .selector import AttributeSelection, SelectionRequest, WORKFLOW_LENSES, select_attributes
+from .selector import AttributeSelection, SelectionRequest, VALID_LENSES, WORKFLOW_LENSES, select_attributes
 
 _GENESIS = "0" * 64
 _MANDATORY_HIGH_RISK = frozenset({"security", "recovery"})
@@ -50,19 +50,28 @@ class AdaptiveOutcome:
 
     def __post_init__(self) -> None:
         """Reject incomplete, unreviewed, or untraceable outcome records."""
-        if not self.task_id.strip() or not self.workflow.strip():
-            raise ValueError("task_id and workflow must be non-empty")
+        if (not isinstance(self.task_id, str) or not self.task_id.strip()
+                or not isinstance(self.workflow, str) or not self.workflow.strip()):
+            raise ValueError("task_id and workflow must be non-empty strings")
+        for field_name in ("focus", "lenses", "expected_focus", "expected_lenses"):
+            values = getattr(self, field_name)
+            if not isinstance(values, (tuple, list)) or any(
+                not isinstance(value, str) or value not in VALID_LENSES for value in values
+            ):
+                raise ValueError(f"{field_name} must contain only supported lens names")
         if not self.reviewed:
             raise ValueError("only explicitly reviewed outcomes may enter adaptive learning")
         if not isinstance(self.task_success, bool):
             raise ValueError("task_success must be boolean")
         if isinstance(self.rework_count, bool) or not isinstance(self.rework_count, int) or self.rework_count < 0:
             raise ValueError("rework_count must be a non-negative integer")
-        if len(self.evidence_sha256) != 64 or any(
+        if not isinstance(self.evidence_sha256, str) or len(self.evidence_sha256) != 64 or any(
             char not in "0123456789abcdef" for char in self.evidence_sha256
         ):
             raise ValueError("evidence_sha256 must be a lowercase SHA-256 digest")
-        if not 0.0 <= self.selection_confidence <= 1.0:
+        if (isinstance(self.selection_confidence, bool)
+                or not isinstance(self.selection_confidence, (int, float))
+                or not 0.0 <= self.selection_confidence <= 1.0):
             raise ValueError("selection_confidence must be between 0 and 1")
         if not isinstance(self.note, str):
             raise ValueError("note must be text")
@@ -131,6 +140,9 @@ class IntegrityLedger:
         """Append one reviewed outcome and atomically persist the verified chain."""
         if not isinstance(outcome, AdaptiveOutcome):
             raise TypeError("outcome must be an AdaptiveOutcome")
+        # Revalidate the on-disk tail before writing so external edits fail closed.
+        if self.path.exists():
+            self.load()
         previous = self._envelopes[-1]["record_hash"] if self._envelopes else _GENESIS
         body = {
             "version": 1,
@@ -255,8 +267,12 @@ class AdaptivePlanningController:
         """Persist a reviewed PL-task outcome linked to its selection and evidence."""
         if not reviewed:
             raise ValueError("outcome must be explicitly reviewed before learning")
-        if not evidence or not evidence.strip():
-            raise ValueError("review evidence must be non-empty")
+        if not isinstance(evidence, str) or not evidence.strip():
+            raise ValueError("review evidence must be non-empty text")
+        if isinstance(expected_focus, str):
+            expected_focus = (expected_focus,)
+        if isinstance(expected_lenses, str):
+            expected_lenses = (expected_lenses,)
         outcome = AdaptiveOutcome(
             task_id=task_id,
             workflow=selection.workflow,
