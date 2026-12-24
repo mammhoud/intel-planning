@@ -18,7 +18,19 @@
 
 > **Status: Beta.** Intel Planning provides a portable agent skill, an OpenCode V2 adapter, Python utilities, and repository scripts. These are separate surfaces with different runtime guarantees. Read the [release-readiness guide](docs/07-release-readiness.md) before production use.
 
-## Visual intelligence reports\n\nGenerate a single-file interactive HTML report with graph topology, critical path, impact ranking, task and requirement tables, risk registers, evidence, decisions, and spec portfolio metrics:\n\n```bash\nintel-planning report --input analysis.json --output reports/analysis.html\nintel-planning report --repo-root . --output reports/portfolio.html\nintel-planning report --input analysis.json --output reports/offline.html --no-cdn\n```\n\nThe report embeds its data, styles, and JavaScript in one HTML artifact. Optional CDN assets are progressive enhancements; local graph rendering and report content do not require a running backend. See [visual reports and graph intelligence](docs/visual-reports-and-graph-intelligence.md).\n\n## Why Intel Planning?
+## Visual intelligence reports
+
+Generate a single-file interactive HTML report with graph topology, critical path, impact ranking, task and requirement tables, risk registers, evidence, decisions, and spec portfolio metrics:
+
+```bash
+intel-planning report --input analysis.json --output reports/analysis.html
+intel-planning report --repo-root . --output reports/portfolio.html
+intel-planning report --input analysis.json --output reports/offline.html --no-cdn
+```
+
+The report embeds its data, styles, and JavaScript in one HTML artifact. Optional CDN assets are progressive enhancements; local graph rendering and report content do not require a running backend. See [visual reports and graph intelligence](docs/visual-reports-and-graph-intelligence.md).
+
+## Why Intel Planning?
 
 Engineering work often loses the thread between a request, its requirements, the files changed, the tests that prove behavior, and the follow-up decisions. Intel Planning makes those connections explicit.
 
@@ -31,7 +43,10 @@ Engineering work often loses the thread between a request, its requirements, the
 - **Result refinement:** tune generated artifacts with deterministic cleanup, configurable structural checks, and machine-readable findings before approval.
 - **Deprecation intelligence:** reconcile feature removals across plans using source-verified dates, lifecycle tags, replacement links and dependency updates.
 - **Project lens and role delegation:** inspect real manifests, toolchains and project conventions, then assign bounded file ownership to verified engineering roles and levels.
-- **Cost-aware coding prompts:** create small, evidence-backed hand-offs inspired by minimum-sufficient engineering, without removing quality or security checks.\n- **Deprecation intelligence:** reconcile feature removals across plans using source-verified dates, lifecycle tags, replacement links and dependency updates.\n- **Project lens and role delegation:** inspect real manifests, toolchains and project conventions, then assign bounded file ownership to verified engineering roles and levels.\n- **Cost-aware coding prompts:** create small, evidence-backed hand-offs inspired by minimum-sufficient engineering, without removing quality or security checks.
+- **Cost-aware coding prompts:** create small, evidence-backed hand-offs inspired by minimum-sufficient engineering, without removing quality or security checks.
+- **Deprecation intelligence:** reconcile feature removals across plans using source-verified dates, lifecycle tags, replacement links and dependency updates.
+- **Project lens and role delegation:** inspect real manifests, toolchains and project conventions, then assign bounded file ownership to verified engineering roles and levels.
+- **Cost-aware coding prompts:** create small, evidence-backed hand-offs inspired by minimum-sufficient engineering, without removing quality or security checks.
 - **Cost-aware coding prompts:** create small, evidence-backed hand-offs inspired by minimum-sufficient engineering, without removing quality or security checks.
 - **Automatic attribute selection:** infer workflow, risk, scope, profiles, lenses, and tags from task and verified repository evidence, with confidence and review gates.
 - **Recoverable context selection:** prioritize source-backed evidence, fingerprint included context, and preserve exact recovery handles for omitted records.
@@ -51,7 +66,9 @@ Engineering work often loses the thread between a request, its requirements, the
 | Workflow catalog | Reusable change-shape blocks and exit evidence | `src/intel_planning/workflow_blocks.py` |
 | Templates and examples | Repeatable planning artifacts | `spec-template/`, `examples/` |
 
-The skill also provides a deprecation lifecycle, project environment lens, role/file ownership matrix, attribute-driven workflow matrix, and bounded coding prompt contract. See [cost-efficient planning](docs/cost-efficient-planning.md), [deprecation lifecycle](references/deprecation-lifecycle.md), [project lens and roles](references/project-lens-and-roles.md), [workflow matrix](references/workflow-matrix.md), and [prompt workflow](references/prompt-ponytail.md).\n\nThe plugin does not itself execute shell commands, edit source files, create branches, or push commits. The host agent may act only through its normal tools and permissions. The `AUTO` script mode currently performs discovery, plan linting, and design generation, then stops for review. It is not end-to-end autonomous delivery.
+The skill also provides a deprecation lifecycle, project environment lens, role/file ownership matrix, attribute-driven workflow matrix, and bounded coding prompt contract. See [cost-efficient planning](docs/cost-efficient-planning.md), [deprecation lifecycle](references/deprecation-lifecycle.md), [project lens and roles](references/project-lens-and-roles.md), [workflow matrix](references/workflow-matrix.md), and [prompt workflow](references/prompt-ponytail.md).
+
+The plugin does not itself execute shell commands, edit source files, create branches, or push commits. The host agent may act only through its normal tools and permissions. The `AUTO` script mode currently performs discovery, plan linting, and design generation, then stops for review. It is not end-to-end autonomous delivery.
 The skill also provides a deprecation lifecycle, project environment lens, role/file ownership matrix, attribute-driven workflow matrix, recoverable context selection, prompt compilation, reusable workflow blocks, and benchmark contracts. See [cost-efficient planning](docs/cost-efficient-planning.md), [context intelligence](docs/context-intelligence.md), [prompt compiler](docs/prompt-compiler-and-workflow-blocks.md), [evaluation and cost](docs/evaluation-and-cost.md), [deprecation lifecycle](references/deprecation-lifecycle.md), [project lens and roles](references/project-lens-and-roles.md), [workflow matrix](references/workflow-matrix.md), and [prompt workflow](references/prompt-ponytail.md).
 The skill also provides a deprecation lifecycle, project environment lens, role/file ownership matrix, automatic workflow/lens/profile/tag selection, recoverable context selection, prompt compilation, reusable workflow blocks, and benchmark contracts. See [automatic selection](docs/automatic-selection.md), [cost-efficient planning](docs/cost-efficient-planning.md), [context intelligence](docs/context-intelligence.md), [prompt compiler](docs/prompt-compiler-and-workflow-blocks.md), [evaluation and cost](docs/evaluation-and-cost.md), [deprecation lifecycle](references/deprecation-lifecycle.md), [project lens and roles](references/project-lens-and-roles.md), [workflow matrix](references/workflow-matrix.md), and [prompt workflow](references/prompt-ponytail.md).
 
@@ -258,7 +275,8 @@ memory.remember(
 )
 
 Path(".intel-planning/project-memory.jsonl").write_text(
-    memory.to_jsonl() + "\n",
+    memory.to_jsonl() + "
+",
     encoding="utf-8",
 )
 ```
@@ -425,7 +443,8 @@ memory.remember_from_manifest(
     tags=["timeline", "integrity"],
 )
 Path(".intel-planning/project-memory.jsonl").write_text(
-    memory.to_jsonl() + "\n", encoding="utf-8"
+    memory.to_jsonl() + "
+", encoding="utf-8"
 )
 
 loaded = ProjectMemory.from_jsonl(
