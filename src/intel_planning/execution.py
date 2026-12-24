@@ -62,7 +62,7 @@ class ActionExecutor:
         try:
             output = self.handlers[action.handler]()
             verifier = self.verifiers.get(action.action_id)
-            verified = verifier(output) if verifier else action.risk in {"low", "medium"}
+            verified = verifier(output) if verifier else False
             if not verified:
                 result = ActionResult(action.action_id, "verification_failed",
                                       "handler completed but verification did not pass")
