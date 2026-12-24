@@ -87,8 +87,10 @@ controller.record_outcome(
 )
 ```
 
-The evidence text is hashed before persistence. Avoid storing secrets, raw
-private source code, tokens, or unnecessary personal data in the ledger.
+The evidence text is hashed before persistence. Each PL task has one immutable
+final reviewed outcome record; include the total rework count in that record.
+Avoid storing secrets, raw private source code, tokens, or unnecessary personal
+data in the ledger.
 The default location is `.intel-planning/adaptive-learning.jsonl`.
 
 ## Accuracy and rework interpretation
