@@ -6,6 +6,7 @@ from .evidence import snapshot_files, verify_manifest, manifest_digest
 from .memory import ProjectMemory
 from .learning import LearningEvent, OutcomeLearner
 from .execution import Action, ActionResult, ActionExecutor
+from .adaptive import AdaptiveOutcome, IntegrityLedger, BenchmarkCase, AdaptivePlanningController
 from .selector import SelectionRequest, SelectionEvidence, AttributeSelection, select_attributes, VALID_LENSES
 from .context import ContextAssembler, ContextBundle, ContextItem
 from .prompt_compiler import PromptCompiler, PromptCompilation, PromptSection, PROMPT_PROFILES
@@ -45,6 +46,7 @@ __all__ = [
     "manifest_digest",
     "ProjectMemory",
     "LearningEvent", "OutcomeLearner", "Action", "ActionResult", "ActionExecutor",
+    "AdaptiveOutcome", "IntegrityLedger", "BenchmarkCase", "AdaptivePlanningController",
     "PlanningProfile",
     "TaskingProfile",
     "PLANNING_PROFILES",
