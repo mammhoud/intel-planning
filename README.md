@@ -30,6 +30,10 @@ intel-planning report --input analysis.json --output reports/offline.html --no-c
 
 The report embeds its data, styles, and JavaScript in one HTML artifact. Optional CDN assets use Tailwind Browser v4, daisyUI v5 CSS/themes, Inter, and Chart.js; `--no-cdn` keeps the report offline-capable. FlyonUI was not selected because its official installation requires a Tailwind build and does not provide CDN support. See [visual reports and graph intelligence](docs/visual-reports-and-graph-intelligence.md).
 
+## Interactive feature tour
+
+Explore the [complete visual report demo](examples/feature-tour-report.html), its [JSON input payload](examples/feature-tour-analysis.json), and the [regeneration guide](docs/visual-report-demo.md). All example metrics and records are clearly synthetic.
+
 ## Why Intel Planning?
 
 Engineering work often loses the thread between a request, its requirements, the files changed, the tests that prove behavior, and the follow-up decisions. Intel Planning makes those connections explicit.
