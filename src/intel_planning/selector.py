@@ -310,6 +310,10 @@ def select_attributes(request: SelectionRequest, learner: OutcomeLearner | None 
             scores[lens] = scores.get(lens, 0) + 2
             reasons.setdefault(lens, []).append(f"mandatory safeguard for {risk} risk")
 
+    if len(request.explicit_focus) > 3:
+        raise ValueError("explicit_focus accepts at most three lenses")
+    if len(set(request.explicit_focus)) != len(request.explicit_focus):
+        raise ValueError("explicit_focus values must be unique")
     invalid = (set(request.explicit_lenses) | set(request.excluded_lenses) | set(request.explicit_focus)) - VALID_LENSES
     if invalid:
         raise ValueError("unknown lens: " + ", ".join(sorted(invalid)))
