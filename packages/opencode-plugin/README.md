@@ -39,9 +39,9 @@ The package can be installed through the OpenCode plugin registry after a mainta
 |---|---|
 | /intel-plan | Produce a quick, standard, or deep plan with approval gates |
 | /intel-review | Audit requirement coverage against code and tests |
-| /intel-status | Report progress, blockers, gates, and follow-ups |
+| /intel-status | Report progress, blockers, gates, and follow-ups |\n| /intel-followup | Create evidence-linked follow-up tasks and reconcile blockers |\n| /intel-deprecations | Audit lifecycle dates, replacements, and dependent tasks |\n| /intel-adaptive | Verify the learning ledger and review labeled adaptive metrics |
 
-The plugin also registers the bundled skill in OpenCode's skill registry.
+The plugin also registers the bundled skill in OpenCode's skill registry. Commands forward bounded instructions to the host agent; they do not grant permissions or execute privileged actions.
 
 ## Safety boundaries
 
