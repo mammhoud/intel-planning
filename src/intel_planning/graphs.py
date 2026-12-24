@@ -89,8 +89,9 @@ class GraphEngine:
         outgoing: dict[str, list[str]] = defaultdict(list)
         indegree = {key: 0 for key in self.nodes}
         for edge in self.edges:
-            outgoing[edge.source].append(edge.target)
-            indegree[edge.target] += 1
+            if self._matches("dependency", edge.kind):
+                outgoing[edge.source].append(edge.target)
+                indegree[edge.target] += 1
         queue = deque(sorted(key for key, degree in indegree.items() if degree == 0))
         order, layers = [], {key: 0 for key in self.nodes}
         while queue:
@@ -115,15 +116,23 @@ class GraphEngine:
         downstream = {key: set() for key in self.nodes}
         critical_weight: dict[str, float] = {}
         critical_parent: dict[str, str | None] = {}
+        dependency_incoming: dict[str, list[str]] = defaultdict(list)
+        for edge in self.edges:
+            if self._matches("dependency", edge.kind):
+                dependency_incoming[edge.target].append(edge.source)
+        propagated_risk: dict[str, int] = {}
         if dag:
             for key in reversed(order):
                 for target in outgoing[key]:
                     downstream[key].add(target)
                     downstream[key].update(downstream[target])
             for key in order:
-                parent = max(incoming[key], key=lambda p: critical_weight.get(p, 0), default=None)
+                parents = dependency_incoming[key]
+                parent = max(parents, key=lambda p: critical_weight.get(p, 0), default=None)
                 critical_parent[key] = parent
                 critical_weight[key] = (critical_weight.get(parent, 0) if parent else 0) + self.nodes[key].duration
+                own_risk = RISK_LEVELS.get(self.nodes[key].risk, 0)
+                propagated_risk[key] = max([own_risk] + [propagated_risk.get(p, 0) for p in parents])
         denom = max(1, len(self.nodes) - 1)
         metrics = []
         for key in sorted(self.nodes):
@@ -134,7 +143,9 @@ class GraphEngine:
                 "risk": node.risk, "in_degree": len(incoming[key]), "out_degree": len(outgoing[key]),
                 "degree_centrality": round((len(incoming[key]) + len(outgoing[key])) / denom, 4),
                 "downstream_impact": impact, "impact_score": round(impact / denom, 4),
-                "risk_score": RISK_LEVELS.get(node.risk, 0), "layer": layers.get(key, 0),
+                "risk_score": RISK_LEVELS.get(node.risk, 0),
+                "propagated_risk_score": propagated_risk.get(key, RISK_LEVELS.get(node.risk, 0)),
+                "layer": layers.get(key, 0),
                 "critical_path_weight": round(critical_weight.get(key, 0), 3),
                 "metadata": dict(node.metadata),
             })
