@@ -57,9 +57,7 @@ Choose analysis depth separately from task execution coordination.
 
 Automatic selection is enabled by default for new plans. It chooses workflow, planning/tasking/prompt profiles, lenses and tags from explicit user choices, task wording, changed paths and observed repository signals. It returns evidence, confidence and a review flag. It must not guess missing repository facts, assign real owners, or bypass high-risk approval gates. See docs/automatic-selection.md.
 
-The selector is deterministic rules-based guidance, not machine learning. It returns a distinct prioritized `focus` subset in addition to the complete `lenses` set. Use `OutcomeLearner` for reviewed evidence-linked feedback and `ActionExecutor` for allowlisted, approval-aware execution; neither can bypass safety policy. See docs/adaptive-learning-execution.md.
-
-The selector is deterministic rules-based guidance, not machine learning:
+The selector is deterministic rules-based guidance, not machine learning. It now returns a distinct prioritized `focus` subset in addition to the complete `lenses` set. Focus is limited to the strongest evidence-backed concerns unless the user supplies explicit focus values:
 
 ```python
 from intel_planning.profiles import recommend_profiles
@@ -76,6 +74,10 @@ Use the CLI to list profiles or initialize a spec:
 intel-planning profiles
 intel-planning init payment-validation --profile quick
 ```
+
+## Adaptive learning and guarded execution
+
+Use `OutcomeLearner` only with reviewed outcomes linked to SHA-256 evidence. It ranks candidate attributes but never changes safety policy. Use `ActionExecutor` only with explicit allowlisted host handlers and verifiers. High/critical actions require approval; critical actions also require go/no-go. No arbitrary shell execution, automatic deployment, or implicit file writes are permitted. See `docs/adaptive-learning-execution.md`.
 
 ## Evidence fingerprints and analysis freshness
 
