@@ -232,13 +232,13 @@ class AdaptivePlanningController:
         """Learn only from reviewed labels, never infer label correctness from task success."""
         events: list[LearningEvent] = []
         for item in self.ledger.records:
-            for lens in item.lenses:
+            for lens in set(item.lenses) | set(item.expected_lenses):
                 if item.expected_lenses:
                     events.append(LearningEvent(
                         "lens", lens, lens in item.expected_lenses, item.evidence_sha256,
                         f"reviewed task {item.task_id}",
                     ))
-            for lens in item.focus:
+            for lens in set(item.focus) | set(item.expected_focus):
                 if item.expected_focus:
                     events.append(LearningEvent(
                         "focus", lens, lens in item.expected_focus, item.evidence_sha256,
