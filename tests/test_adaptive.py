@@ -278,3 +278,32 @@ def test_benchmark_becomes_stale_when_reviewed_learning_history_changes(tmp_path
     )
     with pytest.raises(ValueError, match="rebenchmark"):
         controller.approve_proposal("security-focus-stale", approved=True)
+
+
+
+def test_pattern_detector_finds_repeated_missed_expected_focus(tmp_path):
+    """The detector reports false negatives, not only failures of selected lenses."""
+    controller = AdaptivePlanningController(
+        tmp_path / "learning.jsonl", min_pattern_samples=3,
+    )
+    selection = controller.select(SelectionRequest(
+        task="Fix API bug", explicit_focus=("quality",),
+    ))
+    assert "security" not in selection.focus
+    for index in range(3):
+        controller.record_outcome(
+            f"PL-MISS-{index}", selection,
+            task_success=True, rework_count=0,
+            evidence=f"reviewed missed security focus {index}",
+            reviewed=True, expected_focus=("security",),
+            expected_lenses=selection.lenses,
+            expected_workflow=selection.workflow,
+        )
+    pattern = next(
+        item for item in controller.detect_patterns()
+        if item["attribute"] == "focus" and item["value"] == "security"
+    )
+    assert pattern["pattern"] == "missed_expected_attribute"
+    assert pattern["false_negatives"] == 3
+    assert pattern["false_positives"] == 0
+    assert pattern["selection_error_rate"] == 1.0
