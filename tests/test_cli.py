@@ -141,3 +141,36 @@ def test_update_refuses_diverged(tmp_path, monkeypatch, capsys):
     result = cli.cmd_update(Namespace(skill_dir=str(skill), repo="origin"))
     assert result == 2
     assert "diverged" in capsys.readouterr().err
+
+
+def test_report_cli_generates_one_html_artifact(tmp_path):
+    """The report command writes a single HTML file from JSON input."""
+    import json
+    from argparse import Namespace
+
+    source = tmp_path / "analysis.json"
+    output = tmp_path / "reports" / "analysis.html"
+    source.write_text(json.dumps({
+        "project": {"name": "CLI Demo"},
+        "tasks": [{"id": "PL-001", "title": "Inspect", "status": "done"}],
+    }), encoding="utf-8")
+    args = Namespace(input=str(source), repo_root=str(tmp_path), output=str(output),
+                     title=None, template=None, no_cdn=True)
+    assert cli.cmd_report(args) == 0
+    content = output.read_text(encoding="utf-8")
+    assert content.startswith("<!doctype html>")
+    assert "CLI Demo" in content
+    assert "PL-001" in content
+
+
+def test_report_cli_rejects_non_object_json(tmp_path, capsys):
+    """Malformed report contracts fail with a useful CLI error."""
+    import json
+    from argparse import Namespace
+
+    source = tmp_path / "invalid.json"
+    source.write_text(json.dumps(["not", "an", "object"]), encoding="utf-8")
+    args = Namespace(input=str(source), repo_root=str(tmp_path),
+                     output=str(tmp_path / "bad.html"), title=None, template=None, no_cdn=True)
+    assert cli.cmd_report(args) == 2
+    assert "JSON object" in capsys.readouterr().err
