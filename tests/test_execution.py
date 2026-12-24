@@ -29,3 +29,11 @@ def test_dependencies_and_allowlist_fail_closed():
 def test_failed_verification_is_not_success():
     executor = ActionExecutor({"write": lambda: "written"}, {"write-file": lambda _: False})
     assert executor.execute(Action("write-file", "write")).status == "verification_failed"
+
+
+def test_low_risk_action_without_verifier_is_not_claimed_verified():
+    """Handler completion alone is not evidence that an action succeeded."""
+    executor = ActionExecutor({"write": lambda: "written"})
+    result = executor.execute(Action("write-file", "write"))
+    assert result.status == "verification_failed"
+    assert not result.verified
