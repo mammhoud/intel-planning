@@ -615,3 +615,26 @@ Selection rules:
 7. Low confidence, high/critical risk, conflicting evidence, or unknown material facts require review.
 8. Re-run selection and invalidate affected approvals/evidence whenever task scope, paths, requirements, risk, or repository facts change.
 9. Never auto-assign real agents, permissions, or file ownership without confirmed capability and approval.
+
+
+## Adaptive Planning Controller
+
+When the Python package is available, use `AdaptivePlanningController` to connect reviewed task outcomes to future Focus selection. The controller automatically loads and verifies the hash-chained JSONL ledger at `.intel-planning/adaptive-learning.jsonl`.
+
+Operational contract:
+1. Run `controller.select(SelectionRequest(...))` using only observed repository facts. Preserve the full `lenses` set; `focus` is only the prioritized inspection subset.
+2. Link each PL task to the exact selection snapshot used to plan it.
+3. Record outcomes only after explicit human/trusted-CI review and attach evidence. Provide expected Focus, Lenses, and workflow labels to measure selection accuracy. Task success alone is not a label for selection correctness.
+4. Track Focus/Lens precision, recall and F1, workflow accuracy, rework rate, and average rework. Do not report accuracy when the expected labels are missing.
+5. Inspect recurring workflow/Focus patterns only after the minimum sample floor. Treat correlation as a review signal, not proof of causation.
+6. Benchmark candidate selector functions on a frozen, labeled evaluation set. Reject any candidate that regresses the required safety lenses or fails the configured improvement threshold.
+7. Activate a qualified candidate only after explicit user/operator approval. Version and persist custom rule code/configuration in the host application.
+8. Run `ANALYZE → PLAN → EXECUTE → VERIFY → LEARN` through the controller. The planner returns bounded Action objects; only registered host handlers can execute them.
+9. Require per-action approval for high-risk/irreversible work and explicit go/no-go for critical work. Never infer approval from a successful plan or learned score.
+10. Never learn from blocked/pending actions, unreviewed outcomes, missing evidence, or handler completion without verifier success.
+
+CLI diagnostics:
+- `intel-planning adaptive status` reports ledger integrity, labeled selection metrics, rework, and patterns.
+- `intel-planning adaptive verify` validates the ledger chain without executing actions.
+
+The ledger hash chain detects accidental or unsophisticated tampering; it is not a digital signature, encryption, or a multi-writer database. Do not store secrets or raw private source in learning notes. See `docs/adaptive-learning-execution.md`.
