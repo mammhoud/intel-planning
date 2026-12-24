@@ -190,6 +190,29 @@ def cmd_run_mode(args: argparse.Namespace) -> int:
 
 
 
+def cmd_adaptive(args: argparse.Namespace) -> int:
+    """Inspect or verify the adaptive learning ledger without executing actions."""
+    from .adaptive import AdaptivePlanningController
+
+    try:
+        controller = AdaptivePlanningController(args.ledger)
+        integrity = controller.ledger.verify()
+        if args.adaptive_action == "verify":
+            print(json.dumps(integrity, indent=2))
+            return 0
+        report = {
+            "integrity": integrity,
+            "metrics": controller.metrics(),
+            "patterns": controller.detect_patterns(),
+            "learned_events": len(controller.learner.events),
+        }
+        print(json.dumps(report, indent=2, ensure_ascii=False))
+        return 0
+    except (OSError, ValueError, TypeError) as exc:
+        print(f"Adaptive ledger validation failed: {exc}", file=sys.stderr)
+        return 2
+
+
 def cmd_report(args: argparse.Namespace) -> int:
     """Generate a single-file visual analysis report."""
     from .dashboard import collect
@@ -370,6 +393,12 @@ def main() -> None:
     report.add_argument("--title")
     report.add_argument("--template", help="custom HTML template")
     report.add_argument("--no-cdn", action="store_true", help="disable optional CDN assets")
+    adaptive = sub.add_parser("adaptive", help="inspect and verify reviewed adaptive-learning history")
+    adaptive_sub = adaptive.add_subparsers(dest="adaptive_action", required=True)
+    adaptive_status = adaptive_sub.add_parser("status", help="show selection accuracy, rework, and patterns")
+    adaptive_status.add_argument("--ledger", default=".intel-planning/adaptive-learning.jsonl")
+    adaptive_verify = adaptive_sub.add_parser("verify", help="verify the learning ledger hash chain")
+    adaptive_verify.add_argument("--ledger", default=".intel-planning/adaptive-learning.jsonl")
     init = sub.add_parser("init")
     init.add_argument("slug")
     init.add_argument("--name")
@@ -417,6 +446,8 @@ def main() -> None:
         sys.exit(cmd_init(args))
     if args.command == "status":
         sys.exit(cmd_status(args))
+    if args.command == "adaptive":
+        sys.exit(cmd_adaptive(args))
     if args.command == "report":
         sys.exit(cmd_report(args))
     if args.command == "run-mode":
