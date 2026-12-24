@@ -74,7 +74,7 @@ def prepare_report(payload: Mapping[str, Any]) -> dict[str, Any]:
         "project": project, "summary": data.get("summary", {}), "tasks": tasks,
         "requirements": requirements, "risks": risks, "findings": findings,
         "evidence": evidence, "decisions": decisions, "specs": specs,
-        "engines": _records(data.get("engines")), "metrics": generated,
+        "engines": _records(data.get("engines")), "metrics": generated, "insights": insights,
         "graph": {"nodes": nodes, "edges": edges, "analysis": graph_result},
     })
     return data
