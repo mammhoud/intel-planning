@@ -212,32 +212,26 @@ class AdaptivePlanningController:
         self.learner = self._build_learner()
 
     def _build_learner(self) -> OutcomeLearner:
-        """Convert reviewed task outcomes into per-attribute learning events."""
+        """Learn only from reviewed labels, never infer label correctness from task success."""
         events: list[LearningEvent] = []
         for item in self.ledger.records:
             for lens in item.lenses:
-                accepted = (
-                    lens in item.expected_lenses
-                    if item.expected_lenses
-                    else item.task_success and item.rework_count < self.rework_threshold
-                )
-                events.append(LearningEvent("lens", lens, accepted, item.evidence_sha256,
-                                            f"reviewed task {item.task_id}"))
+                if item.expected_lenses:
+                    events.append(LearningEvent(
+                        "lens", lens, lens in item.expected_lenses, item.evidence_sha256,
+                        f"reviewed task {item.task_id}",
+                    ))
             for lens in item.focus:
-                accepted = (
-                    lens in item.expected_focus
-                    if item.expected_focus
-                    else item.task_success and item.rework_count < self.rework_threshold
-                )
-                events.append(LearningEvent("focus", lens, accepted, item.evidence_sha256,
-                                            f"reviewed task {item.task_id}"))
-            workflow_ok = (
-                item.workflow == item.expected_workflow
-                if item.expected_workflow
-                else item.task_success and item.rework_count < self.rework_threshold
-            )
-            events.append(LearningEvent("workflow", item.workflow, workflow_ok,
-                                        item.evidence_sha256, f"reviewed task {item.task_id}"))
+                if item.expected_focus:
+                    events.append(LearningEvent(
+                        "focus", lens, lens in item.expected_focus, item.evidence_sha256,
+                        f"reviewed task {item.task_id}",
+                    ))
+            if item.expected_workflow:
+                events.append(LearningEvent(
+                    "workflow", item.workflow, item.workflow == item.expected_workflow,
+                    item.evidence_sha256, f"reviewed task {item.task_id}",
+                ))
         return OutcomeLearner(events)
 
     def select(self, request: SelectionRequest) -> AttributeSelection:
@@ -444,7 +438,8 @@ class AdaptivePlanningController:
             )
             execution_results.append(asdict(result))
             review = reviewed_outcomes.get(action.action_id)
-            if review and review.get("reviewed") is True:
+            if (review and review.get("reviewed") is True
+                    and result.status in {"succeeded", "verification_failed", "failed"}):
                 learned.append(asdict(self.record_outcome(
                     action.action_id, selection,
                     task_success=result.verified and bool(review.get("task_success", True)),
