@@ -55,18 +55,26 @@ export default Plugin.define({
           });
         },
       });
-      editor.add({
-        name: "intel-status",
-        description: "Summarize planning, verification gates, blockers, and follow-ups.",
-        execute: async ({ sessionID, prompt, delivery }) => {
-          await ctx.session.prompt({
-            ...prompt,
-            sessionID,
-            text: buildCommandPrompt("status", prompt.text),
-            delivery,
-          });
-        },
-      });
+      const commands = [
+        ["intel-status", "Summarize planning, verification gates, blockers, and follow-ups.", "status"],
+        ["intel-followup", "Create evidence-linked follow-up tasks and reconcile blockers.", "followup"],
+        ["intel-deprecations", "Audit deprecation dates, replacements, and dependent tasks.", "deprecations"],
+        ["intel-adaptive", "Verify adaptive learning integrity and review labeled metrics.", "adaptive"],
+      ] as const;
+      for (const [name, description, mode] of commands) {
+        editor.add({
+          name,
+          description,
+          execute: async ({ sessionID, prompt, delivery }) => {
+            await ctx.session.prompt({
+              ...prompt,
+              sessionID,
+              text: buildCommandPrompt(mode, prompt.text),
+              delivery,
+            });
+          },
+        });
+      }
     });
   },
 });
