@@ -1,0 +1,36 @@
+"""Tests for one-file visual report generation."""
+from intel_planning.visual_report import prepare_report, render_report
+
+
+def sample():
+    return {"project": {"name": "Demo Project", "repository": "org/demo"},
+            "summary": {"description": "A report fixture"},
+            "tasks": [{"id": "PL-001", "title": "Discover", "status": "done", "duration": 2},
+                      {"id": "PL-002", "title": "Implement", "status": "in-progress",
+                       "depends_on": ["PL-001"], "risk": "medium", "duration": 3}],
+            "requirements": [{"id": "REQ-001", "title": "Traceability"}],
+            "risks": [{"id": "R-1", "severity": "medium", "title": "Schedule"}],
+            "evidence": [{"id": "EV-1", "path": "tests/test_demo.py"}]}
+
+
+def test_prepare_report_computes_metrics_and_graph():
+    result = prepare_report(sample())
+    assert result["metrics"]["tasks_total"] == 2
+    assert result["metrics"]["tasks_completed"] == 1
+    assert result["graph"]["analysis"]["critical_path"] == ["PL-001", "PL-002"]
+    assert result["graph"]["analysis"]["engine_views"]["dependency"]["edges"] == 1
+
+
+def test_report_is_a_single_html_document_with_embedded_data():
+    result = render_report(sample(), use_cdn=False)
+    assert result.startswith("<!doctype html>")
+    assert result.count("<html") == 1
+    assert "Demo Project" in result and "PL-001" in result
+    assert "__REPORT_DATA__" not in result and "__CDN_ENABLED__" not in result
+
+
+def test_report_escapes_script_termination_in_untrusted_payload():
+    payload = sample()
+    payload["summary"]["description"] = "</script><script>alert(1)</script>"
+    result = render_report(payload, use_cdn=False)
+    assert "</script><script>alert(1)</script>" not in result
