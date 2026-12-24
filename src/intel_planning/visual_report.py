@@ -132,12 +132,14 @@ def render_report(payload: Mapping[str, Any], *, title: str | None = None,
         '<link rel="preconnect" href="https://fonts.googleapis.com">'
         '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
         '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">'
+        '<link href="https://cdn.jsdelivr.net/npm/daisyui@5/daisyui.css" rel="stylesheet" type="text/css">'
+        '<link href="https://cdn.jsdelivr.net/npm/daisyui@5/themes.css" rel="stylesheet" type="text/css">'
         '<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>'
         '<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>'
     ) if use_cdn else "<!-- CDN disabled: local CSS, SVG charts, and graph renderer remain available. -->"
     cdn_body = (
-        '<script src="https://cdn.jsdelivr.net/npm/preline@5.1.0/dist/preline.js"></script>'
-    ) if use_cdn else "<!-- Preline disabled with CDN assets. -->"
+        "<!-- daisyUI is CSS-only; report interactions remain in the local report script. -->"
+    ) if use_cdn else "<!-- CDN disabled: no external component assets are loaded. -->"
     return (document.replace("__REPORT_TITLE__", html.escape(report_title, quote=True))
             .replace("__REPORT_DATA__", serialized)
             .replace("__CDN_HEAD__", cdn_head)
