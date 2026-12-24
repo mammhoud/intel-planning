@@ -1,0 +1,135 @@
+---
+import Layout from '@/layouts/Layout.astro';
+import EventCheckout from '@/components/blocks/EventCheckout.astro';
+import PageHeader from '@/components/blocks/PageHeader.astro';
+import Toast from '@/components/ui/Toast.astro';
+import { cachedSiteSettings, cachedNavigation, cachedEventDetail } from '@/lib/api';
+import type { SiteSettings, NavigationData, EventDetail, EventTicket } from '@/lib/api';
+
+export async function getStaticPaths() {
+  // In production, you would fetch the list of published events from the API
+  // For now, return empty paths - the page will render on-demand or fallback
+  return [];
+}
+
+const { slug } = Astro.params;
+
+let siteSettings: SiteSettings | undefined;
+let navData: NavigationData | undefined;
+// cachedEventDetail resolves to null when the API is unreachable at build time.
+let eventDetail: EventDetail | null | undefined;
+
+try {
+  [siteSettings, navData, eventDetail] = await Promise.all([
+    cachedSiteSettings(),
+    cachedNavigation(),
+    cachedEventDetail(String(slug)),
+  ]);
+} catch { /* use fallbacks */ }
+
+const heading = eventDetail?.title || 'Event';
+const subtitle = eventDetail?.short_description || eventDetail?.description || '';
+const tickets: EventTicket[] = eventDetail?.tickets || [];
+const authenticated = eventDetail?.authenticated || false;
+const image = eventDetail?.image || null;
+
+const eventTypeLabel = eventDetail?.event_type_label || eventDetail?.event_type || 'Workshop';
+const location = eventDetail?.location || '';
+const startDate = eventDetail?.start_date ? new Date(eventDetail.start_date).toLocaleDateString('en-US', {
+  year: 'numeric', month: 'long', day: 'numeric'
+}) : '';
+const isOnline = eventDetail?.is_online || false;
+const onlineJoinUrl = eventDetail?.online_join_url || '';
+const timezone = eventDetail?.timezone || 'UTC';
+const isFree = eventDetail?.is_free || tickets.every(t => t.is_free);
+const seatsRemaining = eventDetail?.seats_remaining;
+const capacity = eventDetail?.capacity;
+
+const primaryCta = eventDetail?.my_registration
+  ? { label: 'View registration', href: `/account/events/` }
+  : { label: 'Register', href: `/events/${slug}/#registration` };
+---
+
+<Layout
+  title={heading}
+  description={subtitle}
+  navItems={navData?.nav_items}
+  siteSettings={siteSettings}
+  pageSlug="events"
+>
+  <PageHeader
+    eyebrow="Event"
+    title={heading}
+    intro={subtitle}
+    variant="detail"
+    index="07"
+    titleL10n="hero.title"
+    introL10n="hero.subtitle"
+    primaryCta={primaryCta}
+  />
+
+  <div class="container-fusion">
+    <section class="py-12 md:py-16" aria-labelledby="event-detail-heading">
+      <div class="grid gap-8 md:grid-cols-3">
+        <div class="md:col-span-2 space-y-8">
+          {image && (
+            <figure class="op-event-detail__media">
+              <img src={image} alt={heading} loading="eager" class="w-full aspect-video object-cover rounded-lg" />
+            </figure>
+          )}
+
+          <article class="prose op-prose">
+            <h1 id="event-detail-heading" class="font-display text-3xl md:text-4xl text-op-ink">{heading}</h1>
+
+            <dl class="op-event-detail__meta grid gap-3 sm:grid-cols-2 md:grid-cols-3">
+              <dt>
+                <span class="tag-marker">Type</span>
+                <dd class="font-mono text-sm text-op-ink">{eventTypeLabel}</dd>
+              </dt>
+              <dt>
+                <span class="tag-marker">{isOnline ? 'Online' : 'Location'}</span>
+                <dd class="font-mono text-sm text-op-ink">
+                  {isOnline ? 'Online event' : location || 'TBA'}
+                </dd>
+              </dt>
+              {startDate && (
+                <dt>
+                  <span class="tag-marker">Date</span>
+                  <dd class="font-mono text-sm text-op-ink">{startDate} ({timezone})</dd>
+                </dt>
+              )}
+            </dl>
+
+            {isOnline && onlineJoinUrl && (
+              <div class="op-event-detail__online p-4 border border-op-line rounded-lg bg-op-card">
+                <p class="text-sm text-op-muted mb-2">Join link (available after registration):</p>
+                <a href={onlineJoinUrl} target="_blank" rel="noopener noreferrer" class="btn-secondary !px-4 !py-2 text-sm">
+                  Join event
+                </a>
+              </div>
+            )}
+
+            {eventDetail?.body && (
+              <div class="op-event-detail__description" set:html={eventDetail.body} />
+            )}
+
+            {eventDetail?.description && !eventDetail?.body && (
+              <p class="text-op-muted">{eventDetail.description}</p>
+            )}
+          </article>
+        </div>
+
+        <aside class="md:col-span-1">
+          <EventCheckout
+            slug={String(slug)}
+            title={heading}
+            tickets={tickets}
+            authenticated={authenticated}
+          />
+        </aside>
+      </div>
+    </section>
+  </div>
+
+  <Toast />
+</Layout>

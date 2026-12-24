@@ -1,0 +1,63 @@
+{% load static webpack_loader %}<!doctype html>
+<html lang="{{ LANGUAGE_CODE }}" dir="{% if LANGUAGE_BIDI %}rtl{% else %}ltr{% endif %}">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{% block title %}{{ app_name | default:"Custom Platforms" }}{% endblock %}</title>
+  <meta name="description" content="{% block description %}Custom Platforms — authenticated dashboard.{% endblock %}" />
+  <meta name="theme-color" content="#FCFCFA" />
+  <link rel="icon" type="image/svg+xml" href="{% static 'favicon.svg' %}" />
+  <meta name="fusion-render-first" content="true" />
+  <meta name="fusion-render-mode" content="fusion-render" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Public+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var stored = null;
+      try { stored = localStorage.getItem('fusion-theme'); } catch (e) {}
+      var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var dark = stored ? stored === 'dark' : prefersDark;
+      root.classList.remove('light', 'dark');
+      root.classList.add(dark ? 'dark' : 'light');
+    })();
+  </script>
+
+  <link rel="stylesheet" href="{% static 'css/fusion.css' %}" />
+  {% render_bundle 'landing' 'css' %}
+
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="min-h-screen bg-op-paper text-op-ink">
+  <header class="border-b border-op-line">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between items-center h-16">
+        <div class="flex-shrink-0 flex items-center">
+          <span class="font-semibold text-lg tracking-tight">{{ app_name | default:"Custom Platforms" }}</span>
+        </div>
+        <nav class="hidden md:flex space-x-8">
+          {% block nav %}{% endblock %}
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main id="page-region" class="{% block main_class %}max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8{% endblock %}">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="border-t border-op-line mt-auto pt-6">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between items-center">
+        <p class="text-sm text-op-muted">&copy; {{ now|date:"Y" }} {{ app_name | default:"Custom Platforms" }}</p>
+        {% block footer %}{% endblock %}
+      </div>
+    </div>
+  </footer>
+
+  {% block extra_body %}{% endblock %}
+</body>
+</html>

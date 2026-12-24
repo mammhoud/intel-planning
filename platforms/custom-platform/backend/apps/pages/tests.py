@@ -746,20 +746,20 @@ class LandingPagesTestCase(TestCase):
         from django.contrib.auth import get_user_model
 
         User = get_user_model()
-        user = User.objects.create_user("demo@custom-platform", "demo@custom-platform", "pass-1234")
+        user = User.objects.create_user("demo@custom-platform.com", "demo@custom-platform.com", "pass-1234")
         # Mandatory email verification — the login only passes for a verified address.
         EmailAddress.objects.create(
-            user=user, email="demo@custom-platform", verified=True, primary=True
+            user=user, email="demo@custom-platform.com", verified=True, primary=True
         )
         response = self.client.post(
             "/api/auth/browser/v1/auth/login",
-            data='{"email": "demo@custom-platform", "password": "pass-1234"}',
+            data='{"email": "demo@custom-platform.com", "password": "pass-1234"}',
             content_type="application/json",
         )
         self.assertEqual(response.status_code, 200, response.content[:300])
         payload = response.json()
         self.assertEqual(payload["status"], 200)
-        self.assertTrue(payload["data"]["user"]["email"], "demo@custom-platform")
+        self.assertTrue(payload["data"]["user"]["email"], "demo@custom-platform.com")
 
         # Session now authenticated.
         session = self.client.get("/api/auth/browser/v1/auth/session")
@@ -1336,9 +1336,9 @@ class LandingPagesTestCase(TestCase):
         from apps.content.blocks import EditionPreviewImageBlock
 
         block = EditionPreviewImageBlock()
-        valid_image = block.clean({"url": "/static/related/formints/standard-checkout.jpg", "kind": "image", "poster": "", "label": "", "alt": ""})
+        valid_image = block.clean({"url": "/static/related/operit/standard-checkout.jpg", "kind": "image", "poster": "", "label": "", "alt": ""})
         self.assertEqual(valid_image["kind"], "image")
-        self.assertEqual(block.clean({"url": "/static/related/formints/standard-walkthrough.gif", "kind": "gif", "poster": "", "label": "", "alt": ""})["kind"], "gif")
+        self.assertEqual(block.clean({"url": "/static/related/operit/standard-walkthrough.gif", "kind": "gif", "poster": "", "label": "", "alt": ""})["kind"], "gif")
         self.assertEqual(block.clean({"url": "/static/related/demo.webm", "kind": "video", "poster": "/static/related/poster.jpg", "label": "", "alt": ""})["kind"], "video")
         with self.assertRaises(ValidationError):
             block.clean({"url": "/static/related/demo.jpg", "kind": "video", "poster": "", "label": "", "alt": ""})
@@ -1358,10 +1358,10 @@ class LandingPagesTestCase(TestCase):
         # keeps verifying finder registration rather than a missing file.
         # (``standard-sale-complete.png`` was seeded but never committed, and has
         # been dropped from the seed data — see the preview-gallery tests.)
-        path = finders.find("related/formints/standard-checkout.jpg")
+        path = finders.find("related/operit/standard-checkout.jpg")
         self.assertIsNotNone(path)
         path = str(path)
-        self.assertTrue(path.endswith("/related/formints/standard-checkout.jpg"))
+        self.assertTrue(path.endswith("/related/operit/standard-checkout.jpg"))
         self.assertGreater(__import__("os").path.getsize(path), 1000)
 
     def test_advanced_architecture_blog_post_is_seeded_without_code_blocks(self):
@@ -1386,7 +1386,7 @@ class LandingPagesTestCase(TestCase):
         self.assertIn("One document, two readings", str(post.body))
         self.assertEqual(len(post.variants), 2)
         self.assertEqual(post.variants[0].value["name"], "Rendered component")
-        self.assertIn("/static/related/formints/standard-checkout.jpg", post.variants[0].value["screenshot_url"])
+        self.assertIn("/static/related/operit/standard-checkout.jpg", post.variants[0].value["screenshot_url"])
 
         snippet_section = post.snippets[0].value
         sample = snippet_section["snippets"][0]
@@ -1539,7 +1539,7 @@ class LandingPagesTestCase(TestCase):
 
         # Manage pages require an authenticated session (302 → login).
         User = get_user_model()
-        user = User.objects.create_user("manage@custom-platform", "manage@custom-platform", "pass-1234")
+        user = User.objects.create_user("manage@custom-platform.com", "manage@custom-platform.com", "pass-1234")
         self.client.force_login(user)
         for path in (
             "/accounts/password/change/",
@@ -1568,7 +1568,7 @@ class LandingPagesTestCase(TestCase):
         from django.template.loader import render_to_string
 
         User = get_user_model()
-        user = User.objects.create_user("confirm@custom-platform", "confirm@custom-platform", "pass-1234")
+        user = User.objects.create_user("confirm@custom-platform.com", "confirm@custom-platform.com", "pass-1234")
         site = SimpleNamespace(name="Custom Platforms", domain="custom-platform")
 
         email_ctx = {
@@ -1595,13 +1595,13 @@ class LandingPagesTestCase(TestCase):
 
         # A real password reset request sends a branded email (console backend → outbox).
         # Mandatory verification: the reset flow needs a confirmed address on record.
-        reset_user = User.objects.create_user("reset@custom-platform", "reset@custom-platform", "pass-1234")
+        reset_user = User.objects.create_user("reset@custom-platform.com", "reset@custom-platform.com", "pass-1234")
         EmailAddress.objects.create(
-            user=reset_user, email="reset@custom-platform", verified=True, primary=True
+            user=reset_user, email="reset@custom-platform.com", verified=True, primary=True
         )
         response = self.client.post(
             "/accounts/password/reset/",
-            {"email": "reset@custom-platform"},
+            {"email": "reset@custom-platform.com"},
         )
         self.assertEqual(response.status_code, 302)
         self.assertTrue(mail.outbox)
@@ -1614,22 +1614,22 @@ class LandingPagesTestCase(TestCase):
         # HTMX request → HTML fragment.
         response = self.client.post(
             "/api/newsletter/subscribe/",
-            data={"email": "news@custom-platform", "source": "footer"},
+            data={"email": "news@custom-platform.com", "source": "footer"},
             HTTP_HX_REQUEST="true",
         )
         self.assertEqual(response.status_code, 200)
         self.assertIn(b"Subscribed", response.content)
-        self.assertTrue(NewsletterSubscriber.objects.filter(email="news@custom-platform").exists())
+        self.assertTrue(NewsletterSubscriber.objects.filter(email="news@custom-platform.com").exists())
 
         # JSON request → JSON success; duplicate email upserts (no new row).
         response = self.client.post(
             "/api/newsletter/subscribe/",
-            data='{"email": "news@custom-platform", "source": "contact"}',
+            data='{"email": "news@custom-platform.com", "source": "contact"}',
             content_type="application/json",
         )
-        self.assertJSONEqual(response.content, {"success": True, "message": "Subscribed! We'll send updates to news@custom-platform."})
-        self.assertEqual(NewsletterSubscriber.objects.filter(email="news@custom-platform").count(), 1)
-        sub = NewsletterSubscriber.objects.get(email="news@custom-platform")
+        self.assertJSONEqual(response.content, {"success": True, "message": "Subscribed! We'll send updates to news@custom-platform.com."})
+        self.assertEqual(NewsletterSubscriber.objects.filter(email="news@custom-platform.com").count(), 1)
+        sub = NewsletterSubscriber.objects.get(email="news@custom-platform.com")
         self.assertTrue(sub.is_active)
 
         # Invalid email → 400, nothing persisted.
@@ -1846,7 +1846,7 @@ class LandingPagesTestCase(TestCase):
 
         post = BlogPostPage.objects.get(slug="why-landing-pages-as-documents")
         user = get_user_model().objects.create_user(
-            "commenter@custom-platform", "commenter@custom-platform", "pass-1234"
+            "commenter@custom-platform.com", "commenter@custom-platform.com", "pass-1234"
         )
         approved = PostComment.objects.create(
             post=post, author=user, body="A genuinely useful comment.", is_approved=True
@@ -2174,12 +2174,12 @@ class NewsletterEmailAndSyncTestCase(TestCase):
 
         from apps.content.models.newsletter import NewsletterSubscriber
 
-        response = self._subscribe("welcome@custom-platform")
+        response = self._subscribe("welcome@custom-platform.com")
         self.assertEqual(response.status_code, 200)
 
         self.assertEqual(len(mail.outbox), 1)
         message = mail.outbox[0]
-        self.assertEqual(message.to, ["welcome@custom-platform"])
+        self.assertEqual(message.to, ["welcome@custom-platform.com"])
         self.assertIn("Welcome to Custom Platforms", message.subject)
         # HTML part is the branded shell; plain part rides along.
         html = message.alternatives[0][0]
@@ -2188,7 +2188,7 @@ class NewsletterEmailAndSyncTestCase(TestCase):
         self.assertIn("conferences, the webinars and the award nights", html)
         self.assertIn("Browse the tools", html)
 
-        subscriber = NewsletterSubscriber.objects.get(email="welcome@custom-platform")
+        subscriber = NewsletterSubscriber.objects.get(email="welcome@custom-platform.com")
         self.assertIsNotNone(subscriber.welcome_sent_at)
         # No provider configured in tests → no sync stamp.
         self.assertIsNone(subscriber.provider_synced_at)
@@ -2197,8 +2197,8 @@ class NewsletterEmailAndSyncTestCase(TestCase):
         """Re-subscribing (upsert) does not re-send the welcome email."""
         from django.core import mail
 
-        self._subscribe("again@custom-platform")
-        self._subscribe("again@custom-platform", source="contact")
+        self._subscribe("again@custom-platform.com")
+        self._subscribe("again@custom-platform.com", source="contact")
         self.assertEqual(len(mail.outbox), 1)
 
     def test_broadcast_sends_to_active_subscribers_only(self):
@@ -2209,12 +2209,12 @@ class NewsletterEmailAndSyncTestCase(TestCase):
         from apps.content.services.newsletter import send_newsletter_broadcast
 
         for index, active in enumerate([True, True, False]):
-            NewsletterSubscriber.objects.create(email=f"b{index}@custom-platform", is_active=active)
+            NewsletterSubscriber.objects.create(email=f"b{index}@custom-platform.com", is_active=active)
 
         sent = send_newsletter_broadcast("Product update", "Here is the news.")
         self.assertEqual(sent, 2)
         self.assertEqual(len(mail.outbox), 2)
-        self.assertEqual({m.to[0] for m in mail.outbox}, {"b0@custom-platform", "b1@custom-platform"})
+        self.assertEqual({m.to[0] for m in mail.outbox}, {"b0@custom-platform.com", "b1@custom-platform.com"})
         html = mail.outbox[0].alternatives[0][0]
         self.assertIn("Here is the news.", html)
 
@@ -2230,7 +2230,7 @@ class NewsletterEmailAndSyncTestCase(TestCase):
         self.assertEqual(response.status_code, 302)
 
         staff = get_user_model().objects.create_user(
-            "staff@custom-platform", "staff@custom-platform", "pass-1234", is_staff=True,
+            "staff@custom-platform.com", "staff@custom-platform.com", "pass-1234", is_staff=True,
         )
         self.client.force_login(staff)
         response = self.client.get("/admin/newsletter/broadcast/")
@@ -2245,9 +2245,9 @@ class NewsletterEmailAndSyncTestCase(TestCase):
 
         from apps.content.models.newsletter import NewsletterSubscriber
 
-        NewsletterSubscriber.objects.create(email="target@custom-platform")
+        NewsletterSubscriber.objects.create(email="target@custom-platform.com")
         staff = get_user_model().objects.create_user(
-            "staff2@custom-platform", "staff2@custom-platform", "pass-1234", is_staff=True,
+            "staff2@custom-platform.com", "staff2@custom-platform.com", "pass-1234", is_staff=True,
         )
         self.client.force_login(staff)
 
@@ -2257,7 +2257,7 @@ class NewsletterEmailAndSyncTestCase(TestCase):
         )
         self.assertEqual(response.status_code, 302)
         self.assertEqual(len(mail.outbox), 1)
-        self.assertEqual(mail.outbox[0].to, ["target@custom-platform"])
+        self.assertEqual(mail.outbox[0].to, ["target@custom-platform.com"])
         self.assertIn("Here is the news.", mail.outbox[0].alternatives[0][0])
 
     def test_snippet_admin_lists_subscribers_with_broadcast_button(self):
@@ -2268,9 +2268,9 @@ class NewsletterEmailAndSyncTestCase(TestCase):
 
         from apps.content.models.newsletter import NewsletterSubscriber
 
-        NewsletterSubscriber.objects.create(email="listed@custom-platform")
+        NewsletterSubscriber.objects.create(email="listed@custom-platform.com")
         staff = get_user_model().objects.create_user(
-            "staff3@custom-platform", "staff3@custom-platform", "pass-1234", is_staff=True,
+            "staff3@custom-platform.com", "staff3@custom-platform.com", "pass-1234", is_staff=True,
         )
         # Programmatic staff users need admin access + the model's change
         # permission to reach the snippet list.
@@ -2284,7 +2284,7 @@ class NewsletterEmailAndSyncTestCase(TestCase):
         url = reverse("wagtailsnippets_content_newslettersubscriber:list")
         response = self.client.get(url)
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "listed@custom-platform")
+        self.assertContains(response, "listed@custom-platform.com")
         self.assertContains(response, "Email subscribers")
         self.assertContains(response, "/admin/newsletter/broadcast/")
 
@@ -2301,7 +2301,7 @@ class NewsletterEmailAndSyncTestCase(TestCase):
                 NEWSLETTER_MAILCHIMP_API_KEY="test-api-key",
                 NEWSLETTER_MAILCHIMP_LIST_ID="list-1",
             ):
-                response = self._subscribe("mc@custom-platform")
+                response = self._subscribe("mc@custom-platform.com")
 
         self.assertEqual(response.status_code, 200)
         mock_open.assert_called_once()
@@ -2313,15 +2313,15 @@ class NewsletterEmailAndSyncTestCase(TestCase):
         self.assertTrue(auth.startswith("Basic "))
         self.assertIn("test-api-key", base64.b64decode(auth.split(" ", 1)[1]).decode())
 
-        subscriber = NewsletterSubscriber.objects.get(email="mc@custom-platform")
+        subscriber = NewsletterSubscriber.objects.get(email="mc@custom-platform.com")
         self.assertIsNotNone(subscriber.provider_synced_at)
 
     def test_provider_sync_skipped_when_unconfigured(self):
         """Without a provider, subscribing is a no-op for sync (no network)."""
         from apps.content.models.newsletter import NewsletterSubscriber
 
-        self._subscribe("nosync@custom-platform")
-        subscriber = NewsletterSubscriber.objects.get(email="nosync@custom-platform")
+        self._subscribe("nosync@custom-platform.com")
+        subscriber = NewsletterSubscriber.objects.get(email="nosync@custom-platform.com")
         self.assertIsNone(subscriber.provider_synced_at)
 
     def test_sync_management_command_reports_when_unconfigured(self):
@@ -2342,10 +2342,10 @@ class NewsletterCampaignTestCase(TestCase):
     def setUpTestData(cls):
         from apps.content.models.newsletter import NewsletterSubscriber
 
-        cls.active_a = NewsletterSubscriber.objects.create(email="a@custom-platform")
-        cls.active_b = NewsletterSubscriber.objects.create(email="b@custom-platform")
+        cls.active_a = NewsletterSubscriber.objects.create(email="a@custom-platform.com")
+        cls.active_b = NewsletterSubscriber.objects.create(email="b@custom-platform.com")
         cls.paused = NewsletterSubscriber.objects.create(
-            email="paused@custom-platform", is_active=False
+            email="paused@custom-platform.com", is_active=False
         )
 
     def _campaign(self, **kwargs):
@@ -2369,7 +2369,7 @@ class NewsletterCampaignTestCase(TestCase):
         sent = send_campaign(campaign, force_now=True)
         self.assertEqual(sent, 2)
         self.assertEqual(len(mail.outbox), 2)
-        self.assertEqual({m.to[0] for m in mail.outbox}, {"a@custom-platform", "b@custom-platform"})
+        self.assertEqual({m.to[0] for m in mail.outbox}, {"a@custom-platform.com", "b@custom-platform.com"})
         campaign.refresh_from_db()
         self.assertIsNotNone(campaign.sent_date)
         self.assertEqual(campaign.total_recipients, 2)
@@ -2396,7 +2396,7 @@ class NewsletterCampaignTestCase(TestCase):
         campaign = self._campaign(audience_type=NewsletterCampaign.SPECIFIC)
         campaign.recipients.set([self.active_b])
         self.assertEqual(send_campaign(campaign, force_now=True), 1)
-        self.assertEqual(mail.outbox[0].to, ["b@custom-platform"])
+        self.assertEqual(mail.outbox[0].to, ["b@custom-platform.com"])
 
     def test_scheduled_campaign_is_not_due_before_its_date(self):
         from datetime import timedelta
@@ -2469,9 +2469,9 @@ class NewsletterCampaignTestCase(TestCase):
         from apps.content.services.newsletter import send_campaign_test
 
         campaign = self._campaign()
-        sent = send_campaign_test(campaign, ["qa@custom-platform"])
+        sent = send_campaign_test(campaign, ["qa@custom-platform.com"])
         self.assertEqual(sent, 1)
-        self.assertEqual(mail.outbox[0].to, ["qa@custom-platform"])
+        self.assertEqual(mail.outbox[0].to, ["qa@custom-platform.com"])
         self.assertTrue(mail.outbox[0].subject.startswith("[TEST]"))
         campaign.refresh_from_db()
         self.assertIsNone(campaign.sent_date)
@@ -2628,13 +2628,13 @@ class BlogModerationFlowTestCase(TestCase):
 
         User = get_user_model()
         cls.author = User.objects.create_user(
-            username="author@custom-platform",
-            email="author@custom-platform",
+            username="author@custom-platform.com",
+            email="author@custom-platform.com",
             password="author-pass-123",
         )
         cls.moderator = User.objects.create_user(
-            username="mod@custom-platform",
-            email="mod@custom-platform",
+            username="mod@custom-platform.com",
+            email="mod@custom-platform.com",
             password="mod-pass-123",
             is_staff=True,
         )
@@ -2824,11 +2824,11 @@ class MfaAuthTestCase(TestCase):
 
     def test_unverified_login_blocked(self):
         """Mandatory verification: an unverified email cannot log in via the API."""
-        self._create_user("unverified@custom-platform", verified=False)
+        self._create_user("unverified@custom-platform.com", verified=False)
 
         response = self.client.post(
             "/api/auth/browser/v1/auth/login",
-            data='{"email": "unverified@custom-platform", "password": "pass-1234"}',
+            data='{"email": "unverified@custom-platform.com", "password": "pass-1234"}',
             content_type="application/json",
         )
         self.assertEqual(response.status_code, 401, response.content[:300])
@@ -2850,12 +2850,12 @@ class MfaAuthTestCase(TestCase):
         """Activate TOTP from the branded page, then complete a 2FA login."""
         from allauth.mfa.models import Authenticator
 
-        user = self._create_user("totp@custom-platform")
+        user = self._create_user("totp@custom-platform.com")
         # A real login marks the session as recently authenticated, which the
         # TOTP activation view requires (force_login would bounce to reauth).
         self.client.post(
             "/accounts/login/",
-            {"login": "totp@custom-platform", "password": "pass-1234"},
+            {"login": "totp@custom-platform.com", "password": "pass-1234"},
         )
 
         # The branded activation page carries the QR + secret.
@@ -2875,7 +2875,7 @@ class MfaAuthTestCase(TestCase):
         # The next login is routed through the branded 2FA challenge.
         response = self.client.post(
             "/accounts/login/",
-            {"login": "totp@custom-platform", "password": "pass-1234"},
+            {"login": "totp@custom-platform.com", "password": "pass-1234"},
         )
         self.assertEqual(response.status_code, 302)
         self.assertEqual(response["Location"], "/accounts/2fa/authenticate/")
@@ -2897,12 +2897,12 @@ class MfaAuthTestCase(TestCase):
 
     def test_branded_mfa_manage_pages_render(self):
         """Every 2FA/passkey manage page renders in the branded auth card."""
-        user = self._create_user("mfa@custom-platform")
+        user = self._create_user("mfa@custom-platform.com")
         # A real login marks the session as recently authenticated, which the
         # WebAuthn add view requires (force_login would redirect to reauth).
         self.client.post(
             "/accounts/login/",
-            {"login": "mfa@custom-platform", "password": "pass-1234"},
+            {"login": "mfa@custom-platform.com", "password": "pass-1234"},
         )
         for path in (
             "/accounts/2fa/",
@@ -2930,10 +2930,10 @@ class MfaAuthTestCase(TestCase):
         adding keys — and the reauthenticate page renders branded."""
         from allauth.account.internal.flows.login import AUTHENTICATION_METHODS_SESSION_KEY
 
-        user = self._create_user("reauth@custom-platform")
+        user = self._create_user("reauth@custom-platform.com")
         self.client.post(
             "/accounts/login/",
-            {"login": "reauth@custom-platform", "password": "pass-1234"},
+            {"login": "reauth@custom-platform.com", "password": "pass-1234"},
         )
 
         # Activate TOTP in this session, then drop the auth record so the
@@ -2961,7 +2961,7 @@ class MfaAuthTestCase(TestCase):
         """The security-key list shows a created key with the passkey badge."""
         from allauth.mfa.models import Authenticator
 
-        user = self._create_user("keys@custom-platform")
+        user = self._create_user("keys@custom-platform.com")
         Authenticator.objects.create(
             user=user,
             type="webauthn",
@@ -3011,12 +3011,12 @@ class ContactNotificationTaskTests(TestCase):
         from plugins.workers.email_tasks import send_contact_form_notification
 
         submission = self._submission()
-        with self.settings(ADMINS=[("Site admin", "admin@custom-platform")]):
+        with self.settings(ADMINS=[("Site admin", "admin@custom-platform.com")]):
             send_contact_form_notification(submission.pk)
 
         self.assertEqual(len(mail.outbox), 1)
         message = mail.outbox[0]
-        self.assertEqual(message.to, ["admin@custom-platform"])
+        self.assertEqual(message.to, ["admin@custom-platform.com"])
         self.assertIn("New submission: Contact page", message.subject)
         self.assertIn("Nadia", message.body)
         self.assertIn("partnership", message.body)
@@ -3048,7 +3048,7 @@ class ContactNotificationTaskTests(TestCase):
             "plugins.workers.email_tasks.send_contact_form_notification.send",
             side_effect=ConnectionError("broker down"),
         ):
-            with self.settings(ADMINS=[("Site admin", "admin@custom-platform")]):
+            with self.settings(ADMINS=[("Site admin", "admin@custom-platform.com")]):
                 response = self.client.post(
                     "/fragment/contact/",
                     data='{"name": "Nadia", "email": "nadia@example.com", "message": "A sufficiently long message."}',
@@ -3057,7 +3057,7 @@ class ContactNotificationTaskTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(len(mail.outbox), 1)
-        self.assertEqual(mail.outbox[0].to, ["admin@custom-platform"])
+        self.assertEqual(mail.outbox[0].to, ["admin@custom-platform.com"])
 
 
 class AdminPanelSmokeTests(TestCase):
@@ -3068,8 +3068,8 @@ class AdminPanelSmokeTests(TestCase):
         from django.urls import reverse
 
         staff = get_user_model().objects.create_superuser(
-            "admin-smoke@custom-platform",
-            "admin-smoke@custom-platform",
+            "admin-smoke@custom-platform.com",
+            "admin-smoke@custom-platform.com",
             "pass-1234",
         )
         self.client.force_login(staff)
@@ -3129,7 +3129,7 @@ class WeeklyStatsTaskTests(TestCase):
             status="finished",
         )
         user = get_user_model().objects.create_user(
-            "tasks@custom-platform", "tasks@custom-platform", "pass-1234"
+            "tasks@custom-platform.com", "tasks@custom-platform.com", "pass-1234"
         )
         self.client.force_login(user)
         response = self.client.get("/tasks/")
@@ -3144,17 +3144,17 @@ class WeeklyStatsTaskTests(TestCase):
         from apps.content.models.newsletter import NewsletterSubscriber
         from plugins.workers.email_tasks import send_weekly_site_stats
 
-        NewsletterSubscriber.objects.create(email="weekly@custom-platform")
+        NewsletterSubscriber.objects.create(email="weekly@custom-platform.com")
         ContactSubmission.objects.create(
             form_id="landing-contact",
             page_title="Contact page",
             submitted_data={"name": "Weekly", "message": "A request."},
         )
-        with self.settings(ADMINS=[("Site admin", "stats@custom-platform")]):
+        with self.settings(ADMINS=[("Site admin", "stats@custom-platform.com")]):
             send_weekly_site_stats()
 
         self.assertEqual(len(mail.outbox), 1)
-        self.assertEqual(mail.outbox[0].to, ["stats@custom-platform"])
+        self.assertEqual(mail.outbox[0].to, ["stats@custom-platform.com"])
         self.assertIn("Weekly Stats", mail.outbox[0].subject)
         self.assertIn("New newsletter subscribers: 1", mail.outbox[0].body)
         self.assertIn("New form submissions: 1", mail.outbox[0].body)
@@ -3170,7 +3170,7 @@ class SignupEmailApprovalFlowTests(TestCase):
         from allauth.account.models import EmailAddress
         from django.core import mail
 
-        email = "signup-flow@custom-platform"
+        email = "signup-flow@custom-platform.com"
         password = "Strong-signup-2026!"
 
         response = self.client.post(
@@ -3313,7 +3313,7 @@ class NewsletterAbuseProtectionTestCase(TestCase):
         # other tests never decide this one.
         cache.clear()
 
-    def _post(self, email="abuse@custom-platform", ip="127.0.0.1", forwarded=None, **extra):
+    def _post(self, email="abuse@custom-platform.com", ip="127.0.0.1", forwarded=None, **extra):
         headers = {"REMOTE_ADDR": ip}
         if forwarded is not None:
             headers["HTTP_X_FORWARDED_FOR"] = forwarded
@@ -3331,7 +3331,7 @@ class NewsletterAbuseProtectionTestCase(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertTrue(response.json()["success"])
         self.assertFalse(
-            NewsletterSubscriber.objects.filter(email="abuse@custom-platform").exists()
+            NewsletterSubscriber.objects.filter(email="abuse@custom-platform.com").exists()
         )
 
     def test_honeypot_submission_sends_no_welcome_email(self):
@@ -3345,25 +3345,25 @@ class NewsletterAbuseProtectionTestCase(TestCase):
         from core.abuse import NEWSLETTER_SIGNUP_LIMIT
 
         for index in range(NEWSLETTER_SIGNUP_LIMIT):
-            response = self._post(email=f"burst{index}@custom-platform")
+            response = self._post(email=f"burst{index}@custom-platform.com")
             self.assertEqual(response.status_code, 200, index)
 
-        blocked = self._post(email="burst-final@custom-platform")
+        blocked = self._post(email="burst-final@custom-platform.com")
         self.assertEqual(blocked.status_code, 429)
         self.assertFalse(blocked.json()["success"])
         self.assertFalse(
-            NewsletterSubscriber.objects.filter(email="burst-final@custom-platform").exists()
+            NewsletterSubscriber.objects.filter(email="burst-final@custom-platform.com").exists()
         )
 
     def test_throttled_htmx_post_still_gets_a_fragment(self):
         from core.abuse import NEWSLETTER_SIGNUP_LIMIT
 
         for index in range(NEWSLETTER_SIGNUP_LIMIT):
-            self._post(email=f"htmx{index}@custom-platform")
+            self._post(email=f"htmx{index}@custom-platform.com")
 
         response = self.client.post(
             "/api/newsletter/subscribe/",
-            {"email": "htmx-final@custom-platform"},
+            {"email": "htmx-final@custom-platform.com"},
             HTTP_HX_REQUEST="true",
         )
         self.assertEqual(response.status_code, 200)
@@ -3373,12 +3373,12 @@ class NewsletterAbuseProtectionTestCase(TestCase):
         from core.abuse import NEWSLETTER_SIGNUP_LIMIT
 
         for index in range(NEWSLETTER_SIGNUP_LIMIT + 1):
-            self._post(email=f"ippy{index}@custom-platform", ip="10.0.0.1")
+            self._post(email=f"ippy{index}@custom-platform.com", ip="10.0.0.1")
 
         # The flooder is capped; a different address still gets through.
-        blocked = self._post(email="other-flood@custom-platform", ip="10.0.0.1")
+        blocked = self._post(email="other-flood@custom-platform.com", ip="10.0.0.1")
         self.assertEqual(blocked.status_code, 429)
-        allowed = self._post(email="someone-else@custom-platform", ip="10.0.0.2")
+        allowed = self._post(email="someone-else@custom-platform.com", ip="10.0.0.2")
         self.assertEqual(allowed.status_code, 200)
         self.assertTrue(allowed.json()["success"])
 
@@ -3412,20 +3412,20 @@ class NewsletterAbuseProtectionTestCase(TestCase):
         proxy = "172.18.0.5"
         for index in range(NEWSLETTER_SIGNUP_LIMIT):
             response = self._post(
-                email=f"proxied-a{index}@custom-platform",
+                email=f"proxied-a{index}@custom-platform.com",
                 ip=proxy,
                 forwarded="198.51.100.7",
             )
             self.assertEqual(response.status_code, 200, index)
 
         blocked = self._post(
-            email="proxied-a-final@custom-platform", ip=proxy, forwarded="198.51.100.7"
+            email="proxied-a-final@custom-platform.com", ip=proxy, forwarded="198.51.100.7"
         )
         self.assertEqual(blocked.status_code, 429)
 
         # A different visitor shares the proxy address but not the bucket.
         other = self._post(
-            email="proxied-b@custom-platform", ip=proxy, forwarded="198.51.100.8"
+            email="proxied-b@custom-platform.com", ip=proxy, forwarded="198.51.100.8"
         )
         self.assertEqual(other.status_code, 200)
         self.assertTrue(other.json()["success"])
@@ -3437,13 +3437,13 @@ class NewsletterAbuseProtectionTestCase(TestCase):
         proxy = "172.18.0.5"
         for index in range(NEWSLETTER_SIGNUP_LIMIT):
             self._post(
-                email=f"spoof{index}@custom-platform",
+                email=f"spoof{index}@custom-platform.com",
                 ip=proxy,
                 forwarded=f"203.0.113.{index + 1}, 198.51.100.7, {proxy}",
             )
 
         blocked = self._post(
-            email="spoof-final@custom-platform",
+            email="spoof-final@custom-platform.com",
             ip=proxy,
             forwarded=f"203.0.113.250, 198.51.100.7, {proxy}",
         )
@@ -3455,13 +3455,13 @@ class NewsletterAbuseProtectionTestCase(TestCase):
 
         for index in range(NEWSLETTER_SIGNUP_LIMIT):
             self._post(
-                email=f"direct{index}@custom-platform",
+                email=f"direct{index}@custom-platform.com",
                 ip="198.51.100.50",
                 forwarded=f"203.0.113.{index + 1}",
             )
 
         blocked = self._post(
-            email="direct-final@custom-platform",
+            email="direct-final@custom-platform.com",
             ip="198.51.100.50",
             forwarded="203.0.113.99",
         )

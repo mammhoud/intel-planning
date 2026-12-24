@@ -1,0 +1,291 @@
+/* ═══════════════════════════════════════════════════════════════════
+   Operit Custom Platform Research — Wagtail admin skin
+   Swiss Industrial Print on the Calm Blue/Teal palette
+
+   Loaded into every Wagtail admin page by
+   apps/pages/branding/wagtail_hooks.py::admin_css (the documented
+   `insert_global_admin_css` hook).
+
+   HOW IT WORKS
+   ------------
+   Wagtail builds its whole admin palette from HSL triplet bases:
+
+     hsl(var(--w-color-primary-hue)
+         var(--w-color-primary-saturation)
+         var(--w-color-primary-lightness))
+
+   Overriding the triplet re-skins every generated shade at once, so we
+   do that instead of fighting component selectors. The stock triplet is
+   a dark violet (254.3 50.4% 24.5%); we replace it with the site's calm
+   teal so editors and visitors see the same brand.
+
+   This file is self-contained: the admin never loads the site bundle,
+   so the --fu-* tokens are declared here with the same values as
+   assets/styles/_theme-tokens.scss and frontend/src/styles/globals.css.
+   ═══════════════════════════════════════════════════════════════════ */
+
+:root {
+  /* ── Structa tokens (mirror of _theme-tokens.scss) ─────────────── */
+  --fu-paper: 210 30% 98%;     /* #F8FAFB cool slate sheet */
+  --fu-ink: 222 16% 15%;       /* #20242C deep navy ink */
+  --fu-muted: 222 10% 45%;     /* #676E7E body grey-blue */
+  --fu-line: 213 16% 87%;      /* #D9DDE3 structural rule */
+  --fu-card: 0 0% 100%;        /* #FFFFFF surface */
+  --fu-link: 187 55% 32%;      /* #25747E calm teal */
+  --fu-link-dark: 187 48% 25%; /* #21575E teal pressed */
+  --fu-frame: 2px;
+  --fu-offset: 4px;
+  --fu-transition: 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+
+  --fu-font-display: "Archivo Black", "Arial Black", sans-serif;
+  --fu-font-sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --fu-font-mono: "IBM Plex Mono", "Courier New", monospace;
+
+  /* ── Wagtail palette, regenerated from our triplets ────────────── */
+  /* One accent: calm teal, identical to the public site's link color. */
+  --w-color-primary-hue: 187;
+  --w-color-primary-saturation: 55%;
+  --w-color-primary-lightness: 32%;
+
+  /* Secondary = deep navy ink (admin chrome, sidebar rails) */
+  --w-color-secondary-hue: 222;
+  --w-color-secondary-saturation: 16%;
+  --w-color-secondary-lightness: 15%;
+
+  /* Typography: Inter for prose, IBM Plex Mono for all telemetry */
+  --w-font-sans: var(--fu-font-sans);
+  --w-font-mono: var(--fu-font-mono);
+
+  /* Substrate: matte paper, never pure white */
+  --w-color-surface-page: hsl(var(--fu-paper));
+  --w-color-surface-header: hsl(var(--fu-card));
+  --w-color-surface-field: hsl(var(--fu-card));
+  --w-color-surface-button-default: hsl(var(--fu-paper));
+  --w-color-surface-button-outline-default: transparent;
+
+  /* Ink */
+  --w-color-text-label: hsl(var(--fu-ink));
+  --w-color-text-context: hsl(var(--fu-muted));
+  --w-color-text-meta: hsl(var(--fu-muted));
+  --w-color-text-button-outline-default: hsl(var(--fu-ink));
+
+  /* Structural rules: visible 2px carbon, not hairlines */
+  --w-color-border-furniture: hsl(var(--fu-ink));
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   DESIGN LAW — zero radius, no gradients, no translucency, no blur.
+   Scoped to the admin body so it can never leak into the public site.
+   ═══════════════════════════════════════════════════════════════════ */
+
+body.w-body,
+body.w-body *,
+body.w-body *::before,
+body.w-body *::after {
+  border-radius: 0 !important;
+}
+
+body.w-body * {
+  background-image: none !important;      /* no gradients */
+  backdrop-filter: none !important;       /* no blur */
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Square telemetry: every status dot, badge and avatar is a plate. */
+body.w-body .w-status,
+body.w-body .w-dot,
+body.w-body .w-avatar {
+  border-radius: 0 !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   CHROME — header, sidebar, breadcrumbs as ruled document furniture
+   ═══════════════════════════════════════════════════════════════════ */
+
+body.w-body .w-header {
+  border-bottom: var(--fu-frame) solid hsl(var(--fu-ink));
+  box-shadow: none !important;
+}
+
+body.w-body .w-sidebar {
+  border-right: var(--fu-frame) solid hsl(var(--fu-ink));
+  box-shadow: none !important;
+}
+
+body.w-body .w-sidebar a,
+body.w-body .w-header a {
+  font-family: var(--fu-font-mono);
+  letter-spacing: 0.06em;
+}
+
+body.w-body .w-breadcrumb {
+  border-bottom: var(--fu-frame) solid hsl(var(--fu-ink));
+  background: hsl(var(--fu-paper));
+  box-shadow: none !important;
+}
+
+/* Panels read as ruled sheets, not floating cards. */
+body.w-body .w-panel,
+body.w-body .w-panel__content,
+body.w-body section[class*="w-panel"] {
+  border: var(--fu-frame) solid hsl(var(--fu-ink));
+  box-shadow: none !important;
+  background: hsl(var(--fu-card));
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   BUTTONS — rigid 90 degree plates with a hard offset press
+   ═══════════════════════════════════════════════════════════════════ */
+
+body.w-body .button,
+body.w-body button.button,
+body.w-body .w-btn {
+  font-family: var(--fu-font-mono) !important;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  border: var(--fu-frame) solid hsl(var(--fu-ink));
+  transition: transform var(--fu-transition), box-shadow var(--fu-transition),
+    background-color var(--fu-transition), color var(--fu-transition);
+}
+
+/* Primary plate: teal fill, paper text, offset ink press. */
+body.w-body .button.button-primary,
+body.w-body .button--primary,
+body.w-body .w-btn-primary {
+  background: hsl(var(--fu-link)) !important;
+  color: hsl(var(--fu-paper)) !important;
+  border-color: hsl(var(--fu-ink)) !important;
+  box-shadow: var(--fu-offset) var(--fu-offset) 0 0 hsl(var(--fu-ink));
+}
+
+body.w-body .button.button-primary:hover,
+body.w-body .button--primary:hover,
+body.w-body .w-btn-primary:hover {
+  background: hsl(var(--fu-link-dark)) !important;
+  box-shadow: 2px 2px 0 0 hsl(var(--fu-ink));
+}
+
+/* Outline / secondary plate: paper fill, carbon frame, hover inverts. */
+body.w-body .button.button-secondary,
+body.w-body .button.button-outline,
+body.w-body .w-btn-secondary {
+  background: hsl(var(--fu-paper)) !important;
+  color: hsl(var(--fu-ink)) !important;
+  border-color: hsl(var(--fu-ink)) !important;
+  box-shadow: var(--fu-offset) var(--fu-offset) 0 0 hsl(var(--fu-ink));
+}
+
+body.w-body .button.button-secondary:hover,
+body.w-body .button.button-outline:hover {
+  background: hsl(var(--fu-ink)) !important;
+  color: hsl(var(--fu-paper)) !important;
+  box-shadow: 2px 2px 0 0 hsl(var(--fu-ink));
+}
+
+/* The mechanical press: shift into the shadow on active. */
+body.w-body .button:active,
+body.w-body .w-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: none !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   FORMS — 2px frames, teal focus, no rings or translucency
+   ═══════════════════════════════════════════════════════════════════ */
+
+body.w-body input,
+body.w-body select,
+body.w-body textarea {
+  border: var(--fu-frame) solid hsl(var(--fu-ink)) !important;
+  background: hsl(var(--fu-card)) !important;
+  box-shadow: none !important;
+}
+
+body.w-body input:focus,
+body.w-body select:focus,
+body.w-body textarea:focus {
+  border-color: hsl(var(--fu-link)) !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+body.w-body ::placeholder {
+  color: hsl(var(--fu-muted));
+}
+
+body.w-body label {
+  font-family: var(--fu-font-mono);
+  text-transform: uppercase;
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+}
+
+/* Accessible focus: 2px teal, offset, never a soft ring. */
+body.w-body :focus-visible {
+  outline: var(--fu-frame) solid hsl(var(--fu-link));
+  outline-offset: 2px;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   LOGIN SCREEN — replaces the previous inline styles and hardcoded hex
+   in templates/wagtailadmin/login.html
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* Wagtail renders the `branding_login` block inside its own <h1>; brand it
+   here instead of inlining styles on the template. */
+body.login h1 {
+  font-family: var(--fu-font-display);
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+  line-height: 1.05;
+  color: hsl(var(--fu-ink));
+}
+
+.ctc-admin-brand {
+  text-align: center;
+  margin-bottom: var(--fu-offset);
+}
+
+.ctc-admin-brand__logo {
+  display: block;
+  margin: 0 auto;
+  width: 180px;
+  height: auto;
+}
+
+.ctc-admin-brand__title {
+  font-family: var(--fu-font-display);
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+  font-size: 1.25rem;
+  line-height: 1.05;
+  margin-top: var(--fu-offset);
+  color: hsl(var(--fu-ink));
+}
+
+.ctc-admin-brand__eyebrow {
+  font-family: var(--fu-font-mono);
+  text-transform: uppercase;
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  color: hsl(var(--fu-muted));
+  margin-bottom: 0.25rem;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   Reduced motion
+   ═══════════════════════════════════════════════════════════════════ */
+
+@media (prefers-reduced-motion: reduce) {
+  body.w-body *,
+  body.w-body *::before,
+  body.w-body *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  body.w-body .button:active,
+  body.w-body .w-btn:active {
+    transform: none;
+  }
+}

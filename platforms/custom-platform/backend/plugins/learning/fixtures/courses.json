@@ -1,0 +1,356 @@
+[
+  {
+    "model": "learning.course",
+    "pk": 1,
+    "fields": {
+      "title": "Clinical Trial Design & Protocol Development",
+      "slug": "clinical-trial-design-protocol-development",
+      "short_description": "Design clear, ethical, and analysis-ready clinical trials",
+      "description": "Learn how to frame a clinical research question, select an appropriate study design, develop a defensible protocol, and plan outcomes that can produce reliable evidence. Covers trial phases, randomization, blinding, sample size, and ethical review readiness.",
+      "objectives": "Frame a clinical research question\nSelect an appropriate study design\nDevelop a defensible protocol\nPlan outcomes that produce reliable evidence",
+      "requirements": "Basic understanding of clinical research concepts\nFamiliarity with medical terminology",
+      "target_audience": "Clinical researchers, study coordinators, medical writers",
+      "price": "149.99",
+      "language": "en",
+      "difficulty": "intermediate",
+      "duration_hours": "18.0",
+      "is_published": true,
+      "is_featured": true,
+      "has_certificate": true,
+      "instructor": 1,
+      "created_at": "2026-08-08T00:00:00Z",
+      "updated_at": "2026-08-08T00:00:00Z"
+    }
+  },
+  {
+    "model": "learning.course",
+    "pk": 2,
+    "fields": {
+      "title": "Biostatistics for Clinical Research",
+      "slug": "biostatistics-clinical-research",
+      "short_description": "Use statistics confidently to interpret clinical evidence",
+      "description": "Build practical statistical reasoning for clinical studies, from descriptive summaries and uncertainty to regression, power, and transparent interpretation of results. Covers t-tests, ANOVA, chi-square, linear and logistic regression, Kaplan-Meier survival analysis, and sample-size calculation using clinical examples.",
+      "objectives": "Build practical statistical reasoning\nApply regression and power analysis\nInterpret clinical study results\nCalculate sample size",
+      "requirements": "Basic mathematics and statistics knowledge\nAccess to statistical software",
+      "target_audience": "Clinical researchers, data analysts, biostatisticians",
+      "price": "129.99",
+      "language": "en",
+      "difficulty": "intermediate",
+      "duration_hours": "22.0",
+      "is_published": true,
+      "is_featured": true,
+      "has_certificate": true,
+      "instructor": 1,
+      "created_at": "2026-08-08T00:00:00Z",
+      "updated_at": "2026-08-08T00:00:00Z"
+    }
+  },
+  {
+    "model": "learning.course",
+    "pk": 3,
+    "fields": {
+      "title": "Systematic Reviews & Evidence Synthesis",
+      "slug": "systematic-reviews-evidence-synthesis",
+      "short_description": "Plan reproducible reviews that turn literature into evidence",
+      "description": "Move from a focused research question to a reproducible search, critical appraisal, evidence table, and clear synthesis suitable for clinical decision-making. Covers PRISMA standards, risk-of-bias tools, GRADE methodology, and meta-analysis interpretation.",
+      "objectives": "Conduct reproducible literature searches\nPerform critical appraisal\nBuild evidence tables\nInterpret meta-analysis results",
+      "requirements": "Access to academic databases\nReference management software",
+      "target_audience": "Researchers, clinicians, systematic reviewers",
+      "price": "159.99",
+      "language": "en",
+      "difficulty": "advanced",
+      "duration_hours": "24.0",
+      "is_published": true,
+      "is_featured": true,
+      "has_certificate": true,
+      "instructor": 1,
+      "created_at": "2026-08-08T00:00:00Z",
+      "updated_at": "2026-08-08T00:00:00Z"
+    }
+  },
+  {
+    "model": "learning.course",
+    "pk": 4,
+    "fields": {
+      "title": "Real-World Evidence & Observational Research",
+      "slug": "real-world-evidence-observational-research",
+      "short_description": "Apply rigorous methods to real-world clinical data questions",
+      "description": "Explore methods for real-world evidence and observational research, including data quality, clinical context, confounding control, and transparent communication of findings. Covers cohort and case-control designs, propensity score methods, and sensitivity analysis.",
+      "objectives": "Design observational studies\nControl for confounding\nApply propensity score methods\nCommunicate findings transparently",
+      "requirements": "Understanding of study design fundamentals\nAccess to real-world data sources",
+      "target_audience": "Epidemiologists, health services researchers",
+      "price": "179.99",
+      "language": "en",
+      "difficulty": "advanced",
+      "duration_hours": "26.0",
+      "is_published": true,
+      "is_featured": true,
+      "has_certificate": true,
+      "instructor": 1,
+      "created_at": "2026-08-08T00:00:00Z",
+      "updated_at": "2026-08-08T00:00:00Z"
+    }
+  },
+  {
+    "model": "learning.course",
+    "pk": 5,
+    "fields": {
+      "title": "Scientific & Medical Manuscript Writing",
+      "slug": "scientific-medical-manuscript-writing",
+      "short_description": "Turn rigorous research into a clear, publishable manuscript",
+      "description": "Develop a publishable scientific manuscript from research question to discussion, using clear structure, evidence-aware language, effective tables and figures, and transparent reporting practices. Covers IMRaD structure, abstract writing, results reporting, and journal selection strategies.",
+      "objectives": "Structure a scientific manuscript\nWrite clear abstracts and results\nSelect appropriate journals\nApply transparent reporting practices",
+      "requirements": "Completed research project or draft\nFamiliarity with academic writing",
+      "target_audience": "Researchers, clinicians, academic writers",
+      "price": "119.99",
+      "language": "en",
+      "difficulty": "intermediate",
+      "duration_hours": "16.0",
+      "is_published": true,
+      "is_featured": true,
+      "has_certificate": true,
+      "instructor": 1,
+      "created_at": "2026-08-08T00:00:00Z",
+      "updated_at": "2026-08-08T00:00:00Z"
+    }
+  },
+  {
+    "model": "learning.course",
+    "pk": 6,
+    "fields": {
+      "title": "Research Ethics, GCP & Publication Integrity",
+      "slug": "research-ethics-gcp-publication-integrity",
+      "short_description": "Build trustworthy research from protocol to publication",
+      "description": "Strengthen the trustworthiness of health research through informed consent, governance, Good Clinical Practice, data stewardship, authorship, peer review, and publication integrity. Covers IRB processes, informed consent design, data privacy regulations, and responsible authorship guidelines.",
+      "objectives": "Apply Good Clinical Practice principles\nDesign informed consent processes\nNavigate IRB processes\nUphold publication integrity",
+      "requirements": "Involvement in human subjects research\nBasic understanding of research governance",
+      "target_audience": "Principal investigators, research staff, IRB members",
+      "price": "99.99",
+      "language": "en",
+      "difficulty": "beginner",
+      "duration_hours": "12.0",
+      "is_published": true,
+      "is_featured": true,
+      "has_certificate": true,
+      "instructor": 1,
+      "created_at": "2026-08-08T00:00:00Z",
+      "updated_at": "2026-08-08T00:00:00Z"
+    }
+  },
+  {
+    "model": "learning.course",
+    "pk": 7,
+    "fields": {
+      "title": "Epidemiology & Clinical Research Methods",
+      "slug": "epidemiology-clinical-research-methods",
+      "short_description": "Study designs that reveal causes and risks in health",
+      "description": "Master study designs that establish causality and quantify risk in clinical populations. Covers cohort studies, case-control designs, cross-sectional surveys, measures of association, confounding, bias, and causal inference frameworks for health research.",
+      "objectives": "Design cohort and case-control studies\nCalculate measures of association\nIdentify and control for bias\nApply causal inference frameworks",
+      "requirements": "Basic statistics knowledge\nUnderstanding of public health concepts",
+      "target_audience": "Epidemiologists, public health professionals, clinical researchers",
+      "price": "139.99",
+      "language": "en",
+      "difficulty": "intermediate",
+      "duration_hours": "20.0",
+      "is_published": true,
+      "is_featured": true,
+      "has_certificate": true,
+      "instructor": 1,
+      "created_at": "2026-08-08T00:00:00Z",
+      "updated_at": "2026-08-08T00:00:00Z"
+    }
+  },
+  {
+    "model": "learning.course",
+    "pk": 8,
+    "fields": {
+      "title": "Clinical Data Management & Research Informatics",
+      "slug": "clinical-data-management-research-informatics",
+      "short_description": "Manage clinical data with structure, quality, and reproducibility",
+      "description": "Build robust data pipelines for clinical research \u2014 from case report form design and database architecture to quality control, data cleaning, and regulatory submissions. Covers REDCap, CDISC standards, and reproducible data workflows for multi-site studies.",
+      "objectives": "Design case report forms\nBuild clinical databases\nApply data quality control\nImplement reproducible workflows",
+      "requirements": "Familiarity with data management concepts\nAccess to database tools",
+      "target_audience": "Data managers, research informaticians, clinical study staff",
+      "price": "149.99",
+      "language": "en",
+      "difficulty": "advanced",
+      "duration_hours": "20.0",
+      "is_published": true,
+      "is_featured": false,
+      "has_certificate": true,
+      "instructor": 1,
+      "created_at": "2026-08-08T00:00:00Z",
+      "updated_at": "2026-08-08T00:00:00Z"
+    }
+  },
+  {
+    "model": "learning.course",
+    "pk": 9,
+    "fields": {
+      "title": "Clinical Trial Design & Protocol Development (Catalog)",
+      "slug": "clinical-trial-design-protocol-development-catalog",
+      "specializations": [
+        6
+      ],
+      "tags": [
+        13,
+        20
+      ],
+      "description": "Learn how to frame a clinical research question, select an appropriate study design, develop a defensible protocol, and plan outcomes that can produce reliable evidence.",
+      "short_description": "Design clear, ethical, and analysis-ready clinical trials.",
+      "objectives": "Translate a clinical question into a research protocol\nChoose between common trial designs and endpoints\nPlan recruitment, bias control, and data quality\nPrepare a protocol structure suitable for review",
+      "requirements": "Basic familiarity with medical research terminology\nNo prior programming experience required",
+      "target_audience": "Clinicians, research coordinators, public-health professionals, and postgraduate researchers",
+      "price": "149.99",
+      "language": "en",
+      "is_published": true,
+      "is_featured": true,
+      "has_certificate": true,
+      "instructor": 1,
+      "created_at": "2026-08-08T00:00:00Z",
+      "updated_at": "2026-08-08T00:00:00Z"
+    }
+  },
+  {
+    "model": "learning.course",
+    "pk": 10,
+    "fields": {
+      "title": "Biostatistics for Clinical Research (Catalog)",
+      "slug": "biostatistics-clinical-research-catalog",
+      "specializations": [
+        6
+      ],
+      "tags": [
+        13,
+        15,
+        20
+      ],
+      "description": "Build practical statistical reasoning for clinical studies, from descriptive summaries and uncertainty to regression, power, and transparent interpretation of results.",
+      "short_description": "Use statistics confidently to interpret clinical evidence.",
+      "objectives": "Summarize clinical datasets with appropriate descriptive measures\nChoose and interpret common statistical tests\nUnderstand confidence intervals, effect sizes, and power\nCommunicate statistical results without overstating claims",
+      "requirements": "Comfort with percentages and basic algebra\nA clinical or research context is helpful but not required",
+      "target_audience": "Medical researchers, clinicians, data managers, and graduate students",
+      "price": "129.99",
+      "language": "en",
+      "is_published": true,
+      "is_featured": true,
+      "has_certificate": true,
+      "instructor": 1,
+      "created_at": "2026-08-08T00:00:00Z",
+      "updated_at": "2026-08-08T00:00:00Z"
+    }
+  },
+  {
+    "model": "learning.course",
+    "pk": 11,
+    "fields": {
+      "title": "Systematic Reviews & Evidence Synthesis (Catalog)",
+      "slug": "systematic-reviews-evidence-synthesis-catalog",
+      "specializations": [
+        8
+      ],
+      "tags": [
+        16,
+        19
+      ],
+      "description": "Move from a focused research question to a reproducible search, critical appraisal, evidence table, and clear synthesis suitable for clinical decision-making.",
+      "short_description": "Plan reproducible reviews that turn literature into evidence.",
+      "objectives": "Formulate answerable review questions\nBuild transparent search and screening workflows\nAssess risk of bias and certainty of evidence\nPresent a synthesis that supports responsible decisions",
+      "requirements": "Basic literature-search experience is recommended\nAccess to a reference manager is helpful",
+      "target_audience": "Systematic reviewers, librarians, clinicians, and evidence-based medicine learners",
+      "price": "159.99",
+      "language": "en",
+      "is_published": true,
+      "is_featured": true,
+      "has_certificate": true,
+      "instructor": 1,
+      "created_at": "2026-08-08T00:00:00Z",
+      "updated_at": "2026-08-08T00:00:00Z"
+    }
+  },
+  {
+    "model": "learning.course",
+    "pk": 12,
+    "fields": {
+      "title": "Real-World Evidence & Observational Research (Catalog)",
+      "slug": "real-world-evidence-observational-research-catalog",
+      "specializations": [
+        7
+      ],
+      "tags": [
+        14,
+        15,
+        20
+      ],
+      "description": "Explore methods for real-world evidence and observational research, including data quality, clinical context, confounding control, and transparent communication of findings.",
+      "short_description": "Apply rigorous methods to real-world clinical data questions.",
+      "objectives": "Identify common sources of bias in observational data\nPrepare and clean data for research analysis\nChoose appropriate study designs and analytical methods\nCommunicate limitations and risks to clinical stakeholders",
+      "requirements": "Basic familiarity with clinical research data\nFoundational clinical research knowledge is useful",
+      "target_audience": "Clinical researchers, health data analysts, and research coordinators",
+      "price": "179.99",
+      "language": "en",
+      "is_published": true,
+      "is_featured": true,
+      "has_certificate": true,
+      "instructor": 1,
+      "created_at": "2026-08-08T00:00:00Z",
+      "updated_at": "2026-08-08T00:00:00Z"
+    }
+  },
+  {
+    "model": "learning.course",
+    "pk": 13,
+    "fields": {
+      "title": "Scientific & Medical Manuscript Writing (Catalog)",
+      "slug": "scientific-medical-manuscript-writing-catalog",
+      "specializations": [
+        9
+      ],
+      "tags": [
+        17,
+        19
+      ],
+      "description": "Develop a publishable scientific manuscript from research question to discussion, using clear structure, evidence-aware language, effective tables and figures, and transparent reporting practices.",
+      "short_description": "Turn rigorous research into a clear, publishable manuscript.",
+      "objectives": "Structure an IMRaD manuscript for the intended audience\nWrite precise abstracts, results, and discussions\nUse tables and figures to clarify evidence\nApply transparent reporting practices without compromising authorship or integrity",
+      "requirements": "A research project, dataset, or manuscript idea to develop\nBasic academic writing experience",
+      "target_audience": "Medical writers, clinicians, researchers, and postgraduate students",
+      "price": "119.99",
+      "language": "en",
+      "is_published": true,
+      "is_featured": true,
+      "has_certificate": true,
+      "instructor": 1,
+      "created_at": "2026-08-08T00:00:00Z",
+      "updated_at": "2026-08-08T00:00:00Z"
+    }
+  },
+  {
+    "model": "learning.course",
+    "pk": 14,
+    "fields": {
+      "title": "Research Ethics, GCP & Publication Integrity (Catalog)",
+      "slug": "research-ethics-gcp-publication-integrity-catalog",
+      "specializations": [
+        10
+      ],
+      "tags": [
+        18,
+        19
+      ],
+      "description": "Strengthen the trustworthiness of health research through informed consent, governance, Good Clinical Practice, data stewardship, authorship, peer review, and publication integrity.",
+      "short_description": "Build trustworthy research from protocol to publication.",
+      "objectives": "Recognize core principles of human-subject research ethics\nApply Good Clinical Practice concepts to study workflows\nProtect participant data and research records\nAvoid common authorship, reporting, and publication-integrity failures",
+      "requirements": "No prerequisites\nDesigned for anyone contributing to health research",
+      "target_audience": "Clinical investigators, research teams, medical writers, students, and ethics professionals",
+      "price": "99.99",
+      "language": "en",
+      "is_published": true,
+      "is_featured": true,
+      "has_certificate": true,
+      "instructor": 1,
+      "created_at": "2026-08-08T00:00:00Z",
+      "updated_at": "2026-08-08T00:00:00Z"
+    }
+  }
+]

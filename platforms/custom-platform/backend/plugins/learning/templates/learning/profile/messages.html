@@ -1,0 +1,40 @@
+{% extends "pages/base.html" %}
+{% load i18n %}
+{% block title %}Messages · Custom Platforms{% endblock %}
+{% block content %}
+<main class="learning-surface">
+  <section class="learning-hero learning-hero--compact reg-marks">
+    <div class="container-fusion">
+      <p class="learning-kicker">[ LEARNING / MESSAGES ]</p>
+      <h1 class="learning-hero__title">Messages<br><span>your conversations.</span></h1>
+      <p class="learning-hero__intro">Messages from instructors and system notifications.</p>
+    </div>
+  </section>
+
+  {% include "learning/partials/learner_nav.html" %}
+
+  <section class="learning-sheet"><div class="container-fusion">
+    <div class="learning-section-head"><div><p class="learning-kicker">[ MESSAGES / INBOX ]</p><h2 class="learning-section-title">Messages</h2></div></div>
+
+    {% if messages %}
+      <div class="learning-progress-grid">
+        {% for message in messages %}
+        <article class="learning-progress-card">
+          <header><span class="learning-stamp">{{ message.date|date:"M d" }}</span></header>
+          <h2 class="learning-card-title">{{ message.subject }}</h2>
+          <p class="learning-card-description">{{ message.body|truncatewords:20 }}</p>
+          <p class="learning-progress-label">From: {{ message.sender }}</p>
+          {% if message.read %}<span class="learning-progress-label">READ</span>{% else %}<span class="learning-badge--live">UNREAD</span>{% endif %}
+        </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="learning-empty learning-empty--wide">
+        <p class="learning-kicker">[ MESSAGES / EMPTY ]</p>
+        <p class="learning-empty__title">No messages yet.</p>
+      </div>
+    {% endif %}
+
+  </div></section>
+</main>
+{% endblock %}

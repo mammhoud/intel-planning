@@ -1,11 +1,13 @@
 /**
  * Island: shop — the ecomm storefront island (pages/shop.astro).
  *
- * Hydrates the storefront grid + cart panel from /apis/shop/ (the Product
- * snippet catalog plus the caller's server-side cart state) and posts JSON
- * mutations to /apis/ecomm/cart/ + /apis/ecomm/checkout/. These hit the SAME
- * Cart rows the server-rendered /components/ecomm/ views mutate, so both
- * roads always agree.
+ * The catalog grid is SSR'd from the page API (``shop_items`` — the same
+ * flattening /apis/shop/ returns), so the static HTML matches the Django road.
+ * The island owns the per-user state: it hydrates the cart panel from
+ * /apis/shop/ once Alpine starts, wires the SSR cards' Add-to-cart buttons
+ * (``[data-shop-add]``) to the JSON cart API, and posts mutations to
+ * /apis/ecomm/cart/ + /apis/ecomm/checkout/. These hit the SAME Cart rows the
+ * server-rendered /components/ecomm/ views mutate, so both roads always agree.
  *
  * Event contract (see the island registry / docs/islands.md):
  *   emits   fusion:cart-changed  — after a JSON cart mutation, so the cart
@@ -24,7 +26,7 @@ export const NAVIGATED_EVENT = 'fusion:navigated';
 export const shopIsland = {
   name: 'shop',
   data: 'shopIsland',
-  description: 'Storefront grid + cart panel hydrated from /apis/shop/.',
+  description: 'Cart panel + SSR catalog wiring hydrated from /apis/shop/.',
   emits: [CART_CHANGED_EVENT],
   listens: [CART_CHANGED_EVENT, NAVIGATED_EVENT],
   register(Alpine) {
@@ -53,11 +55,17 @@ export const shopIsland = {
       email: '',
       checkingOut: false,
       lastOrder: null,
+      /** The cart panel mounts only after the first /apis/shop/ load. */
+      ready: false,
       onCartChanged: null,
       onNavigated: null,
+      onAddClick: null,
 
       async init() {
         await loadShop(this);
+        // Cart state is loaded — mount the panel (the static HTML ships
+        // without one, so the two roads agree until this point).
+        this.ready = true;
         // Another road (server-rendered cart page, badge fragment) moved the
         // cart — re-sync so the island never shows stale totals.
         this.onCartChanged = (event) => {
@@ -71,6 +79,20 @@ export const shopIsland = {
         // have changed server-side (e.g. the shop page rendered a badge).
         this.onNavigated = () => loadShop(this);
         document.body.addEventListener(NAVIGATED_EVENT, this.onNavigated);
+        // The SSR catalog cards ship without Alpine bindings — route their
+        // Add-to-cart buttons through the JSON cart API (the fetched items
+        // carry the titles the mutation messages use).
+        this.onAddClick = (event) => {
+          const target = event.target;
+          const button =
+            target instanceof Element ? target.closest('[data-shop-add]') : null;
+          if (!button || this.busy) return;
+          event.preventDefault();
+          const id = Number(button.getAttribute('data-product-id'));
+          const item = this.items.find((entry) => entry.id === id);
+          if (item) this.mutate('add', item);
+        };
+        document.body.addEventListener('click', this.onAddClick);
       },
 
       destroy() {
@@ -81,6 +103,10 @@ export const shopIsland = {
         if (this.onNavigated) {
           document.body.removeEventListener(NAVIGATED_EVENT, this.onNavigated);
           this.onNavigated = null;
+        }
+        if (this.onAddClick) {
+          document.body.removeEventListener('click', this.onAddClick);
+          this.onAddClick = null;
         }
       },
 

@@ -1,0 +1,36 @@
+{% extends "pages/base.html" %}
+{% load i18n %}
+{% block title %}Today's Sessions · Custom Platforms{% endblock %}
+{% block content %}
+<main class="learning-surface">
+  <section class="learning-hero learning-hero--compact reg-marks">
+    <div class="container-fusion">
+      <p class="learning-kicker">[ LEARNING / TODAY ]</p>
+      <h1 class="learning-hero__title">Today's Sessions<br><span>what's happening now.</span></h1>
+      <p class="learning-hero__intro">Active schedules happening today.</p>
+    </div>
+  </section>
+
+  {% include "learning/partials/learner_nav.html" %}
+
+  <section class="learning-sheet"><div class="container-fusion">
+    <div class="learning-section-head"><div><p class="learning-kicker">[ SCHEDULES / TODAY ]</p><h2 class="learning-section-title">Today's Active Sessions</h2></div></div>
+
+    {% if schedules %}
+      <div class="learning-progress-grid">
+        {% for schedule in schedules %}
+        <article class="learning-progress-card">
+          <header><span class="learning-stamp">SESSION / {{ forloop.counter|stringformat:"02d" }}</span></header>
+          <h2>{{ schedule.title|default:"Untitled Schedule" }}</h2>
+          <p>{{ schedule.start_time }} → {{ schedule.end_time }}</p>
+          <p><strong>Platform:</strong> {{ schedule.get_meeting_platform_display }}</p>
+          {% if schedule.meeting_link %}<p><a class="learning-link learning-link--arrow" href="{{ schedule.meeting_link }}">JOIN MEETING <span aria-hidden="true">&gt;&gt;</span></a></p>{% endif %}
+        </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="learning-empty learning-empty--wide"><p class="learning-kicker">[ SCHEDULES / EMPTY ]</p><p class="learning-empty__title">No sessions scheduled for today.</p></div>
+    {% endif %}
+  </div></section>
+</main>
+{% endblock %}

@@ -1,10 +1,179 @@
 ---
-/**
- * /events/ — retired.
- *
- * The events calendar was replaced by the webinar library and the service
- * ladder. The URL may still be in search results and inbound links, so it
- * answers with a permanent redirect instead of a 404.
- */
-return Astro.redirect('/webinars/', 301);
+import Layout from '@/layouts/Layout.astro';
+import EventCard from '@/components/blocks/EventCard.astro';
+import PageHeader from '@/components/blocks/PageHeader.astro';
+import Toast from '@/components/ui/Toast.astro';
+import { cachedSiteSettings, cachedNavigation, cachedPageData, cachedEventList } from '@/lib/api';
+import { EVENT_TYPE_OPTIONS, EVENT_MODE_OPTIONS } from '@/lib/event-index';
+import type { SiteSettings, NavigationData, PageData, EventSummary } from '@/lib/api';
+
+let siteSettings: SiteSettings | undefined;
+let navData: NavigationData | undefined;
+let pageData: PageData | undefined;
+let eventList: { results: EventSummary[] } | undefined;
+try {
+  [siteSettings, navData, pageData, eventList] = await Promise.all([
+    cachedSiteSettings(), cachedNavigation(), cachedPageData('events'),
+    cachedEventList({ when: 'upcoming', per_page: 12 }),
+  ]);
+} catch { /* use fallbacks */ }
+
+// The events API is the one source for the calendar: same EventSummary rows
+// the filter island re-renders, so the static list and the live list agree.
+const events: EventSummary[] = eventList?.results ?? [];
+
+const heading = pageData?.hero?.title || pageData?.title || 'Upcoming Events';
+const subtitle = pageData?.hero?.subtitle || pageData?.search_description || '';
+
+// The filter controller starts from the same option lists the selects render,
+// then adopts the backend's facet labels on the first request.
+const indexConfig = {
+  perPage: 12,
+  gridId: 'event-grid-live',
+  facets: { types: EVENT_TYPE_OPTIONS, modes: EVENT_MODE_OPTIONS },
+};
 ---
+
+<Layout
+  title={heading}
+  description={pageData?.search_description || 'Workshops, seminars, and professional events.'}
+  navItems={navData?.nav_items}
+  siteSettings={siteSettings}
+  pageData={pageData}
+  pageSlug="events"
+>
+  <PageHeader
+    eyebrow="Events"
+    title={heading}
+    intro={subtitle || 'Browse upcoming workshops, seminars, and professional events.'}
+    variant="archive"
+    index="07"
+    titleL10n="hero.title"
+    introL10n="hero.subtitle"
+    primaryCta={{ label: 'Contact us', href: '/contact/' }}
+    secondaryCta={{ label: 'All events', href: '/events/' }}
+  />
+
+  <div class="container-fusion">
+  <section class="py-20 md:py-28" x-data={`eventIndex(${JSON.stringify(indexConfig)})`} x-init="init()">
+    <!-- Filters, search and the past archive. The form works without
+         JavaScript for the server-rendered list; it upgrades in place. -->
+    <form class="fu-event-filters" role="search" @submit.prevent="applyFilters()">
+      <label class="fu-event-filters__field fu-event-filters__field--search">
+        <span class="tag-marker" data-i18n="event_search_label">Search events</span>
+        <input
+          type="search"
+          name="event_q"
+          class="fu-event-filters__input"
+          placeholder="Title, topic or city"
+          data-i18n-placeholder="event_search_placeholder"
+          x-model="q"
+        />
+      </label>
+
+      <label class="fu-event-filters__field">
+        <span class="tag-marker" data-i18n="event_filter_type">Type</span>
+        <select name="event_type" class="fu-event-filters__input" x-model="type">
+          <option value="" data-i18n="event_filter_all_types">All types</option>
+          {EVENT_TYPE_OPTIONS.map((option) => (
+            <option value={option.value}>{option.label}</option>
+          ))}
+        </select>
+      </label>
+
+      <label class="fu-event-filters__field">
+        <span class="tag-marker" data-i18n="event_filter_where">Where</span>
+        <select name="event_mode" class="fu-event-filters__input" x-model="mode">
+          <option value="" data-i18n="event_filter_all_modes">Anywhere</option>
+          {EVENT_MODE_OPTIONS.map((option) => (
+            <option value={option.value}>{option.label}</option>
+          ))}
+        </select>
+      </label>
+
+      <div class="fu-event-filters__field">
+        <span class="tag-marker" data-i18n="event_filter_when">When</span>
+        <div class="fu-event-filters__toggle" role="group" aria-label="Timeframe">
+          <button
+            type="button"
+            class="fu-event-filters__toggle-button"
+            :class="when === 'upcoming' && 'is-active'"
+            :aria-pressed="when === 'upcoming' ? 'true' : 'false'"
+            @click="setWhen('upcoming')"
+            data-i18n="event_when_upcoming"
+          >Upcoming</button>
+          <button
+            type="button"
+            class="fu-event-filters__toggle-button"
+            :class="when === 'past' && 'is-active'"
+            :aria-pressed="when === 'past' ? 'true' : 'false'"
+            @click="setWhen('past')"
+            data-i18n="event_when_past"
+          >Past</button>
+        </div>
+      </div>
+
+      <div class="fu-event-filters__actions">
+        <button type="submit" class="btn-primary !px-5 !py-2.5 text-sm" data-i18n="event_search_submit">
+          Search
+        </button>
+        <button
+          type="button"
+          class="btn-secondary !px-4 !py-2.5 text-sm"
+          x-show="isFiltered"
+          @click="reset()"
+          data-i18n="event_clear"
+        >Clear</button>
+      </div>
+    </form>
+
+    <p class="fu-event-filters__summary" aria-live="polite" x-show="loaded" x-text="summary"></p>
+    <p class="fu-event-filters__error" role="alert" x-show="error" x-text="error"></p>
+
+    <!-- Server-rendered: the upcoming list as built. -->
+    <div x-show="!loaded">
+      {events.length ? (
+        <div class="mt-14 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+          {events.map((ev, i) => (
+            <EventCard event={ev} index={i} />
+          ))}
+        </div>
+      ) : (
+        <div class="fu-event-grid__empty mt-14 border-2 border-op-line bg-op-card p-8 text-center">
+          <p class="tag-marker mb-3">calendar</p>
+          <h2 class="font-display text-2xl text-op-ink">The next event is being scheduled</h2>
+          <p class="mx-auto mt-3 max-w-xl text-op-muted">Join the mailing list or contact us for upcoming workshops, seminars, and professional events.</p>
+          <a class="btn-secondary mt-6 inline-flex" href="/contact/">Contact us</a>
+        </div>
+      )}
+    </div>
+
+    <!-- Filtered / searched / archive results. -->
+    <div
+      id="event-grid-live"
+      class="mt-14 grid gap-5 md:grid-cols-2 lg:grid-cols-3"
+      x-show="loaded"
+      aria-live="polite"
+    ></div>
+
+    <p class="fu-event-grid__empty mt-10 text-center text-op-muted" x-show="loaded && !loading && !results.length">
+      <span data-i18n="event_no_matches">No events match these filters.</span>
+      <button type="button" class="fu-event-filters__link" @click="reset()" data-i18n="event_clear">
+        Clear
+      </button>
+    </p>
+
+    <div class="mt-10 flex justify-center" x-show="loaded && page < pages">
+      <button
+        type="button"
+        class="btn-secondary"
+        :disabled="loading"
+        @click="loadMore()"
+        data-i18n="event_load_more"
+      >Load more</button>
+    </div>
+  </section>
+  </div>
+
+  <Toast />
+</Layout>

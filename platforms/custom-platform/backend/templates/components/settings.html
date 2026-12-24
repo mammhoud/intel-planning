@@ -1,0 +1,12 @@
+{% load components %}
+<div class="space-y-6">
+  <div class="bg-op-card p-6 rounded-xl border border-op-line shadow-sm">
+    <h3 class="text-lg font-semibold text-op-ink mb-4">Account Settings</h3>
+    {% if user %}
+    <p><strong>Username:</strong> {{ user.username }}</p>
+    <p><strong>Email:</strong> {{ user.email }}</p>
+    {% else %}
+    <p class="text-op-muted">No user data available.</p>
+    {% endif %}
+  </div>
+</div>

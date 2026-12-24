@@ -10,6 +10,7 @@ the same structure:
 This module re-exports every public model so the old flat import
 (``from plugins.learning.models import Course``) keeps resolving unchanged.
 """
+from .caching import CourseCachingMixin
 from .certificate import Certificate
 from .courses import (
     Course,
@@ -25,12 +26,15 @@ from .courses import (
     Specialization,
 )
 from .enrollment import Enrollment
+from .payments import PaymentRefund, PaymentTransaction, PaymentWebhookLog
 from .quiz import Quiz, QuizAnswer, QuizAttempt, QuizChoice, QuizQuestion
 from .review import Review
+from .schedule import Classes, Schedule
 from .wishlist import Wishlist
 
 __all__ = [
     "Course",
+    "CourseCachingMixin",
     "CourseEnrollmentLead",
     "CourseSnippetViewSet",
     "CourseTranslation",
@@ -42,6 +46,9 @@ __all__ = [
     "ModuleProgress",
     "Specialization",
     "Enrollment",
+    "PaymentTransaction",
+    "PaymentRefund",
+    "PaymentWebhookLog",
     "Certificate",
     "Quiz",
     "QuizAnswer",
@@ -49,5 +56,7 @@ __all__ = [
     "QuizChoice",
     "QuizQuestion",
     "Review",
+    "Schedule",
+    "Classes",
     "Wishlist",
 ]

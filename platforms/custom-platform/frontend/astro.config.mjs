@@ -56,8 +56,11 @@ export default defineConfig({
         '@assets/static': new URL('../assets/static', import.meta.url).pathname,
         // Shared fusion-js modular TS bundles (htmx wrapper, SSE, fragments,
         // scroll reveal, theme) — consumed via src/fusion/* project bindings.
+        // django-fusion lives in the workspace `projects/libs` submodule tree
+        // (projects/.gitmodules → libs/django-fusion); from frontend/ that is
+        // ../../../projects/libs/django-fusion.
         '@fusion': fileURLToPath(
-          new URL('../../../libs/django-fusion/js/fusion-js/src', import.meta.url),
+          new URL('../../../projects/libs/django-fusion/js/fusion-js/src', import.meta.url),
         ),
         // Shared django-fusion TEMPLATES — the single source of truth for
         // cross-road UI partials (brand_modal.html etc.). Imported raw
@@ -66,7 +69,7 @@ export default defineConfig({
         // tags ({%% %}) would be emitted literally here, so these partials
         // must stay tag-free (HTML comments only).
         '@fusion-templates': fileURLToPath(
-          new URL('../../../libs/django-fusion/src/django_fusion/templates', import.meta.url),
+          new URL('../../../projects/libs/django-fusion/src/django_fusion/templates', import.meta.url),
         ),
       },
     },

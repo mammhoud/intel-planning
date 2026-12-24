@@ -1,0 +1,61 @@
+---
+import Layout from '@/layouts/Layout.astro';
+import Hero from '@/components/blocks/Hero.astro';
+import HtmxBootstrap from '@/components/HtmxBootstrap.astro';
+import { cachedSiteSettings, cachedNavigation } from '@/lib/api';
+import type { SiteSettings, NavigationData } from '@/lib/api';
+
+let siteSettings: SiteSettings | undefined;
+let navData: NavigationData | undefined;
+try {
+  [siteSettings, navData] = await Promise.all([
+    cachedSiteSettings(),
+    cachedNavigation(Astro.url.pathname),
+  ]);
+} catch {
+  // Graceful fallback
+}
+
+const settingsTabs = [
+  { id: 'account', title: 'Account Information', icon: 'user' },
+  { id: 'privacy', title: 'Privacy Settings', icon: 'shield' },
+  { id: 'notifications', title: 'Notification Preferences', icon: 'bell' },
+  { id: 'security', title: 'Security Settings', icon: 'lock' },
+  { id: 'preferences', title: 'Preferences', icon: 'sliders-h' },
+  { id: 'billing', title: 'Billing & Subscription', icon: 'credit-card' },
+];
+---
+
+<Layout
+  title="Account Settings · Custom Platforms"
+  description="Manage your account settings, privacy, notifications, security, and preferences."
+  navItems={navData?.nav_items}
+  siteSettings={siteSettings}
+  pageSlug="learning-settings"
+>
+  <Hero
+    eyebrow="[ LEARNING / SETTINGS ]"
+    heading="Account Settings"
+    accent="manage your profile."
+    intro="Update personal information, privacy, notifications, security, and preferences."
+  />
+
+  <section id="settings" class="doc-sheet bg-op-surface py-20 md:py-24">
+    <div class="container-fusion">
+      <div class="mx-auto mb-12 max-w-4xl">
+        <div class="grid gap-5 md:grid-cols-3 mb-12">
+          {settingsTabs.map((tab) => (
+            <article class="p-6 card reveal cursor-pointer hover:border-op-mark transition-colors" onclick={`location.href='?section=${tab.id}'`}>
+              <div class="flex items-center gap-3 mb-4">
+                <span class="badge-primary text-xs uppercase tracking-wider">{tab.id.slice(0, 4).toUpperCase()}</span>
+              </div>
+              <h3 class="font-display text-xl font-bold text-op-ink mb-2">{tab.title}</h3>
+              <p class="text-op-muted text-sm">{tab.title.toLowerCase()} settings.</p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+  <HtmxBootstrap />
+</Layout>

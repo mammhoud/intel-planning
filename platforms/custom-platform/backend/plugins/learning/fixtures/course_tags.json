@@ -1,0 +1,98 @@
+[
+  {
+    "model": "learning.coursetag",
+    "pk": 1,
+    "fields": {
+      "name": "Study Design",
+      "slug": "study-design"
+    }
+  },
+  {
+    "model": "learning.coursetag",
+    "pk": 2,
+    "fields": {
+      "name": "Health Economics",
+      "slug": "health-economics"
+    }
+  },
+  {
+    "model": "learning.coursetag",
+    "pk": 3,
+    "fields": {
+      "name": "Medical Writing",
+      "slug": "medical-writing"
+    }
+  },
+  {
+    "model": "learning.coursetag",
+    "pk": 4,
+    "fields": {
+      "name": "Observational Studies",
+      "slug": "observational-studies"
+    }
+  },
+  {
+    "model": "learning.coursetag",
+    "pk": 5,
+    "fields": {
+      "name": "Epidemiology",
+      "slug": "epidemiology"
+    }
+  },
+  {
+    "model": "learning.coursetag",
+    "pk": 6,
+    "fields": {
+      "name": "Real-World Evidence",
+      "slug": "real-world-evidence"
+    }
+  },
+  {
+    "model": "learning.coursetag",
+    "pk": 7,
+    "fields": {
+      "name": "Health Policy",
+      "slug": "health-policy"
+    }
+  },
+  {
+    "model": "learning.coursetag",
+    "pk": 8,
+    "fields": {
+      "name": "Research Informatics",
+      "slug": "research-informatics"
+    }
+  },
+  {
+    "model": "learning.coursetag",
+    "pk": 9,
+    "fields": {
+      "name": "Peer Review",
+      "slug": "peer-review"
+    }
+  },
+  {
+    "model": "learning.coursetag",
+    "pk": 10,
+    "fields": {
+      "name": "Publication Ethics",
+      "slug": "publication-ethics"
+    }
+  },
+  {
+    "model": "learning.coursetag",
+    "pk": 11,
+    "fields": {
+      "name": "Causal Inference",
+      "slug": "causal-inference"
+    }
+  },
+  {
+    "model": "learning.coursetag",
+    "pk": 12,
+    "fields": {
+      "name": "Research Communication",
+      "slug": "research-communication"
+    }
+  }
+]

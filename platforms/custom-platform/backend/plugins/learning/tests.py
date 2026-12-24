@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
@@ -656,3 +658,178 @@ class LearningCoreTestCase(TestCase):
         self.assertEqual(data["rating"], 4)
         self.assertEqual(data["comment"], "Nice")
         self.assertEqual(data["stars"], "★★★★☆")
+
+
+class WebinarReplayAccessTests(TestCase):
+    """Webinar replay/recording access assertion (register item C9).
+
+    Verifies that replay/recording access is correctly granted or denied
+    based on enrollment state and course publishing state.
+
+    Access rules (course_watch view):
+      1. Course must be published (unpublished -> 404)
+      2. User must be authenticated (anonymous -> 302 to login)
+      3. Must have an active/completed enrollment with verified payment
+         (no valid enrollment -> 302 to course page)
+         - Free course: enrollment alone suffices (has_verified_payment = True)
+         - Paid course: needs provider_reference + amount_paid >= price
+    """
+
+    @classmethod
+    def setUpTestData(cls):
+        User = get_user_model()
+        cls.instructor = User.objects.create_user(
+            "teacher@example.test", "teacher@example.test", "pass-1234"
+        )
+        cls.staff = User.objects.create_user(
+            "staff@example.test", "staff@example.test", "pass-1234", is_staff=True
+        )
+        cls.learner = User.objects.create_user(
+            "learner@example.test", "learner@example.test", "pass-1234"
+        )
+
+        # Unlocked (published, free) course — replay accessible with any enrollment.
+        cls.unlocked_course = Course.objects.create(
+            title="Unlocked Webinar",
+            slug="unlocked-webinar",
+            short_description="A free published webinar.",
+            instructor=cls.instructor,
+            is_published=True,
+            price="0.00",
+        )
+        cls.unlocked_module = Module.objects.create(
+            course=cls.unlocked_course, title="Module 1", order=1
+        )
+        cls.unlocked_lesson = Lesson.objects.create(
+            module=cls.unlocked_module,
+            title="Replay video",
+            order=1,
+            is_active=True,
+        )
+
+        # Locked (published, paid) course — replay requires verified payment.
+        cls.locked_course = Course.objects.create(
+            title="Locked Webinar",
+            slug="locked-webinar",
+            short_description="A paid published webinar.",
+            instructor=cls.instructor,
+            is_published=True,
+            price="49.00",
+        )
+        cls.locked_module = Module.objects.create(
+            course=cls.locked_course, title="Module 1", order=1
+        )
+        cls.locked_lesson = Lesson.objects.create(
+            module=cls.locked_module,
+            title="Recording",
+            order=1,
+            is_active=True,
+        )
+
+        # Unpublished course — replay not accessible at all.
+        cls.unpublished_course = Course.objects.create(
+            title="Unpublished Webinar",
+            slug="unpublished-webinar",
+            short_description="Not yet published.",
+            instructor=cls.instructor,
+            is_published=False,
+            price="0.00",
+        )
+
+    def test_unlocked_course_replay_accessible_to_enrolled_learner(self):
+        """Enrolled learner can watch the replay of an unlocked (free) course."""
+        self.client.force_login(self.learner)
+        Enrollment.objects.create(user=self.learner, course=self.unlocked_course)
+        response = self.client.get(
+            reverse(
+                "learning:course_watch_lesson",
+                kwargs={
+                    "slug": self.unlocked_course.slug,
+                    "lesson_id": self.unlocked_lesson.pk,
+                },
+            )
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Replay video")
+
+    def test_unlocked_course_replay_denied_to_anonymous(self):
+        """Anonymous users cannot watch a replay (login required)."""
+        response = self.client.get(
+            reverse(
+                "learning:course_watch_lesson",
+                kwargs={
+                    "slug": self.unlocked_course.slug,
+                    "lesson_id": self.unlocked_lesson.pk,
+                },
+            )
+        )
+        self.assertEqual(response.status_code, 302)
+
+    def test_locked_course_replay_denied_to_non_enrolled_learner(self):
+        """Non-enrolled learner cannot watch a locked course replay."""
+        self.client.force_login(self.learner)
+        response = self.client.get(
+            reverse(
+                "learning:course_watch_lesson",
+                kwargs={
+                    "slug": self.locked_course.slug,
+                    "lesson_id": self.locked_lesson.pk,
+                },
+            )
+        )
+        self.assertEqual(response.status_code, 302)
+        self.assertRedirects(response, self.locked_course.get_absolute_url())
+
+    def test_locked_course_replay_denied_to_enrolled_without_verified_payment(self):
+        """Enrolled learner without verified payment cannot watch a locked course replay."""
+        self.client.force_login(self.learner)
+        Enrollment.objects.create(
+            user=self.learner, course=self.locked_course, amount_paid=Decimal("0.00")
+        )
+        response = self.client.get(
+            reverse(
+                "learning:course_watch_lesson",
+                kwargs={
+                    "slug": self.locked_course.slug,
+                    "lesson_id": self.locked_lesson.pk,
+                },
+            )
+        )
+        self.assertEqual(response.status_code, 302)
+        self.assertRedirects(response, self.locked_course.get_absolute_url())
+
+    def test_locked_course_replay_accessible_to_enrolled_with_verified_payment(self):
+        """Enrolled learner with verified payment can watch a locked course replay."""
+        self.client.force_login(self.learner)
+        Enrollment.objects.create(
+            user=self.learner,
+            course=self.locked_course,
+            provider="stripe",
+            provider_reference="ch_123456",
+            amount_paid=Decimal("49.00"),
+        )
+        response = self.client.get(
+            reverse(
+                "learning:course_watch_lesson",
+                kwargs={
+                    "slug": self.locked_course.slug,
+                    "lesson_id": self.locked_lesson.pk,
+                },
+            )
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Recording")
+
+    def test_unpublished_course_replay_denied_to_everyone(self):
+        """An unpublished course replay returns 404 for anyone, including staff."""
+        self.client.force_login(self.staff)
+        response = self.client.get(
+            reverse(
+                "learning:course_watch_lesson",
+                kwargs={
+                    "slug": self.unpublished_course.slug,
+                    "lesson_id": self.locked_lesson.pk,
+                },
+            )
+        )
+        self.assertEqual(response.status_code, 404)

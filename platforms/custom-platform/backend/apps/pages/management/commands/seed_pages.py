@@ -844,7 +844,7 @@ DEFAULT_BLOG_POST_VARIANTS = {
             "variant",
             {
                 "name": "Rendered component",
-                "screenshot_url": "/static/related/formints/standard-checkout.jpg",
+                "screenshot_url": "/static/related/operit/standard-checkout.jpg",
                 "caption": "A real product surface from the same preview collection — the visual counterpart to the HTML sample.",
                 "link_label": "Open the product preview",
                 "link_href": "/products/preview/standard/",
@@ -854,7 +854,7 @@ DEFAULT_BLOG_POST_VARIANTS = {
             "variant",
             {
                 "name": "Operational surface",
-                "screenshot_url": "/static/related/formints/pro-admin-dashboard.jpg",
+                "screenshot_url": "/static/related/operit/pro-admin-dashboard.jpg",
                 "caption": "A second collected capture shows how a component grows into an operational product surface.",
                 "link_label": "See Operit POS Pro",
                 "link_href": "/products/",

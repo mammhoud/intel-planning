@@ -1,0 +1,13 @@
+# Bun test-runner configuration.
+#
+# `bun test` is the unit-test entry point (see package.json "test" and the
+# verification recipe). Bun's native runner auto-discovers every *.test.* /
+# *.spec.* file under the project root — which sweeps in the Playwright specs
+# under e2e/ and crashes them ("Playwright Test did not expect test() to be
+# called here"), because those belong to the Playwright runner, not Bun.
+#
+# Scoping the root to tests/ keeps the two runners in their lanes:
+#   bun test          → tests/*.test.mjs   (unit)
+#   bun run test:e2e  → e2e/*.spec.ts      (Playwright)
+[test]
+root = "tests"

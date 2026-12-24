@@ -1,0 +1,73 @@
+---
+import Layout from '@/layouts/Layout.astro';
+import Hero from '@/components/blocks/Hero.astro';
+import CTA from '@/components/blocks/CTA.astro';
+import HtmxBootstrap from '@/components/HtmxBootstrap.astro';
+import { cachedSiteSettings, cachedNavigation } from '@/lib/api';
+import type { SiteSettings, NavigationData } from '@/lib/api';
+
+let siteSettings: SiteSettings | undefined;
+let navData: NavigationData | undefined;
+try {
+  [siteSettings, navData] = await Promise.all([
+    cachedSiteSettings(),
+    cachedNavigation(Astro.url.pathname),
+  ]);
+} catch {
+  // Graceful fallback
+}
+
+const certifications = [
+  { title: 'Research Ethics & Integrity', level: 'Beginner', issued: 'Aug 2026', verified: true },
+  { title: 'Clinical Research', level: 'Intermediate', issued: 'Jul 2026', verified: true },
+  { title: 'Evidence-Based Medicine', level: 'Advanced', issued: 'Jun 2026', verified: false },
+];
+---
+
+<Layout
+  title="Certifications · Custom Platforms"
+  description="Your earned certifications and credentials."
+  navItems={navData?.nav_items}
+  siteSettings={siteSettings}
+  pageSlug="learning-certifications"
+>
+  <Hero
+    eyebrow="[ LEARNING / CERTIFICATIONS ]"
+    heading="Certifications"
+    accent="your earned credentials."
+    intro="{certifications.length} earned {certifications.length === 1 ? 'certification' : 'certifications'}"
+    primaryCta={{ label: "BROWSE COURSES", href: "/webinars/" }}
+  />
+
+  <section id="certifications" class="doc-sheet bg-op-surface py-20 md:py-24">
+    <div class="container-fusion">
+      <div class="mx-auto mb-12 max-w-2xl text-center">
+        <h2 class="font-display text-3xl font-bold tracking-tight text-op-ink mb-4">Your Certifications</h2>
+        <p class="text-op-muted">Complete courses to earn verifiable credentials.</p>
+      </div>
+
+      {certifications.length ? (
+        <div class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+          {certifications.map((cert) => (
+            <article class="p-6 card reveal border-l-4 border-op-mark">
+              <span class="badge-primary text-xs uppercase tracking-wider mb-3 block">{cert.level}</span>
+              <h3 class="font-display text-xl font-bold text-op-ink mb-2">{cert.title}</h3>
+              <span class="text-op-muted text-sm mb-3 block">Issued {cert.issued}</span>
+              {cert.verified ? (
+                <span class="text-op-success text-sm font-medium">Verified</span>
+              ) : (
+                <span class="text-op-warning text-sm font-medium">Pending Verification</span>
+              )}
+            </article>
+          ))}
+        </div>
+      ) : (
+        <div class="text-center py-20">
+          <p class="text-op-muted text-lg">No certifications yet.</p>
+          <p class="text-op-muted text-sm mt-2">Complete courses to earn certifications.</p>
+        </div>
+      )}
+    </div>
+  </section>
+  <HtmxBootstrap />
+</Layout>

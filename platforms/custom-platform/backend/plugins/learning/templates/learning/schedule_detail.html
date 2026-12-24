@@ -1,0 +1,62 @@
+{% extends "pages/base.html" %}
+{% load i18n %}
+{% block title %}Schedule · {{ schedule.title }} · Custom Platforms{% endblock %}
+{% block content %}
+<main class="learning-surface">
+  <section class="learning-hero learning-hero--compact reg-marks">
+    <div class="container-fusion">
+      <p class="learning-kicker">[ LEARNING / SCHEDULE DETAIL ]</p>
+      <h1 class="learning-hero__title">{{ schedule.title|default:"Schedule" }}<br><span>session details.</span></h1>
+    </div>
+  </section>
+
+  {% include "learning/partials/learner_nav.html" %}
+
+  <section class="learning-sheet"><div class="container-fusion">
+    <div class="learning-section-head"><div><p class="learning-kicker">[ SCHEDULE / INFO ]</p><h2 class="learning-section-title">Schedule Details</h2></div></div>
+
+    <div class="learning-progress-grid">
+      <article class="learning-progress-card">
+        <header><span class="learning-stamp">TIMING</span></header>
+        <p><strong>Start:</strong> {{ schedule.start_date }} {{ schedule.start_time }}</p>
+        <p><strong>End:</strong> {{ schedule.end_date|default:"—" }} {{ schedule.end_time }}</p>
+        <p><strong>Duration:</strong> {{ schedule.duration_display }}</p>
+        <p><strong>Type:</strong> {{ schedule.get_schedule_type_display }}</p>
+        <p><strong>Status:</strong> {% if schedule.is_active %}Active{% else %}Inactive{% endif %}</p>
+      </article>
+
+      <article class="learning-progress-card">
+        <header><span class="learning-stamp">MEETING</span></header>
+        <p><strong>Platform:</strong> {{ schedule.get_meeting_platform_display }}</p>
+        {% if schedule.meeting_link %}<p><strong>Link:</strong> <a href="{{ schedule.meeting_link }}">{{ schedule.meeting_link }}</a></p>{% endif %}
+        {% if schedule.meeting_id %}<p><strong>Meeting ID:</strong> {{ schedule.meeting_id }}</p>{% endif %}
+        {% if schedule.location %}<p><strong>Location:</strong> {{ schedule.location }}</p>{% endif %}
+        <p><strong>Online:</strong> {% if schedule.is_online %}Yes{% else %}No{% endif %}</p>
+        <p><strong>Hybrid:</strong> {% if schedule.is_hybrid %}Yes{% else %}No{% endif %}</p>
+      </article>
+
+      <article class="learning-progress-card">
+        <header><span class="learning-stamp">SESSION</span></header>
+        <p><strong>Recorded:</strong> {% if schedule.is_recorded %}Yes{% else %}No{% endif %}</p>
+        {% if schedule.recording_link %}<p><strong>Recording:</strong> <a href="{{ schedule.recording_link }}">View recording</a></p>{% endif %}
+        <p><strong>Max Participants:</strong> {{ schedule.max_participants|default:"Unlimited" }}</p>
+      </article>
+    </div>
+
+    {% if class_instance %}
+    <div class="learning-section-head"><div><p class="learning-kicker">[ CLASS INSTANCE ]</p><h2 class="learning-section-title">Associated Class</h2></div></div>
+    <div class="learning-progress-grid">
+      <article class="learning-progress-card">
+        <header><span class="learning-stamp">CLASS</span></header>
+        <p><strong>Course:</strong> {{ class_instance.course.title }}</p>
+        {% if class_instance.module %}<p><strong>Module:</strong> {{ class_instance.module.title }}</p>{% endif %}
+        <p><strong>Type:</strong> {{ class_instance.get_class_type_display }}</p>
+        <p><strong>Status:</strong> {{ class_instance.get_status_display }}</p>
+        <p><strong>Instructor:</strong> {{ class_instance.instructor_names }}</p>
+        <a class="learning-link learning-link--arrow" href="{% url 'learning:class_detail' class_instance.pk %}">VIEW CLASS <span aria-hidden="true">&gt;&gt;</span></a>
+      </article>
+    </div>
+    {% endif %}
+  </div></section>
+</main>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% load static webpack_loader %}<!doctype html>
+<html lang="{{ LANGUAGE_CODE }}" dir="{% if LANGUAGE_BIDI %}rtl{% else %}ltr{% endif %}">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{% block title %}{{ app_name | default:"Custom Platforms" }}{% endblock %}</title>
+  <meta name="description" content="{% block description %}Custom Platforms — sign in to your account.{% endblock %}" />
+  <meta name="theme-color" content="#FCFCFA" />
+  <link rel="icon" type="image/svg+xml" href="{% static 'favicon.svg' %}" />
+  <meta name="fusion-render-first" content="true" />
+  <meta name="fusion-render-mode" content="fusion-render" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Public+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var stored = null;
+      try { stored = localStorage.getItem('fusion-theme'); } catch (e) {}
+      var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var dark = stored ? stored === 'dark' : prefersDark;
+      root.classList.remove('light', 'dark');
+      root.classList.add(dark ? 'dark' : 'light');
+    })();
+  </script>
+
+  <link rel="stylesheet" href="{% static 'css/fusion.css' %}" />
+  {% render_bundle 'landing' 'css' %}
+
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="min-h-screen bg-op-paper text-op-ink flex items-center justify-center">
+  <div class="max-w-md w-full space-y-8 px-4 sm:px-6 lg:px-8">
+    <div class="mt-8 text-center">
+      <h2 class="mt-6 text-3xl font-extrabold text-op-ink tracking-tight">
+        {{ app_name | default:"Custom Platforms" }}
+      </h2>
+      <p class="mt-2 text-sm text-op-muted">
+        {% block welcome %}Sign in to your account{% endblock %}
+      </p>
+    </div>
+
+    <div class="mt-8 bg-op-card p-8 rounded-xl shadow-sm border border-op-line">
+      {% block content %}{% endblock %}
+    </div>
+
+    {% block extra %}{% endblock %}
+  </div>
+</body>
+</html>

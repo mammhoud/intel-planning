@@ -1,0 +1,45 @@
+{% extends "pages/base.html" %}
+{% load i18n %}
+{% block title %}Delete Account · Custom Platforms{% endblock %}
+{% block content %}
+<main class="learning-surface">
+  <section class="learning-hero learning-hero--compact reg-marks">
+    <div class="container-fusion">
+      <p class="learning-kicker">[ LEARNING / DELETE ACCOUNT ]</p>
+      <h1 class="learning-hero__title">Delete Account<br><span>permanently remove your account.</span></h1>
+      <p class="learning-hero__intro">This action cannot be undone.</p>
+    </div>
+  </section>
+
+  {% include "learning/partials/learner_nav.html" %}
+
+  <section class="learning-sheet"><div class="container-fusion">
+    <div class="learning-section-head"><div><p class="learning-kicker">[ ACCOUNT / DELETE ]</p><h2 class="learning-section-title">Delete Account</h2></div></div>
+
+    <div class="learning-progress-grid">
+      <article class="learning-progress-card">
+        <header><span class="learning-stamp">WARNING</span></header>
+        <h2 class="learning-card-title">Permanent Deletion</h2>
+        <p class="learning-card-description">Deleting your account will permanently remove all your data, including enrollments, progress, and certificates.</p>
+        <p class="learning-progress-label">This action cannot be undone.</p>
+      </article>
+    </div>
+
+    <form method="post" action="{% url 'handlers:delete_account' %}">
+      {% csrf_token %}
+      <div class="learning-progress-grid">
+        <article class="learning-progress-card">
+          <header><span class="learning-stamp">CONFIRM</span></header>
+          <label class="form-label">{% trans "Type 'DELETE' to confirm account deletion" %}</label>
+          <input type="text" name="confirm" class="form-control" required placeholder="DELETE">
+        </article>
+      </div>
+
+      <div class="learning-section-head"><div><p class="learning-kicker">[ ACTIONS ]</p></div></div>
+      <button type="submit" class="learning-button learning-button--danger">{% trans "Delete Account" %}</button>
+      <a class="learning-button" href="{% url 'learning:profile' %}">{% trans "Cancel" %}</a>
+    </form>
+
+  </div></section>
+</main>
+{% endblock %}

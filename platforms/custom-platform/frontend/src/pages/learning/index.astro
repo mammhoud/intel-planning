@@ -1,0 +1,89 @@
+---
+import Layout from '@/layouts/Layout.astro';
+import Hero from '@/components/blocks/Hero.astro';
+import CTA from '@/components/blocks/CTA.astro';
+import HtmxBootstrap from '@/components/HtmxBootstrap.astro';
+import { cachedSiteSettings, cachedNavigation } from '@/lib/api';
+import type { SiteSettings, NavigationData } from '@/lib/api';
+
+let siteSettings: SiteSettings | undefined;
+let navData: NavigationData | undefined;
+try {
+  [siteSettings, navData] = await Promise.all([
+    cachedSiteSettings(),
+    cachedNavigation(Astro.url.pathname),
+  ]);
+} catch {
+  // Graceful fallback
+}
+
+const enrollments = [
+  { title: 'Clinical Trial Design & Protocol Development', progress: 65, duration: 18 },
+  { title: 'Biostatistics for Clinical Research', progress: 40, duration: 22 },
+  { title: 'Systematic Reviews & Evidence Synthesis', progress: 80, duration: 24 },
+];
+const certifications = [
+  { title: 'Research Ethics & Integrity', level: 'beginner', issued: 'Aug 2026' },
+  { title: 'Clinical Research', level: 'intermediate', issued: 'Jul 2026' },
+];
+---
+
+<Layout
+  title="Learning Dashboard · Custom Platforms"
+  description="Your learning dashboard — courses, progress, and certifications."
+  navItems={navData?.nav_items}
+  siteSettings={siteSettings}
+  pageSlug="learning"
+>
+  <Hero
+    eyebrow="[ LEARNING / DASHBOARD ]"
+    heading="Dashboard Overview"
+    accent="your learning at a glance."
+    intro="Member since {{date}}"
+    primaryCta={{ label: "BROWSE COURSES", href: "/webinars/" }}
+    secondaryCta={{ label: "VIEW ALL CERTIFICATIONS", href: "/learning/certifications/" }}
+  />
+
+  <section id="dashboard" class="doc-sheet bg-op-surface py-20 md:py-24">
+    <div class="container-fusion">
+      <div class="grid gap-5 md:grid-cols-2 lg:grid-cols-4 mb-12">
+        {enrollments.map((e) => (
+          <article class="p-6 card reveal">
+            <div class="flex justify-between items-start mb-3">
+              <span class="badge-primary text-xs uppercase tracking-wider">{e.progress}%</span>
+            </div>
+            <h3 class="font-display text-xl font-bold text-op-ink mb-2">{e.title}</h3>
+            <div class="w-full bg-op-border rounded-full h-2 mb-3 overflow-hidden">
+              <div class="bg-op-mark h-2 rounded-full" style={{ width: `${e.progress}%` }} />
+            </div>
+            <p class="text-op-muted text-sm">{e.duration} hours · {e.progress}% complete</p>
+          </article>
+        ))}
+        <article class="p-6 card reveal">
+          <span class="badge-primary text-xs uppercase tracking-wider mb-3 block">{certifications.length}</span>
+          <h3 class="font-display text-xl font-bold text-op-ink mb-2">Certifications Earned</h3>
+          <p class="text-op-muted text-sm">{certifications.length} verified credentials</p>
+        </article>
+      </div>
+
+      <div class="grid gap-5 md:grid-cols-2 lg:grid-cols-3 mb-12">
+        {certifications.map((c) => (
+          <article class="p-6 card reveal">
+            <h3 class="font-display text-xl font-bold text-op-ink mb-2">{c.title}</h3>
+            <span class="badge-primary text-xs uppercase tracking-wider">{c.level}</span>
+            <p class="text-op-muted text-sm mt-2">Issued {c.issued}</p>
+          </article>
+        ))}
+      </div>
+
+      <CTA
+        heading="Continue Learning"
+        intro="Pick up where you left off or explore new courses in the library."
+        ctaLabel="BROWSE WEBINARS"
+        ctaHref="/webinars/"
+        secondaryCta={{ label: "VIEW ALL COURSES", href: "/learning/courses/" }}
+      />
+    </div>
+  </section>
+  <HtmxBootstrap />
+</Layout>

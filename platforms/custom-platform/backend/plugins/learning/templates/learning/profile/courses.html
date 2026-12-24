@@ -1,0 +1,47 @@
+{% extends "pages/base.html" %}
+{% load i18n %}
+{% block title %}Courses · Custom Platforms{% endblock %}
+{% block content %}
+<main class="learning-surface">
+  <section class="learning-hero learning-hero--compact reg-marks">
+    <div class="container-fusion">
+      <p class="learning-kicker">[ LEARNING / COURSES ]</p>
+      <h1 class="learning-hero__title">Enrolled Courses<br><span>your active courses.</span></h1>
+      <p class="learning-hero__intro">{{ courses|length }} active {{ courses|length|pluralize:"course,courses" }}</p>
+    </div>
+  </section>
+
+  {% include "learning/partials/learner_nav.html" %}
+
+  <section class="learning-sheet"><div class="container-fusion">
+    <div class="learning-section-head"><div><p class="learning-kicker">[ COURSES / ENROLLED ]</p><h2 class="learning-section-title">Enrolled Courses</h2></div></div>
+
+    {% if courses %}
+      <div class="learning-progress-grid">
+        {% for course in courses %}
+        <article class="learning-progress-card">
+          <header><span class="learning-stamp">{{ course.category|default:"COURSE" }}</span></header>
+          <h2 class="learning-card-title">{{ course.title }}</h2>
+          <p class="learning-card-description">{{ course.description|truncatewords:15 }}</p>
+          <div class="learning-progress-bar">
+            <div class="learning-progress-fill" style="width: {{ course.progress }}%"></div>
+          </div>
+          <div class="learning-progress-meta">
+            <span>{{ course.progress }}% Complete</span>
+            <span>{{ course.duration }} hours</span>
+          </div>
+          <a class="learning-button learning-button--primary" href="{{ course.get_absolute_url }}">CONTINUE &gt;&gt;&gt;</a>
+        </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="learning-empty learning-empty--wide">
+        <p class="learning-kicker">[ COURSES / EMPTY ]</p>
+        <p class="learning-empty__title">No courses enrolled yet.</p>
+        <a class="learning-button learning-button--primary" href="{% url 'learning:catalog' %}">BROWSE COURSES &gt;&gt;&gt;</a>
+      </div>
+    {% endif %}
+
+  </div></section>
+</main>
+{% endblock %}

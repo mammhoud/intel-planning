@@ -1,0 +1,67 @@
+{% extends "pages/base.html" %}
+{% load i18n %}
+{% block title %}Dashboard · Custom Platforms{% endblock %}
+{% block content %}
+<main class="learning-surface">
+  <section class="learning-hero learning-hero--compact reg-marks">
+    <div class="container-fusion">
+      <p class="learning-kicker">[ LEARNING / DASHBOARD ]</p>
+      <h1 class="learning-hero__title">Dashboard Overview<br><span>your learning at a glance.</span></h1>
+      <p class="learning-hero__intro">Member since {{ request.user.date_joined|date:"M Y" }}</p>
+    </div>
+  </section>
+
+  {% include "learning/partials/learner_nav.html" %}
+
+  <section class="learning-sheet"><div class="container-fusion">
+    <div class="learning-section-head"><div><p class="learning-kicker">[ PROGRESS / STATS ]</p><h2 class="learning-section-title">Your Statistics</h2></div></div>
+
+    <div class="learning-progress-grid">
+      <article class="learning-progress-card">
+        <header><span class="learning-stamp">ACTIVE</span></header>
+        <p class="learning-progress-value">{{ active_courses|default:"0" }}</p>
+        <p class="learning-progress-label">Active Courses</p>
+      </article>
+
+      <article class="learning-progress-card">
+        <header><span class="learning-stamp">COMPLETED</span></header>
+        <p class="learning-progress-value">{{ completed_courses|default:"0" }}</p>
+        <p class="learning-progress-label">Completed Courses</p>
+      </article>
+
+      <article class="learning-progress-card">
+        <header><span class="learning-stamp">TIME</span></header>
+        <p class="learning-progress-value">{{ total_learning_time|default:"0" }}h</p>
+        <p class="learning-progress-label">Learning Time</p>
+      </article>
+
+      <article class="learning-progress-card">
+        <header><span class="learning-stamp">PROGRESS</span></header>
+        <p class="learning-progress-value">{{ avg_progress|floatformat:0|default:"0" }}%</p>
+        <p class="learning-progress-label">Average Progress</p>
+      </article>
+    </div>
+
+    <div class="learning-section-head"><div><p class="learning-kicker">[ PROGRESS / RECENT ]</p><h2 class="learning-section-title">Recent Progress</h2></div></div>
+
+    {% if enrollments %}
+      {% for enrollment in enrollments|slice:":3" %}
+      <article class="learning-progress-card">
+        <header><span class="learning-stamp">{{ enrollment.course.title }}</span></header>
+        <div class="learning-progress-bar">
+          <div class="learning-progress-fill" style="width: {{ enrollment.progress }}%"></div>
+        </div>
+        <p class="learning-progress-label">{{ enrollment.progress }}% Complete</p>
+      </article>
+      {% endfor %}
+    {% else %}
+      <div class="learning-empty learning-empty--wide">
+        <p class="learning-kicker">[ PROGRESS / EMPTY ]</p>
+        <p class="learning-empty__title">No active courses yet.</p>
+        <a class="learning-button learning-button--primary" href="{% url 'learning:catalog' %}">BROWSE COURSES &gt;&gt;&gt;</a>
+      </div>
+    {% endif %}
+
+  </div></section>
+</main>
+{% endblock %}

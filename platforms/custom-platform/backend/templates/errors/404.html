@@ -1,0 +1,21 @@
+{% extends "layouts/guest.html" %}
+
+{% block title %}Page not found · {{ app_name | default:"Custom Platforms" }}{% endblock %}
+
+{% block content %}
+<div class="max-w-md w-full space-y-8 px-4 sm:px-6 lg:px-8">
+  <div class="mt-8 text-center">
+    <h1 class="text-6xl font-extrabold text-op-ink tracking-tight">404</h1>
+    <p class="mt-4 text-xl text-op-muted">Page not found</p>
+    <p class="mt-2 text-sm text-op-muted">
+      The page you're looking for doesn't exist or has been moved.
+    </p>
+  </div>
+
+  <div class="mt-8 flex justify-center">
+    <a href="{% url 'pages:home' %}" class="btn btn-primary px-8 py-3">
+      Back to Home
+    </a>
+  </div>
+</div>
+{% endblock %}

@@ -184,7 +184,8 @@ const { align = 'end' } = Astro.props;
     x-show="open"
     x-cloak
     @click.self="open = false"
-    class={`absolute ${align === 'start' ? 'start-0' : 'end-0'} mt-2 w-48 rounded-xl border border-op-line bg-op-paper p-1.5 shadow-xl`}
+    class="absolute mt-2 w-48 rounded-xl border border-op-line bg-op-paper p-1.5 shadow-xl"
+    x-bind:class="document.documentElement.dir === 'rtl' ? (align === 'start' ? 'end-0' : 'start-0') : (align === 'start' ? 'start-0' : 'end-0')"
     role="listbox"
     aria-label="Select language"
   >

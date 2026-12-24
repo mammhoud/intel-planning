@@ -18,9 +18,10 @@ from wagtail.snippets.views.snippets import SnippetViewSet
 
 from apps.content.models.languages import SUPPORTED_LANGUAGE_CHOICES
 from plugins.learning.managers.course import CourseQuerySet
+from plugins.learning.models.caching import CourseCachingMixin
 
 
-class Course(ClusterableModel, index.Indexed):
+class Course(CourseCachingMixin, ClusterableModel, index.Indexed):
     """A published learning product managed as a Wagtail snippet."""
 
     title = models.CharField(max_length=200, unique=True, verbose_name=_("Title"))

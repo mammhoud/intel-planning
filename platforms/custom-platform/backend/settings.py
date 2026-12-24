@@ -91,6 +91,8 @@ INSTALLED_APPS = [
     # Channels — WebSocket support for real-time chat (P1: WebSocket upgrade).
     # Reuses the same Redis broker already configured for dramatiq.
     "channels",
+    # Redis cache backend (P1 #3: Redis Cluster support).
+    "django_redis",
     # Auth — django-allauth (headless API + social providers). The React
     # reference (cms-fusion frontend) used /auth/login JSON endpoints; here
     # allauth's headless API serves the same shape: POST /api/auth/login,
@@ -135,6 +137,7 @@ INSTALLED_APPS = [
     "plugins.ecomm",
     "plugins.blog",
     "plugins.portfolio",
+    "plugins.events",
     # django-dramatiq — background workers (rundramatiq) consuming the Redis
     # task broker; powers queued email delivery via plugins.workers.*
     "django_dramatiq",
@@ -147,7 +150,9 @@ INSTALLED_APPS = [
     "apps.pages",  # Wagtail page models + page templates + seed
     "apps.handlers",  # PageHandler views (HTMX fragment rendering)
     "apps.auth",  # Allauth auth adapters + templates (LandingAuthAdapter + social)
-    "apps.events",  # Public event calendar, ticketing and registration
+    # "apps.events" removed — event models were replaced by plugins.events.
+    # apps.events stays on disk as an importable package (apps.events.payments
+    # is shared payment infrastructure) but its models are no longer installed.
     # plugins.learning moved from apps.learning — AppConfig label pinned to
     # "learning" so the migration graph and every FK/content-type string is
     # unchanged by the move.
@@ -254,6 +259,10 @@ MIDDLEWARE = [
     "django_fusion.core.middlewares.language.DefaultLanguageMiddleware",
     "wagtail.contrib.redirects.middleware.RedirectMiddleware",
     "apps.handlers.middleware.LandingCorsMiddleware",
+    # Inertia.js — decorates Inertia-shaped responses (X-Inertia header,
+    # Vary: X-Inertia, redirect targets). Fusion HTML responses are
+    # untouched because they never carry the X-Inertia header.
+    "django_fusion.integrations.inertia.middleware.HandleInertiaRequests",
 ]
 
 ROOT_URLCONF = "urls"
@@ -976,3 +985,9 @@ LOGGING = {
     },
     "root": {"handlers": ["console"], "level": "WARNING", "propagate": True},
 }
+
+# ── Django error handlers — Fusion HTML (works without JavaScript) ───────
+# 404/500 render Fusion HTML templates so error pages work when the Inertia
+# client is unavailable or JS is disabled.
+handler404 = "apps.handlers.views.Error404View.as_view()"
+handler500 = "apps.handlers.views.Error500View.as_view()"

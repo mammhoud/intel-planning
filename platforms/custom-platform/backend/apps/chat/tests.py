@@ -24,6 +24,12 @@ from apps.chat.models import (
 from apps.domain.models import Workspace
 from plugins.learning.models import Course, Enrollment
 
+#: Websocket round-trips hop through database_sync_to_async threads and a
+#: channel-layer broadcast. channels' WebsocketCommunicator defaults every
+#: wait to 1s, which is too tight under full-suite load; give each wait an
+#: explicit budget so the tests measure behaviour, not scheduling jitter.
+WS_TIMEOUT = 5
+
 
 class ChatTestCase(TestCase):
     @classmethod
@@ -361,13 +367,13 @@ class ChatWebSocketTestCase(IsolatedAsyncioTestCase):
         )
         communicator.scope["user"] = user
         communicator.scope["url_route"] = {"kwargs": {"pk": str(self.conversation.pk)}}
-        connected, _ = await communicator.connect()
+        connected, _ = await communicator.connect(timeout=WS_TIMEOUT)
         self.assertTrue(connected)
         return communicator
 
     async def test_websocket_connect_authenticated_participant(self):
         comm = await self._connect(self.student)
-        await comm.disconnect()
+        await comm.disconnect(timeout=WS_TIMEOUT)
 
     async def test_websocket_connect_rejects_outsider(self):
         comm = WebsocketCommunicator(
@@ -376,7 +382,7 @@ class ChatWebSocketTestCase(IsolatedAsyncioTestCase):
         )
         comm.scope["user"] = self.outsider
         comm.scope["url_route"] = {"kwargs": {"pk": str(self.conversation.pk)}}
-        connected, _ = await comm.connect()
+        connected, _ = await comm.connect(timeout=WS_TIMEOUT)
         self.assertFalse(connected)
 
     async def test_websocket_broadcast_message_to_both_participants(self):
@@ -389,19 +395,19 @@ class ChatWebSocketTestCase(IsolatedAsyncioTestCase):
         )
 
         # Student receives their own message back (broadcast).
-        student_msg = await student_comm.receive_json_from()
+        student_msg = await student_comm.receive_json_from(timeout=WS_TIMEOUT)
         self.assertEqual(student_msg["type"], "chat.message")
         self.assertEqual(student_msg["body"], "Hello over WebSocket")
         self.assertEqual(student_msg["sender_id"], self.student.pk)
 
         # Instructor also receives the broadcast message.
-        instructor_msg = await instructor_comm.receive_json_from()
+        instructor_msg = await instructor_comm.receive_json_from(timeout=WS_TIMEOUT)
         self.assertEqual(instructor_msg["type"], "chat.message")
         self.assertEqual(instructor_msg["body"], "Hello over WebSocket")
         self.assertEqual(instructor_msg["sender_id"], self.student.pk)
 
-        await student_comm.disconnect()
-        await instructor_comm.disconnect()
+        await student_comm.disconnect(timeout=WS_TIMEOUT)
+        await instructor_comm.disconnect(timeout=WS_TIMEOUT)
 
     async def test_websocket_message_is_persisted(self):
         comm = await self._connect(self.student)
@@ -409,8 +415,8 @@ class ChatWebSocketTestCase(IsolatedAsyncioTestCase):
             {"type": "chat.message", "body": "Persisted via WebSocket"}
         )
         # Wait for broadcast echo.
-        await comm.receive_json_from()
-        await comm.disconnect()
+        await comm.receive_json_from(timeout=WS_TIMEOUT)
+        await comm.disconnect(timeout=WS_TIMEOUT)
 
         count = await database_sync_to_async(
             ChatMessage.objects.filter(
@@ -424,23 +430,23 @@ class ChatWebSocketTestCase(IsolatedAsyncioTestCase):
         instructor_comm = await self._connect(self.instructor)
 
         await instructor_comm.send_json_to({"type": "chat.read"})
-        student_msg = await student_comm.receive_json_from()
+        student_msg = await student_comm.receive_json_from(timeout=WS_TIMEOUT)
         self.assertEqual(student_msg["type"], "chat.read")
         self.assertEqual(student_msg["user_id"], self.instructor.pk)
 
-        await student_comm.disconnect()
-        await instructor_comm.disconnect()
+        await student_comm.disconnect(timeout=WS_TIMEOUT)
+        await instructor_comm.disconnect(timeout=WS_TIMEOUT)
 
     async def test_websocket_rejects_blank_message(self):
         comm = await self._connect(self.student)
         await comm.send_json_to({"type": "chat.message", "body": "   "})
-        response = await comm.receive_json_from()
+        response = await comm.receive_json_from(timeout=WS_TIMEOUT)
         self.assertEqual(response["type"], "chat.error")
-        await comm.disconnect()
+        await comm.disconnect(timeout=WS_TIMEOUT)
 
     async def test_websocket_unknown_type_returns_error(self):
         comm = await self._connect(self.student)
         await comm.send_json_to({"type": "chat.unknown", "body": "x"})
-        response = await comm.receive_json_from()
+        response = await comm.receive_json_from(timeout=WS_TIMEOUT)
         self.assertEqual(response["type"], "chat.error")
-        await comm.disconnect()
+        await comm.disconnect(timeout=WS_TIMEOUT)

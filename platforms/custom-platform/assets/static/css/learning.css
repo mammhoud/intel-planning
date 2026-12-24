@@ -6,7 +6,79 @@
    dossier aesthetic and light/dark theming stay in sync.
    ============================================================ */
 
-/* ── Rating strip ─────────────────────────────────────────── */
+/* ── Schedule / Class cards ─────────────────────────────────── */
+.learning-schedule-grid,
+.learning-class-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1rem;
+}
+
+.learning-schedule-card,
+.learning-class-card {
+  display: flex;
+  flex-direction: column;
+  padding: 1rem;
+  border: 1px solid hsl(var(--op-border));
+  background: hsl(var(--op-bg));
+  border-radius: .5rem;
+}
+
+.learning-schedule-card__title {
+  font-family: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  font-size: .9rem;
+  letter-spacing: .04em;
+  color: hsl(var(--op-ink));
+  margin-bottom: .5rem;
+}
+
+.learning-schedule-card__meta {
+  display: flex;
+  flex-direction: column;
+  gap: .25rem;
+  font-size: .75rem;
+  color: hsl(var(--op-muted));
+  margin-bottom: .75rem;
+}
+
+.learning-schedule-card__meta strong {
+  color: hsl(var(--op-ink));
+}
+
+/* ── Payment form ───────────────────────────────────────────── */
+.learning-payment-form {
+  max-width: 420px;
+  margin: 0 auto;
+}
+
+.learning-payment-form label {
+  display: block;
+  font-family: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  font-size: .75rem;
+  letter-spacing: .04em;
+  color: hsl(var(--op-ink));
+  margin-bottom: .25rem;
+}
+
+.learning-payment-form input[type="radio"] {
+  margin-right: .4rem;
+}
+
+/* ── Live / Ongoing badge ───────────────────────────────────── */
+.learning-badge--live {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  padding: .15rem .5rem;
+  background: hsl(var(--op-mark));
+  color: hsl(var(--op-on-mark));
+  font-size: .68rem;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  border-radius: .25rem;
+}
+
 .learning-rating {
   display: inline-flex;
   align-items: center;

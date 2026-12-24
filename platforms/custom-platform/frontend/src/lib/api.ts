@@ -259,6 +259,8 @@ export interface PageData {
   profile?: Record<string, any>[];
   /** Flattened BlogPostPage snippet items from the page API. */
   snippets?: BlogSnippet[];
+  /** ShopPage storefront — the Product snippet cards (same flattening /apis/shop/ returns). */
+  shop_items?: ShopItem[];
   /** Editorial media-gallery blocks (ProductPage.gallery — screenshots, GIFs, videos). */
   gallery?: Record<string, any>[];
   /** Deduplicated edition captures used by the product detail gallery. */

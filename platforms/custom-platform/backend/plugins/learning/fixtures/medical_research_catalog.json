@@ -1,0 +1,66 @@
+[
+  {
+    "model": "learning.coursetag",
+    "pk": 13,
+    "fields": {
+      "name": "Clinical Research",
+      "slug": "clinical-research"
+    }
+  },
+  {
+    "model": "learning.coursetag",
+    "pk": 14,
+    "fields": {
+      "name": "Research Methods",
+      "slug": "research-methods"
+    }
+  },
+  {
+    "model": "learning.coursetag",
+    "pk": 15,
+    "fields": {
+      "name": "Biostatistics",
+      "slug": "biostatistics"
+    }
+  },
+  {
+    "model": "learning.coursetag",
+    "pk": 16,
+    "fields": {
+      "name": "Systematic Review",
+      "slug": "systematic-review"
+    }
+  },
+  {
+    "model": "learning.coursetag",
+    "pk": 17,
+    "fields": {
+      "name": "Scientific Writing",
+      "slug": "scientific-writing"
+    }
+  },
+  {
+    "model": "learning.coursetag",
+    "pk": 18,
+    "fields": {
+      "name": "Research Ethics",
+      "slug": "research-ethics"
+    }
+  },
+  {
+    "model": "learning.coursetag",
+    "pk": 19,
+    "fields": {
+      "name": "Evidence-Based Medicine",
+      "slug": "evidence-based-medicine"
+    }
+  },
+  {
+    "model": "learning.coursetag",
+    "pk": 20,
+    "fields": {
+      "name": "Clinical Data",
+      "slug": "clinical-data"
+    }
+  }
+]

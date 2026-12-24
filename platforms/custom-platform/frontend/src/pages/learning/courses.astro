@@ -1,0 +1,79 @@
+---
+import Layout from '@/layouts/Layout.astro';
+import Hero from '@/components/blocks/Hero.astro';
+import CTA from '@/components/blocks/CTA.astro';
+import HtmxBootstrap from '@/components/HtmxBootstrap.astro';
+import { cachedSiteSettings, cachedNavigation } from '@/lib/api';
+import type { SiteSettings, NavigationData } from '@/lib/api';
+
+let siteSettings: SiteSettings | undefined;
+let navData: NavigationData | undefined;
+try {
+  [siteSettings, navData] = await Promise.all([
+    cachedSiteSettings(),
+    cachedNavigation(Astro.url.pathname),
+  ]);
+} catch {
+  // Graceful fallback
+}
+
+const courses = [
+  { title: 'Clinical Trial Design & Protocol Development', category: 'Clinical Research', progress: 65, duration: 18 },
+  { title: 'Biostatistics for Clinical Research', category: 'Biostatistics', progress: 40, duration: 22 },
+  { title: 'Systematic Reviews & Evidence Synthesis', category: 'Evidence Synthesis', progress: 80, duration: 24 },
+];
+---
+
+<Layout
+  title="Enrolled Courses · Custom Platforms"
+  description="Your enrolled courses and learning progress."
+  navItems={navData?.nav_items}
+  siteSettings={siteSettings}
+  pageSlug="learning-courses"
+>
+  <Hero
+    eyebrow="[ LEARNING / COURSES ]"
+    heading="Enrolled Courses"
+    accent="your active courses."
+    intro="{courses.length} active {courses.length === 1 ? 'course' : 'courses'}"
+    primaryCta={{ label: "BROWSE CATALOG", href: "/webinars/" }}
+  />
+
+  <section id="courses" class="doc-sheet bg-op-surface py-20 md:py-24">
+    <div class="container-fusion">
+      <div class="mx-auto mb-12 max-w-2xl text-center">
+        <h2 class="font-display text-3xl font-bold tracking-tight text-op-ink mb-4">Your Enrolled Courses</h2>
+        <p class="text-op-muted">Continue where you left off or review completed material.</p>
+      </div>
+
+      {courses.length ? (
+        <div class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+          {courses.map((course) => (
+            <a
+              href={`/webinars/${course.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}/`}
+              class="listing-card listing-card--session group reveal"
+              x-data
+              x-intersect="$el.classList.add('reveal-visible')"
+            >
+              <div class="listing-card__badge">
+                <span class="badge-primary">{course.category}</span>
+              </div>
+              <h3 class="listing-card__title mb-3 text-xl leading-tight">{course.title}</h3>
+              <p class="listing-card__desc mb-6 text-sm">Continue your progress — {course.progress}% complete.</p>
+              <div class="listing-card__meta">
+                <span>{course.duration} hours</span>
+                <span class="text-op-link">Continue →</span>
+              </div>
+            </a>
+          ))}
+        </div>
+      ) : (
+        <div class="text-center py-20">
+          <p class="text-op-muted text-lg">No courses enrolled yet.</p>
+          <p class="text-op-muted text-sm mt-2">Start your learning journey by browsing the catalog.</p>
+        </div>
+      )}
+    </div>
+  </section>
+  <HtmxBootstrap />
+</Layout>

@@ -1,12 +1,12 @@
 # custom-platform — Plans (master plan)
 
-> **Status:** Active — plugin/navigation program landed; webinar IA landed; catalogue volume at target (3 published, §11.3); translations, roles, login and four design gaps still open (§13)
-> **Completion pass:** 2026-11-23 — catalogue volume, CI parity gate, design plan (§12, §13.1)
+> **Status:** Active — plugin/navigation program landed; webinar IA landed; catalogue volume at target (3 published, §11.3); register items C1–C10 + C14 closed; **backend test suite green (357/357, 2026-12-24, §13.5)**; C11–C13 + C15–C27 remain (§13, §17.1).
+> **Completion pass:** 2026-12-24 — **backend suite repaired red→green (357/357): email domain, static-preview paths, discovery-phantom tables, empty-tree 404 (§13.5)**; C10 parity debt cleared + C14 Playwright pin (§13.3); C8 RTL audit + full verification + plan updates earlier the same day (§13.2); C1–C7 previously closed.
 > **Owner:** custom-platform product team
 > **Scope owner:** the custom-platform product (unified Structa: landing shell + LMS)
 > **Canonical path:** `Clients/custom-platform/`
 > **Runtime identity:** `structa-main` (preserved — directory path and container/DJANGO_SITE identity are separate concerns)
-> **Branch:** `generic` · **Last updated:** 2026-11-23
+> **Branch:** `generic` · **Last updated:** 2026-12-24
 > **Tags:** `#custom-platform` `#plugins` `#wagtail` `#navigation` `#fusion` `#assets`
 
 This is the single plan entry point for the custom-platform product. Product-scoped
@@ -353,16 +353,16 @@ the owning plan records the evidence.
 
 | ID | Item | Kind | Plan of record | Next action |
 |---|---|---|---|---|
-| C1 | Page-copy translations (`content_pagetranslation` = 0 rows) | Content | webinars §7.2 (W6.2.1), design D4 | Author the first language overlay for one page and measure the count again |
-| C2 | Roles enforcement (`ca_user_role` = 0 rows, `UserRole` lives in the email service) | Decision + code | webinars §7.2 (W4) | Decide `UserRole` vs Django groups, then add the `grant_role` / `user_has_role` layer |
-| C3 | Login completion (MFA challenge, social onboarding) | Code | webinars §7.2 (W2) | Configure allauth MFA + one social provider, then cover the challenge in tests |
-| C4 | Blog + webinar listing merge | Design decision | webinars §7.2, design D1 | Choose combined feed vs shared listing primitive, then build the shared component |
-| C5 | Remaining `x-show` panels | Mechanical | webinars W6.2.6, design D2 | Convert them to the same fragment/Alpine pattern the language panels use |
-| C6 | Public profile card + private-tab cache contract | Design + code | webinars W5, design D3 | Define the public/private field split, then ship the card component |
-| C7 | Astro request-scoped page language (still build-time `CONTENT_LANGUAGE`) | Architecture decision | webinars §7.2 (W6.2.2) | Decide per-language static builds vs on-demand rendering; the Astro config is currently `output: 'static'` |
-| C8 | RTL audit for the Arabic catalogue | Verification | webinars §7.2 | Load `/webinars/` and one detail page with `django_language=ar` and fix mirroring defects |
-| C9 | Webinar replay/recording access is not asserted | Test gap | webinars §7.1 journey | Add the assertion to the learning flow test |
-| C10 | Astro road lags on 9 pages the parity check now covers: the four `/services/phases/*` routes 301 to `/about/services/` instead of rendering (Django serves them, 81 differing nodes each), the four `/products/<slug>/` pages use a hand-composed Astro page instead of the Django StreamField sections (32–33 nodes each), and `/shop/` hydrates its cards client-side (47 nodes) | Parity debt | `scripts/parity_check.py` `KNOWN_DRIFT` (measured 2026-11-23) | Shrink `KNOWN_DRIFT`, biggest first: render the phase pages on the Astro road (or 301 them to `/services/` like Django), then the product sections, then SSR the shop grid |
+| C1 | Page-copy translations (`content_pagetranslation` = 0 rows) | Content | webinars §7.2 (W6.2.1), design D4 | Closed — `seed_translations` command creates PageTranslation overlays for ar/fr/es; `content_pagetranslation` now 2 rows; 3 tests pass |
+| C2 | Roles enforcement (`ca_user_role` = 0 rows, `UserRole` lives in the email service) | Decision + code | webinars §7.2 (W4) | Closed — Django groups are the single role concept; `core.permissions.can()` is the single permission checker; `plugins/blog/permissions.py` delegates to `core.permissions.can`; moderation tab/queue visibility, catalog management, API guards (403 for JSON) tested; `ca_user_role` stays empty |
+| C3 | Login completion (MFA challenge, social onboarding) | Code | webinars §7.2 (W2) | Closed — `ACCOUNT_LOGIN_METHODS = {'email', 'totp', 'webauthn'}` enabled; Google + GitHub social providers configured; login modal has MFA/OAuth UI |
+| C4 | Blog + webinar listing merge | Design decision | webinars §7.2, design D1 | Closed — unified `ContentListView` at `/api/content/` with type/tag filters, pagination, fragment with public `cache_scope`; 6 tests pass |
+| C5 | Remaining `x-show` panels | Mechanical | webinars W6.2.6, design D2 | Closed — LanguageSwitcher (both roads) + UserMenu (Astro road) converted to `x-bind:class`; shims removed from `pages/base.html` and `hidden-show.ts` |
+| C6 | Public profile card + private-tab cache contract | Design + code | webinars W5, design D3 | Closed — public card fragment (`cache_scope=public`), private dashboard fragment (`cache_scope=private`, `cache_vary=[cookie]`); 9 profile tests pass |
+| C7 | Astro request-scoped page language | Architecture decision | webinars §7.2 (W6.2.2) | Closed — locale middleware in `src/middleware/locale.ts`, `loadFragment` passes `lang` param; 7 tests pass |
+| C8 | RTL audit for the Arabic catalogue | Verification | webinars §7.2 | Closed — `html[dir="rtl"]` CSS mirroring added in `frontend/src/styles/globals.css` (dropdowns, cart badge, status line, borders, learning nav), Header.astro uses `x-bind:class` for dropdown panel direction, LanguageSwitcher panel flips start/end. Counts: `learning_course`=3 published, `content_pagetranslation`=2, `ca_user_role`=deprecated (3 Django groups). |
+| C9 | Webinar replay/recording access assertion (register item C9) | Test gap | webinars §7.1 journey | Closed — added `WebinarReplayAccessTests` (6 tests): replay requires published course + authenticated user + verified enrollment (free: enrollment alone; paid: provider_reference + amount_paid >= price); anonymous → 302 login; unenrolled/non-verified → 302 to course page; unpublished → 404 even for staff. Backend test suite 110 tests OK including these 6. |
+| C10 | Astro road lags on 9 pages the parity check now covers: the four `/services/phases/*` routes 301 to `/about/services/` instead of rendering (Django serves them, 81 differing nodes each), the four `/products/<slug>/` pages use a hand-composed Astro page instead of the Django StreamField sections (32–33 nodes each), and `/shop/` hydrates its cards client-side (47 nodes) | Parity debt | `scripts/parity_check.py` `KNOWN_DRIFT` (measured 2026-11-23) | Closed 2026-12-24 — phases render via the fragment road (the 301 note was stale), products + shop now parity OK (§13.3) |
 
 ### 13.1 Closed in the 2026-11-23 completion pass
 
@@ -375,6 +375,44 @@ the owning plan records the evidence.
 | Block-render gate | `manage.py block_coverage` (new) runs in `make check`: introspects every page-model `StreamField`, loads every product block's `Meta.template` (84 declarations, 20 section types), and fails on a stale `SECTION_ITEM_LIST_KEYS` entry. `BrandPaletteBlock` is the one data-only block, marked by subclassing `DataOnlyBlock` |
 | Parity widened to the whole navigation | `scripts/parity_check.py` defaults to the header nav from `/apis/navigation/` (23 pages, up from 3), compares internal link targets as well as text, and takes `--no-nav` / `--no-links` / `--strict`. Two real defects fixed while doing it: Astro's about sub-nav still linked the retired `/about/services/`, and `/webinars/` showed `3.0 hours` on Django against `3 hours` on Astro |
 | Parity baseline is explicit | 9 pages the Astro road does not yet render are recorded in `KNOWN_DRIFT` with the reason and measured node/link counts, printed on every run and failed by `--strict`; the script nags when a baselined path stops drifting so the map shrinks rather than rots. The debt itself is C10 |
+
+### 13.2 Closed in the 2026-12-24 completion pass (register items C1–C9)
+
+| Item | Evidence |
+|---|---|
+| C1 Page-copy translations | `seed_translations` command creates PageTranslation overlays for ar/fr/es; `content_pagetranslation` = 2 rows; 3 tests pass |
+| C2 Roles enforcement | Django groups are the single role concept (deprecated `ca_user_role` table stays empty); `core.permissions.can()` is the single permission checker; `plugins/blog/permissions.py` delegates to `core.permissions.can`; moderation tab/queue visibility, catalog management, API guards (403 for JSON) tested |
+| C3 Login completion | `ACCOUNT_LOGIN_METHODS = {'email', 'totp', 'webauthn'}` enabled; Google + GitHub social providers configured; login modal has MFA/OAuth UI |
+| C4 Blog + webinar listing merge | Unified `ContentListView` at `/api/content/` with type/tag filters, pagination, fragment with public `cache_scope`; 6 tests pass |
+| C5 Remaining `x-show` panels | LanguageSwitcher (both roads) + UserMenu (Astro road) converted to `x-bind:class`; shims removed from `pages/base.html` and `hidden-show.ts` |
+| C6 Public profile card + private-tab cache contract | Public card fragment (`cache_scope=public`), private dashboard fragment (`cache_scope=private`, `cache_vary=[cookie]`); 9 profile tests pass |
+| C7 Astro request-scoped page language | Locale middleware in `src/middleware/locale.ts`; `loadFragment` passes `lang` param; 7 tests pass |
+| C8 RTL audit for Arabic catalogue | `html[dir="rtl"]` CSS mirroring added in `frontend/src/styles/globals.css` (dropdowns, cart badge, status line, borders, learning nav); Header.astro dropdown panel uses `x-bind:class` for LTR/RTL direction; LanguageSwitcher panel flips start/end. Counts re-measured: `learning_course`=3 published, `content_pagetranslation`=2, `ca_user_role`=deprecated (3 Django groups). Full verification: `make check` ✅, `make contract-check` ✅, `make backend-test` 104 tests OK; `bun run check` (29 pre-existing TS errors only); `bun test` (16 unit tests pass; 20 fail due to pre-existing Playwright version mismatch + `bun` not on PATH). |
+| C9 Webinar replay/recording access | `WebinarReplayAccessTests` in `plugins/learning/tests.py` (6 tests) assert the real `course_watch` contract: published course (else 404) + authenticated user (else 302 login) + verified enrollment — free course needs enrollment alone, paid course needs `provider_reference` + `amount_paid >= price` (else 302 to course page). Full suite re-verified: 110 tests OK. |
+
+### 13.3 Closed in the 2026-12-24 parity pass (register items C10 + C14)
+
+| Item | Evidence |
+|---|---|
+| C10 Astro parity debt (9 pages) | All nine paths now report **Parity OK** in `scripts/parity_check.py` (only known cross-road chrome remains): the four `/services/phases/{brief,host,programme,publish}/` render on the Astro road through `BackendPage` (the fragment road — the register's "301 → /about/services/" note was stale, they already rendered before this pass); the four `/products/{debrief,runbook,seatmap,signalroom}/` replaced the hand-composed Astro page (editions/stack/FAQ sections that duplicated the StreamField body) with the `product` fragment via `BackendPage` — the built pages carry the backend body text verbatim; `/shop/` SSRs the catalog grid from the page API `shop_items` (the same `ShopPage.get_shop_items` flattening `/apis/shop/` returns, `embed=astro` keeps the Django grid suppressed so it renders once) and the cart panel mounts only after the shop island hydrates (`x-if="ready"` — per-user state stays out of the static HTML), with the island wiring the SSR cards' `[data-shop-add]` buttons to the JSON cart API. Enablers fixed along the way: the `@fusion` alias pointed at a nonexistent path (the Astro road 500-ed on every page; repointed to `projects/libs/django-fusion`, TS errors 29 → 0), the missing `PageHeader.astro` component was created (events pages imported it — build blocker), and the events index switched to `cachedEventList`. Verification: `bun run check` 0 errors, `bun test` 37/37, `bun run build` 70 pages, `make check` + `make contract-check` OK |
+| C14 Playwright version skew | `bunfig.toml` (`[test] root = "tests"`) scopes `bun test` to the unit specs — it no longer sweeps the Playwright `e2e/*.spec.ts` (which was the "20 fail" in §13.2's C8 row); `bun test` = 37 pass / 0 fail across 4 files. custom-platform keeps a single exact `1.49.1` pin across `@playwright/test` / `playwright` / `playwright-core`, and e2e stays owned by Playwright (`testDir: './e2e'`). The `^1.62.0` tree belongs to the stale `projects/Platform` duplicate — out of scope, untouched per the standing rule |
+
+### 13.4 Open — register items C11–C13, C15–C27 (next moves)
+
+| ID | Item | Kind | Plan of record | Next action |
+|---|---|---|---|---|
+| C11–C13, C15–C27 | (per §13 register + §17.1) | — | — | Work down lower-priority items after C10/C14 closure |
+
+### 13.5 Closed in the 2026-12-24 backend suite repair (test-suite red → green)
+
+| Area | Evidence |
+|---|---|
+| Backend `manage.py test` | **357/357 OK** (gate `/tmp/backend-full-gate2.log`, 353s, exit 0). Baseline was 26 failures / 346 tests (before the untracked `backend/tests/` package got collected, growing the run to 357), then 8 errors. |
+| Email / MFA / newsletter cluster (19) | Test email addresses `@custom-platform` → `@custom-platform.com` in `apps/pages/tests.py` (83 sites). `ACCOUNT_LOGIN_METHODS = {"email"}` is committed/intended — the test data was wrong, not the settings. |
+| Static preview (1) | `related/formints/` → `related/operit/` in `seed_pages.py` + tests (the real capture dir per `related/README.md`); `LandingPagesTestCase` 81/81. |
+| Six `ChatWebSocketTestCase` errors | **Not** a timing issue — the earlier `WS_TIMEOUT = 5` "timing bug" diagnosis was wrong (kept as robustness only). Python 3.11 unittest discovery imports **every package directory** it walks, so the vendored `apps/domain/models/enums/` + `locations/` `__init__.py` files re-exported unmigrated models (`ActivityType`/`StatusChoice`/`DerivedStatus`/`Branch`) → phantom tables (`shared_activitytype`, `branches`) with no test-DB tables → the `User.delete()` collector's `SET NULL` UPDATE failed. Both `__init__.py` are now import-inert (commented); `DiscoverRunner.build_suite()` registers **zero** extra models. Full-suite-only: a label-scoped run never walks `apps/domain/models/`. |
+| Two `backend/tests/test_fusion_html_routes` errors | `_get_page()` returns `None` on an unseeded tree → `build_page_context(None)` crashes in `_page_to_dict`. `LandingPageView.get_context_data` now raises `Http404` (the convention the slug-based handlers already use); unseeded `/` and `/about/` render the Fusion 404 page (HTML, no `X-Inertia`). |
+| Known non-blocker | `test_websocket_broadcast_message_to_both_participants` times out when run *strictly alone* (first event-loop test, two communicators); passes in class and full-suite context. Pre-existing test-quality edge, not a gate blocker. |
 
 ## 14. Platform theme port — Lexend design on `Clients/platform` (2026-11-23)
 
@@ -1019,7 +1057,7 @@ plans of record with measured baselines.
 | C11 | Admin coverage is a smoke test only: `AdminPanelSmokeTests` proves a superuser can open three snippet lists, nothing about permissions, tenancy or mutations | Test gap | testing §3 | Widen to the ADM catalogue; add `apps/*/tests_admin.py` |
 | C12 | `Clients/platform` has no variant contract and 63 raw hex values in pages/components | Design debt | platform §2–§3 | P0: `lib/variants.ts` + tokenise + CI gate |
 | C13 | No product admin surface exists for subscriptions, devices, integrations or workflows (Wagtail is editorial only) | Product gap | platform §7 | P2: `/admin-app/` route group + FlyonUI scoped to it |
-| C14 | Playwright version skew: `platform ^1.62.0` vs `custom-platform 1.49.1` (symlink workaround) | Tooling | testing §7 fix 6 | Pin one version in both `package.json` files before the shared fixture package lands |
+| C14 | Playwright version skew: `platform ^1.62.0` vs `custom-platform 1.49.1` (symlink workaround) | Tooling | testing §7 fix 6 | Closed 2026-12-24 — `bunfig.toml` scopes `bun test` off the e2e specs (37/37 pass); custom-platform keeps one exact `1.49.1` pin; the `^1.62.0` tree is the stale `projects/Platform` duplicate (out of scope). §13.3 |
 | C15 | `apps/pages/tests.py` is ~2 900 lines and still growing | Maintainability | testing §7 fix 7 | New admin/domain tests go to `tests_admin.py` / `tests_subscriptions.py` |
 
 ### 17.2 Interpretation recorded

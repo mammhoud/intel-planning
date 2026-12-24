@@ -1,5 +1,5 @@
 from django.utils.translation import gettext_lazy as _
-from wagtail.snippets.models import register_snippet
+from wagtail import hooks
 from wagtail.snippets.views.snippets import SnippetViewSet, SnippetViewSetGroup
 
 from .models import (
@@ -103,4 +103,7 @@ class LearningAdminGroup(SnippetViewSetGroup):
 # CourseSnippetViewSet is defined with the model in models.py to keep the
 # course's Wagtail panels beside its content schema. The remaining operational
 # snippets live in this grouped hook module.
-register_snippet(LearningAdminGroup)
+@hooks.register("register_snippets")
+def register_learning_snippets():
+    from wagtail.snippets.models import register_snippet
+    register_snippet(LearningAdminGroup)

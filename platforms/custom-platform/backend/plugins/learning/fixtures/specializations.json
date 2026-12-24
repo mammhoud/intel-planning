@@ -1,0 +1,112 @@
+[
+  {
+    "model": "learning.specialization",
+    "pk": 1,
+    "fields": {
+      "title": "Epidemiology",
+      "slug": "epidemiology",
+      "description": "Master study designs that establish causes and quantify risk in clinical populations",
+      "is_active": true,
+      "order": 1
+    }
+  },
+  {
+    "model": "learning.specialization",
+    "pk": 2,
+    "fields": {
+      "title": "Biostatistics",
+      "slug": "biostatistics",
+      "description": "Learn statistical reasoning, data analysis, and evidence interpretation for clinical research",
+      "is_active": true,
+      "order": 2
+    }
+  },
+  {
+    "model": "learning.specialization",
+    "pk": 3,
+    "fields": {
+      "title": "Health Economics",
+      "slug": "health-economics",
+      "description": "Apply health economics principles to improve population health outcomes and resource allocation",
+      "is_active": true,
+      "order": 3
+    }
+  },
+  {
+    "model": "learning.specialization",
+    "pk": 4,
+    "fields": {
+      "title": "Real-World Evidence",
+      "slug": "real-world-evidence",
+      "description": "Explore real-world data, observational research methods, and transparent evidence generation",
+      "is_active": true,
+      "order": 4
+    }
+  },
+  {
+    "model": "learning.specialization",
+    "pk": 5,
+    "fields": {
+      "title": "Research Informatics",
+      "slug": "research-informatics",
+      "description": "Build structured, high-quality research data workflows for clinical studies",
+      "is_active": true,
+      "order": 5
+    }
+  },
+  {
+    "model": "learning.specialization",
+    "pk": 6,
+    "fields": {
+      "title": "Clinical Research",
+      "slug": "clinical-research",
+      "description": "Design rigorous clinical studies, manage research protocols, and interpret evidence for better healthcare decisions.",
+      "is_active": true,
+      "order": 6
+    }
+  },
+  {
+    "model": "learning.specialization",
+    "pk": 7,
+    "fields": {
+      "title": "Evidence-Based Medicine",
+      "slug": "evidence-based-medicine",
+      "description": "Apply rigorous research methods, clinical data analysis, and evidence-based approaches in medical research.",
+      "is_active": true,
+      "order": 7
+    }
+  },
+  {
+    "model": "learning.specialization",
+    "pk": 8,
+    "fields": {
+      "title": "Evidence Synthesis",
+      "slug": "evidence-synthesis",
+      "description": "Find, assess, synthesize, and communicate evidence through systematic reviews and meta-analysis.",
+      "is_active": true,
+      "order": 8
+    }
+  },
+  {
+    "model": "learning.specialization",
+    "pk": 9,
+    "fields": {
+      "title": "Scientific Communication",
+      "slug": "scientific-communication",
+      "description": "Turn complex research into clear manuscripts, reports, presentations, and publishable scientific narratives.",
+      "is_active": true,
+      "order": 9
+    }
+  },
+  {
+    "model": "learning.specialization",
+    "pk": 10,
+    "fields": {
+      "title": "Research Ethics & Integrity",
+      "slug": "research-ethics-integrity",
+      "description": "Build trustworthy research practices around ethics, governance, reproducibility, and publication integrity.",
+      "is_active": true,
+      "order": 10
+    }
+  }
+]

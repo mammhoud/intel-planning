@@ -1,0 +1,86 @@
+---
+/**
+ * PageHeader — the masthead of an archive or detail sheet.
+ *
+ * A printed page header, not a banner: index + eyebrow over the top rule,
+ * title and intro on the left, actions on the right, hairline below. The
+ * variant chooses the title element — the archive road owns the page h1,
+ * the detail road leaves the h1 to the article body so there is never a
+ * duplicate heading in the a11y tree.
+ *
+ * `titleL10n` / `introL10n` wire the runtime translation keys (the same
+ * `data-i18n` contract the Header and the event filters use); when a key is
+ * absent from the tables the English string simply stands.
+ */
+interface Props {
+  eyebrow: string;
+  title: string;
+  intro?: string;
+  /** 'archive' — index sheets (h1 title). 'detail' — one record (article owns the h1). */
+  variant?: 'archive' | 'detail';
+  /** Sheet number, set as mono telemetry (e.g. "07"). */
+  index?: string;
+  /** Runtime-l10n key for the title (e.g. "hero.title"). */
+  titleL10n?: string;
+  /** Runtime-l10n key for the intro (e.g. "hero.subtitle"). */
+  introL10n?: string;
+  primaryCta?: { label: string; href: string };
+  secondaryCta?: { label: string; href: string };
+}
+
+const {
+  eyebrow,
+  title,
+  intro = '',
+  variant = 'archive',
+  index,
+  titleL10n,
+  introL10n,
+  primaryCta,
+  secondaryCta,
+} = Astro.props;
+
+const detail = variant === 'detail';
+const titleAttrs = titleL10n ? { 'data-i18n': titleL10n } : {};
+const introAttrs = introL10n ? { 'data-i18n': introL10n } : {};
+---
+
+<header
+  class:list={['page-header', `page-header--${variant}`, 'reg-marks']}
+  data-page={variant}
+  data-testid="page-header"
+>
+  <div class="container-fusion page-header__inner">
+    <div class="page-header__copy">
+      <div class="page-header__meta">
+        {index && <span class="page-header__index">§ {index}</span>}
+        <span class="tag-marker">{eyebrow}</span>
+      </div>
+
+      {detail ? (
+        <p class="page-header__title" {...titleAttrs}>{title}</p>
+      ) : (
+        <h1 class="page-header__title" {...titleAttrs}>{title}</h1>
+      )}
+
+      {intro && (
+        <p class="page-header__intro" {...introAttrs}>{intro}</p>
+      )}
+    </div>
+
+    {(primaryCta || secondaryCta) && (
+      <div class="page-header__actions">
+        {primaryCta && (
+          <a href={primaryCta.href} class="btn-primary !px-6 !py-2.5">
+            {primaryCta.label}
+          </a>
+        )}
+        {secondaryCta && (
+          <a href={secondaryCta.href} class="btn-secondary !px-6 !py-2.5">
+            {secondaryCta.label}
+          </a>
+        )}
+      </div>
+    )}
+  </div>
+</header>

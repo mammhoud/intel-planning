@@ -1,0 +1,36 @@
+{% extends "pages/base.html" %}
+{% load i18n %}
+{% block title %}Ongoing Sessions · Custom Platforms{% endblock %}
+{% block content %}
+<main class="learning-surface">
+  <section class="learning-hero learning-hero--compact reg-marks">
+    <div class="container-fusion">
+      <p class="learning-kicker">[ LEARNING / ONGOING ]</p>
+      <h1 class="learning-hero__title">Ongoing Sessions<br><span>live right now.</span></h1>
+      <p class="learning-hero__intro">Classes currently in progress.</p>
+    </div>
+  </section>
+
+  {% include "learning/partials/learner_nav.html" %}
+
+  <section class="learning-sheet"><div class="container-fusion">
+    <div class="learning-section-head"><div><p class="learning-kicker">[ SCHEDULES / ONGOING ]</p><h2 class="learning-section-title">Live Sessions</h2></div></div>
+
+    {% if schedules %}
+      <div class="learning-progress-grid">
+        {% for schedule in schedules %}
+        <article class="learning-progress-card">
+          <header><span class="learning-stamp">LIVE / {{ forloop.counter|stringformat:"02d" }}</span><span class="learning-progress-value">ON AIR</span></header>
+          <h2>{{ schedule.title|default:"Untitled Schedule" }}</h2>
+          <p>{{ schedule.start_date }} {{ schedule.start_time }}</p>
+          <p><strong>Platform:</strong> {{ schedule.get_meeting_platform_display }}</p>
+          {% if schedule.meeting_link %}<p><a class="learning-link learning-link--arrow" href="{{ schedule.meeting_link }}">JOIN LIVE <span aria-hidden="true">&gt;&gt;</span></a></p>{% endif %}
+        </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="learning-empty learning-empty--wide"><p class="learning-kicker">[ SCHEDULES / EMPTY ]</p><p class="learning-empty__title">No sessions are currently live.</p></div>
+    {% endif %}
+  </div></section>
+</main>
+{% endblock %}

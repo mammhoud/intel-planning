@@ -51,4 +51,31 @@ urlpatterns = [
     # ── Public API ─────────────────────────────────────────────────────
     path("api/courses/search/", courses_api.course_search_api, name="course_search_api"),
     path("api/courses/<slug:slug>/", courses_api.course_detail_api, name="course_detail_api"),
+    # ── Schedule / Classes (LMS merge, PL-005) ─────────────────────────
+    path("schedules/", views.schedule_list, name="schedule_list"),
+    path("schedules/<int:pk>/", views.schedule_detail, name="schedule_detail"),
+    path("schedules/today/", views.schedule_today, name="schedule_today"),
+    path("schedules/ongoing/", views.schedule_ongoing, name="schedule_ongoing"),
+    path("classes/", views.class_list, name="class_list"),
+    path("classes/<int:pk>/", views.class_detail, name="class_detail"),
+    path("classes/<int:pk>/claim/", views.class_claim_spot, name="class_claim_spot"),
+    # ── Payments (LMS merge, PL-005) ───────────────────────────────────
+    path(
+        "enrollment/<int:enrollment_id>/payment/init/",
+        views.initialize_payment,
+        name="payment_initialize",
+    ),
+    path(
+        "payment/<int:transaction_id>/verify/",
+        views.verify_payment,
+        name="payment_verify",
+    ),
+    path(
+        "payment/<int:transaction_id>/status/",
+        views.payment_status,
+        name="payment_status",
+    ),
+    path("webhooks/stripe/", views.webhook_stripe, name="webhook_stripe"),
+    path("webhooks/paypal/", views.webhook_paypal, name="webhook_paypal"),
+    path("webhooks/paymo/", views.webhook_paymo, name="webhook_paymo"),
 ]

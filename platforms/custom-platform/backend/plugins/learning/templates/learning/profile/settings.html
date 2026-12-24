@@ -1,0 +1,65 @@
+{% extends "pages/base.html" %}
+{% load i18n %}
+{% block title %}Settings · Custom Platforms{% endblock %}
+{% block content %}
+<main class="learning-surface">
+  <section class="learning-hero learning-hero--compact reg-marks">
+    <div class="container-fusion">
+      <p class="learning-kicker">[ LEARNING / SETTINGS ]</p>
+      <h1 class="learning-hero__title">Account Settings<br><span>manage your profile.</span></h1>
+      <p class="learning-hero__intro">Update personal information, privacy, notifications, security, and preferences.</p>
+    </div>
+  </section>
+
+  {% include "learning/partials/learner_nav.html" %}
+
+  <section class="learning-sheet"><div class="container-fusion">
+    <div class="learning-section-head"><div><p class="learning-kicker">[ SETTINGS / NAV ]</p><h2 class="learning-section-title">Settings</h2></div></div>
+
+    <div class="learning-progress-grid">
+      <article class="learning-progress-card">
+        <header><span class="learning-stamp">ACCOUNT</span></header>
+        <h2 class="learning-card-title">Account Information</h2>
+        <p class="learning-card-description">Update your personal information and account settings.</p>
+        <a class="learning-button learning-button--primary" href="{% url 'handlers:settings' %}?section=account">EDIT ACCOUNT &gt;&gt;&gt;</a>
+      </article>
+
+      <article class="learning-progress-card">
+        <header><span class="learning-stamp">PRIVACY</span></header>
+        <h2 class="learning-card-title">Privacy Settings</h2>
+        <p class="learning-card-description">Control your privacy preferences and data sharing.</p>
+        <a class="learning-button learning-button--primary" href="{% url 'handlers:settings' %}?section=privacy">EDIT PRIVACY &gt;&gt;&gt;</a>
+      </article>
+
+      <article class="learning-progress-card">
+        <header><span class="learning-stamp">NOTIFY</span></header>
+        <h2 class="learning-card-title">Notification Preferences</h2>
+        <p class="learning-card-description">Configure how and when you receive notifications.</p>
+        <a class="learning-button learning-button--primary" href="{% url 'handlers:settings' %}?section=notifications">EDIT NOTIFICATIONS &gt;&gt;&gt;</a>
+      </article>
+
+      <article class="learning-progress-card">
+        <header><span class="learning-stamp">SECURE</span></header>
+        <h2 class="learning-card-title">Security Settings</h2>
+        <p class="learning-card-description">Manage your security, verification, and account access.</p>
+        <a class="learning-button learning-button--primary" href="{% url 'handlers:settings' %}?section=security">EDIT SECURITY &gt;&gt;&gt;</a>
+      </article>
+
+      <article class="learning-progress-card">
+        <header><span class="learning-stamp">PREF</span></header>
+        <h2 class="learning-card-title">Preferences</h2>
+        <p class="learning-card-description">Customize your experience and appearance.</p>
+        <a class="learning-button learning-button--primary" href="{% url 'handlers:settings' %}?section=preferences">EDIT PREFERENCES &gt;&gt;&gt;</a>
+      </article>
+
+      <article class="learning-progress-card">
+        <header><span class="learning-stamp">BILLING</span></header>
+        <h2 class="learning-card-title">Billing & Subscription</h2>
+        <p class="learning-card-description">Manage your subscription, payment methods, and billing history.</p>
+        <a class="learning-button learning-button--primary" href="{% url 'handlers:settings' %}?section=billing">EDIT BILLING &gt;&gt;&gt;</a>
+      </article>
+    </div>
+
+  </div></section>
+</main>
+{% endblock %}

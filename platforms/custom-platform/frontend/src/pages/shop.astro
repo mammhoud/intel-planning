@@ -3,10 +3,13 @@
  * Shop — the ecomm storefront (Astro road).
  *
  * SSG shell: the editorial sections (hero, intro, cta) come from the backend
- * fragment (/fragment/pages/shop/) exactly like every other landing page, and
- * the storefront grid hydrates from /apis/shop/ (the Product snippet catalog
- * + the caller's cart state). The cart island posts JSON to /apis/ecomm/* —
- * the same Cart rows the server-rendered /components/ecomm/ views mutate.
+ * fragment (/fragment/pages/shop/, `embed=astro` suppresses the Django grid so
+ * it renders exactly once), the catalog grid is SSR'd from the same
+ * `shop_items` flattening the /apis/shop/ endpoint returns (the page API —
+ * ShopPage.get_shop_items), and the cart panel mounts only after the shop
+ * island hydrates (it is per-user state; the static HTML stays chrome-free so
+ * the two roads agree). The island posts JSON to /apis/ecomm/* — the same
+ * Cart rows the server-rendered /components/ecomm/ views mutate.
  *
  * Browser calls use browserEndpoint() (PUBLIC_BROWSER_API_URL) so the
  * frontend origin talks to the host-published backend; build-time fetches
@@ -14,9 +17,81 @@
  * rows, mirroring the courses contract.
  */
 import BackendPage from '@/components/BackendPage.astro';
+import { cachedPageData } from '@/lib/api';
+import type { PageData } from '@/lib/api';
+
+// Same cache entry BackendPage fetches for the fragment — one request, two
+// consumers. Without the Wagtail payload there is no catalog: the island
+// still mounts and reports the error state.
+let pageData: PageData | undefined;
+try {
+  pageData = await cachedPageData('shop');
+} catch {
+  // The island's /apis/shop/ fetch owns the error surface on this road.
+}
+const shopItems = pageData?.shop_items ?? [];
 ---
 
 <BackendPage slug="shop" embed="astro" />
+
+{shopItems.length > 0 && (
+  <section id="shop-catalog" class="shop-catalog container-fusion" style="padding-block:2rem 5rem;">
+    <div class="shop-catalog__head" style="max-width:42rem;margin-bottom:2rem;">
+      <span class="tag-marker">storefront</span>
+      <h2 style="font-family:'Bricolage Grotesque',sans-serif;font-size:1.875rem;margin:.75rem 0 .5rem;">Buy the products</h2>
+      <p style="color:hsl(var(--op-text) / .7);font-size:.875rem;margin:0;">
+        One catalog, one cart — every price here is the price the cart charges. Checkout captures your order; payment is completed separately.
+      </p>
+    </div>
+    <div class="shop-catalog__grid" style="display:grid;gap:1.25rem;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));">
+      {shopItems.map((item, index) => (
+        <article
+          class="shop-card card reveal"
+          style={`--reveal-i: ${index};display:flex;flex-direction:column;gap:.6rem;padding:1.5rem;`}
+          x-data
+          x-intersect="$el.classList.add('reveal-visible')"
+        >
+          <div class="shop-card__top" style="display:flex;align-items:center;justify-content:space-between;gap:.5rem;">
+            <span class="edition-chip">{item.category}</span>
+            {item.status === 'development' && <span class="badge-dev">under development</span>}
+            {item.is_featured && <span class="badge-primary" style="font-size:.62rem;">featured</span>}
+          </div>
+          <h3 class="shop-card__title" style="font-family:'Bricolage Grotesque',sans-serif;font-size:1.05rem;font-weight:600;margin:0;color:hsl(var(--op-ink));">{item.title}</h3>
+          {item.short_description && (
+            <p class="shop-card__desc" style="color:hsl(var(--op-text) / .7);font-size:.875rem;line-height:1.6;margin:0;">{item.short_description}</p>
+          )}
+          <div class="shop-card__meta" style="display:flex;flex-wrap:wrap;gap:.5rem;align-items:baseline;margin-top:auto;">
+            <span class="font-mono" style="font-size:1.4rem;font-weight:600;color:hsl(var(--op-ink));">
+              {item.is_free ? 'Free' : <>{item.price} <span style="font-size:.7rem;color:hsl(var(--op-muted));">{item.currency}</span></>}
+            </span>
+            {item.version && (
+              <span class="font-mono" style="font-size:.62rem;text-transform:uppercase;letter-spacing:.14em;color:hsl(var(--op-muted));">{item.version}</span>
+            )}
+          </div>
+          <div class="shop-card__actions" style="display:flex;flex-wrap:wrap;gap:.5rem;">
+            {item.is_free ? (
+              <a class="btn btn-secondary" style="flex:1;text-align:center;" href={item.href}>Open the product</a>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  class="btn btn-primary"
+                  style="flex:1;"
+                  data-shop-add
+                  data-product-id={item.id}
+                >Add to cart</button>
+                <a class="btn btn-secondary" href={item.href} aria-label="Product details">Details</a>
+              </>
+            )}
+          </div>
+        </article>
+      ))}
+    </div>
+    <p class="shop-catalog__cart-link" style="margin-top:1.75rem;font-size:.875rem;color:hsl(var(--op-text) / .7);">
+      Ready to check out? <a href="/components/ecomm/" style="color:hsl(var(--op-link));font-weight:500;">Open your cart</a>
+    </p>
+  </section>
+)}
 
 <script>
   /**
@@ -26,68 +101,45 @@ import BackendPage from '@/components/BackendPage.astro';
    */
 </script>
 
-<section id="shop-island" class="shop-island container-fusion" x-data="shopIsland" data-island="shop" style="padding-block:0 5rem;">
+<section id="shop-island" class="shop-island container-fusion" x-data="shopIsland" data-island="shop">
   <template x-if="error"><p class="shop-island__error" role="alert" style="padding:1rem 1.25rem;border:1px solid hsl(var(--op-border));border-radius:.75rem;background:hsl(var(--op-card));color:#ef4444;font-size:.875rem;" x-text="error"></p></template>
   <template x-if="message"><p class="shop-island__status" role="status" style="padding:1rem 1.25rem;border:1px solid hsl(var(--op-border));border-radius:.75rem;background:hsl(var(--op-card));color:hsl(var(--op-live));font-size:.875rem;" x-text="message"></p></template>
 
-  <div class="shop-island__grid" style="display:grid;gap:1.25rem;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));">
-    <template x-for="item in items" :key="item.id">
-      <article class="shop-card card" style="display:flex;flex-direction:column;gap:.6rem;padding:1.5rem;">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:.5rem;">
-          <span class="edition-chip" x-text="item.category"></span>
-          <span class="badge-dev" x-show="item.status === 'development'">under development</span>
-          <span class="badge-primary" x-show="item.is_featured" style="font-size:.62rem;">featured</span>
-        </div>
-        <h3 style="font-family:'Bricolage Grotesque',sans-serif;font-size:1.05rem;font-weight:600;margin:0;color:hsl(var(--op-ink));" x-text="item.title"></h3>
-        <p style="color:hsl(var(--op-text) / .7);font-size:.875rem;line-height:1.6;margin:0;" x-text="item.short_description"></p>
-        <div style="display:flex;flex-wrap:wrap;gap:.5rem;align-items:baseline;margin-top:auto;">
-          <span class="font-mono" style="font-size:1.4rem;font-weight:600;color:hsl(var(--op-ink));">
-            <span x-show="item.is_free">Free</span>
-            <span x-show="!item.is_free"><span x-text="item.price"></span> <span style="font-size:.7rem;color:hsl(var(--op-muted));" x-text="item.currency"></span></span>
+  {/* The cart is per-user state — it mounts only after the island hydrates,
+      so the static HTML matches the Django road (which links out to the
+      server-rendered cart instead of embedding one). */}
+  <template x-if="ready">
+    <aside id="shop-cart" class="shop-cart card" style="margin-top:2.5rem;padding:1.5rem;max-width:34rem;display:grid;gap:1rem;">
+      <h2 style="font-family:'Bricolage Grotesque',sans-serif;font-size:1.35rem;font-weight:700;margin:0;color:hsl(var(--op-ink));">
+        Your cart <span class="font-mono" style="font-size:.7rem;color:hsl(var(--op-muted));" x-text="`(${cart.count})`"></span>
+      </h2>
+      <template x-for="line in cart.lines" :key="line.course_id ?? line.product_id">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:.75rem;font-size:.9rem;flex-wrap:wrap;">
+          <span style="min-width:0;"><strong x-text="line.title"></strong> <span class="font-mono" style="color:hsl(var(--op-muted));" x-text="`× ${line.quantity}`"></span></span>
+          <span style="display:flex;align-items:center;gap:.35rem;">
+            <button type="button" class="btn btn-secondary" style="padding:.15rem .45rem;font-size:.75rem;" :disabled="busy === (line.course_id ?? line.product_id)" @click="mutate('set', { id: line.course_id ?? line.product_id, course_id: line.course_id, title: line.title }, line.quantity - 1)" aria-label="Decrease quantity">−</button>
+            <span class="font-mono" style="min-width:2ch;text-align:center;" x-text="line.quantity" aria-live="polite"></span>
+            <button type="button" class="btn btn-secondary" style="padding:.15rem .45rem;font-size:.75rem;" :disabled="busy === (line.course_id ?? line.product_id)" @click="mutate('set', { id: line.course_id ?? line.product_id, course_id: line.course_id, title: line.title }, line.quantity + 1)" aria-label="Increase quantity">+</button>
+            <span style="margin-inline-start:.35rem;" x-text="line.line_total"></span>
+            <button type="button" class="btn btn-secondary" style="padding:.15rem .5rem;font-size:.7rem;" :disabled="busy === (line.course_id ?? line.product_id)" @click="mutate('remove', { id: line.course_id ?? line.product_id, course_id: line.course_id, title: line.title }, line.quantity)" aria-label="Remove">Remove</button>
           </span>
-          <span class="font-mono" x-show="item.version" style="font-size:.62rem;text-transform:uppercase;letter-spacing:.14em;color:hsl(var(--op-muted));" x-text="item.version"></span>
         </div>
-        <div style="display:flex;flex-wrap:wrap;gap:.5rem;">
-          <a class="btn btn-secondary" x-show="item.is_free" style="flex:1;text-align:center;" :href="item.href">Open the product</a>
-          <button type="button" class="btn btn-primary" x-show="!item.is_free" style="flex:1;" :disabled="busy === item.id" @click="mutate('add', item)">
-            <span x-show="busy !== item.id">Add to cart</span><span x-show="busy === item.id" x-cloak>Adding…</span>
-          </button>
-          <a class="btn btn-secondary" :href="item.href" aria-label="Product details">Details</a>
-        </div>
-      </article>
-    </template>
-  </div>
-
-  <aside id="shop-cart" class="shop-cart card" style="margin-top:2.5rem;padding:1.5rem;max-width:34rem;display:grid;gap:1rem;">
-    <h2 style="font-family:'Bricolage Grotesque',sans-serif;font-size:1.35rem;font-weight:700;margin:0;color:hsl(var(--op-ink));">
-      Your cart <span class="font-mono" style="font-size:.7rem;color:hsl(var(--op-muted));" x-text="`(${cart.count})`"></span>
-    </h2>
-    <template x-for="line in cart.lines" :key="line.course_id ?? line.product_id">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:.75rem;font-size:.9rem;flex-wrap:wrap;">
-        <span style="min-width:0;"><strong x-text="line.title"></strong> <span class="font-mono" style="color:hsl(var(--op-muted));" x-text="`× ${line.quantity}`"></span></span>
-        <span style="display:flex;align-items:center;gap:.35rem;">
-          <button type="button" class="btn btn-secondary" style="padding:.15rem .45rem;font-size:.75rem;" :disabled="busy === (line.course_id ?? line.product_id)" @click="mutate('set', { id: line.course_id ?? line.product_id, course_id: line.course_id, title: line.title }, line.quantity - 1)" aria-label="Decrease quantity">−</button>
-          <span class="font-mono" style="min-width:2ch;text-align:center;" x-text="line.quantity" aria-live="polite"></span>
-          <button type="button" class="btn btn-secondary" style="padding:.15rem .45rem;font-size:.75rem;" :disabled="busy === (line.course_id ?? line.product_id)" @click="mutate('set', { id: line.course_id ?? line.product_id, course_id: line.course_id, title: line.title }, line.quantity + 1)" aria-label="Increase quantity">+</button>
-          <span class="font-mono" style="margin-inline-start:.35rem;" x-text="line.line_total"></span>
-          <button type="button" class="btn btn-secondary" style="padding:.15rem .5rem;font-size:.7rem;" :disabled="busy === (line.course_id ?? line.product_id)" @click="mutate('remove', { id: line.course_id ?? line.product_id, course_id: line.course_id, title: line.title }, line.quantity)" aria-label="Remove">Remove</button>
-        </span>
+      </template>
+      <p x-show="!cart.count" style="margin:0;font-size:.875rem;color:hsl(var(--op-muted));">Your cart is empty — add something from the catalog above.</p>
+      <div style="display:flex;justify-content:space-between;font-weight:700;border-top:1px solid hsl(var(--op-border));padding-top:.75rem;">
+        <span>Total</span><span class="font-mono" x-text="`${cart.total} ${cart.currency}`"></span>
       </div>
-    </template>
-    <p x-show="!cart.count" style="margin:0;font-size:.875rem;color:hsl(var(--op-muted));">Your cart is empty — add something from the catalog above.</p>
-    <div style="display:flex;justify-content:space-between;font-weight:700;border-top:1px solid hsl(var(--op-border));padding-top:.75rem;">
-      <span>Total</span><span class="font-mono" x-text="`${cart.total} ${cart.currency}`"></span>
-    </div>
-    <form @submit.prevent="checkout()" style="display:grid;gap:.75rem;">
-      <input class="input-field" type="email" name="email" x-model="email" placeholder="Email for the order confirmation" required />
-      <button type="submit" class="btn btn-primary" style="padding:.7rem 1.5rem;" :disabled="checkingOut || !cart.count">
-        <span x-show="!checkingOut">Checkout</span><span x-show="checkingOut" x-cloak>Capturing…</span>
-      </button>
-    </form>
-    <p style="margin:0;font-size:.8rem;color:hsl(var(--op-muted));">Checkout uses the configured payment provider and emails your receipt.</p>
-    <template x-if="lastOrder">
-      <a :href="`/components/ecomm/orders/${lastOrder.id}/`" style="font-size:.85rem;color:hsl(var(--op-link));">View order #<span x-text="lastOrder.id"></span> →</a>
-    </template>
-    <a href="/components/ecomm/orders/" style="font-size:.8rem;color:hsl(var(--op-link));">Order history →</a>
-  </aside>
+      <form @submit.prevent="checkout()" style="display:grid;gap:.75rem;">
+        <input class="input-field" type="email" name="email" x-model="email" placeholder="Email for the order confirmation" required />
+        <button type="submit" class="btn btn-primary" style="padding:.7rem 1.5rem;" :disabled="checkingOut || !cart.count">
+          <span x-show="!checkingOut">Checkout</span><span x-show="checkingOut" x-cloak>Capturing…</span>
+        </button>
+      </form>
+      <p style="margin:0;font-size:.8rem;color:hsl(var(--op-muted));">Checkout uses the configured payment provider and emails your receipt.</p>
+      <template x-if="lastOrder">
+        <a :href="`/components/ecomm/orders/${lastOrder.id}/`" style="font-size:.85rem;color:hsl(var(--op-link));">View order #<span x-text="lastOrder.id"></span> →</a>
+      </template>
+      <a href="/components/ecomm/orders/" style="font-size:.8rem;color:hsl(var(--op-link));">Order history →</a>
+    </aside>
+  </template>
 </section>

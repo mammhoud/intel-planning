@@ -18,6 +18,7 @@ from wagtail.documents import urls as wagtaildocs_urls
 
 from apps.content.views import BroadcastEmailView
 from apps.handlers.fusion import landing_pages_application
+from apps.handlers import inertia_views
 from apps.pages import api as pages_api
 from apps.pages.views import InviteAcceptView
 
@@ -137,7 +138,7 @@ urlpatterns = [
     # ── Events — public calendar + ticketing/registration JSON API ──
     # Merged from the Evidara events module: the Astro /events/ pages read
     # these endpoints at build time and live at runtime.
-    path("apis/events/", include("apps.events.urls")),
+    path("apis/events/", include("plugins.events.urls")),
     path("apis/render-mode/", pages_api.render_mode_api, name="render_mode_api"),
     path("apis/site/settings/", pages_api.site_settings_api, name="site_settings_api"),
     path("apis/navigation/", pages_api.navigation_api, name="navigation_api"),
@@ -205,6 +206,17 @@ urlpatterns += [
         # mounted at the site root with the ``pages`` namespace.
         include((landing_pages_application.urlpatterns, "pages"), namespace="pages"),
     ),
+    # ── Inertia/TSX platform routes (dashboard, products, settings, …) ─────
+    # Mounted under /app/ so they are cleanly separated from Fusion HTML
+    # marketing pages. The Inertia middleware (HandleInertiaRequests) should
+    # wrap this route group in settings.MIDDLEWARE via a conditional or
+    # by registering it only for this prefix — see plan PL-247 / PL-252.
+    path("app/", include([
+        path("dashboard/", inertia_views.DashboardView.as_view(), name="dashboard"),
+        path("products/", inertia_views.ProductsView.as_view(), name="products"),
+        path("settings/", inertia_views.SettingsView.as_view(), name="settings"),
+        path("reports/", inertia_views.ReportsView.as_view(), name="reports"),
+    ])),
     # 404 — Wagtail serves unknown page paths, so this only catches admin/API misses
     path("404/", TemplateView.as_view(template_name="pages/404.html"), name="error-404"),
 ]

@@ -122,7 +122,18 @@ class LandingPageView(PageHandler):
         document and its HTMX fragment can never drift apart.
         """
         context = super().get_context_data(request=request, **kwargs)
-        context.update(build_page_context(self.request, self._get_page()))
+        page = self._get_page()
+        if page is None:
+            # Empty page tree (fresh/unseeded install): every ``_get_page()``
+            # strategy degrades to ``None`` here. 404 cleanly — handing None to
+            # build_page_context crashes _page_to_dict, and django-fusion's
+            # _handle_error re-invokes get_context_data, so the error path
+            # would crash identically. Same convention as the slug-based
+            # handlers below (unknown slug → Http404).
+            raise Http404(
+                f"No page to render at {self.request.path!r} — the Wagtail page tree is empty"
+            )
+        context.update(build_page_context(self.request, page))
         return context
 
     # ── Thin delegations (one implementation: apps.handlers.fragments) ──
@@ -512,3 +523,28 @@ class ShopPageView(LandingPageView):
     # ``shop_items`` (the Product snippet cards) comes from the fragment
     # contract's ShopPage contributor (apps.handlers.fragments._shop_extras),
     # so the template never needs a second round-trip on either road.
+
+
+# ── Error pages — Fusion HTML (works without JavaScript) ─────────────────
+
+
+class Error404View(PageHandler):
+    """404 Not Found — server-rendered Fusion HTML."""
+
+    template_name = "errors/404.html"
+    fragment_name = "errors.404"
+
+    def get_context_data(self, request=None, **kwargs):
+        context = super().get_context_data(request=request, **kwargs)
+        context["path"] = self.request.path
+        return context
+
+
+class Error500View(PageHandler):
+    """500 Server Error — server-rendered Fusion HTML."""
+
+    template_name = "errors/500.html"
+    fragment_name = "errors.500"
+
+    def get_context_data(self, request=None, **kwargs):
+        return super().get_context_data(request=request, **kwargs)

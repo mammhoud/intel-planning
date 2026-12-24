@@ -1,0 +1,41 @@
+{% extends "pages/base.html" %}
+{% load i18n %}
+{% block title %}Payment · {{ enrollment.course.title }} · Custom Platforms{% endblock %}
+{% block content %}
+<main class="learning-surface">
+  <section class="learning-hero learning-hero--compact reg-marks">
+    <div class="container-fusion">
+      <p class="learning-kicker">[ LEARNING / PAYMENT ]</p>
+      <h1 class="learning-hero__title">Payment<br><span>{{ enrollment.course.title }}.</span></h1>
+      <p class="learning-hero__intro">Complete your enrollment for {{ enrollment.course.title }}.</p>
+    </div>
+  </section>
+
+  {% include "learning/partials/learner_nav.html" %}
+
+  <section class="learning-sheet"><div class="container-fusion">
+    <div class="learning-section-head"><div><p class="learning-kicker">[ PAYMENT / CHECKOUT ]</p><h2 class="learning-section-title">Initialize Payment</h2></div></div>
+
+    <form hx-post="{% url 'learning:payment_initialize' enrollment.id %}" hx-target="#payment-result" hx-swap="innerHTML">
+      <div class="learning-progress-grid">
+        <article class="learning-progress-card">
+          <header><span class="learning-stamp">COURSE</span></header>
+          <p><strong>Course:</strong> {{ enrollment.course.title }}</p>
+          <p><strong>Amount:</strong> {{ enrollment.course.price }} {{ enrollment.course.currency|default:"USD" }}</p>
+        </article>
+
+        <article class="learning-progress-card">
+          <header><span class="learning-stamp">PROVIDER</span></header>
+          <label><input type="radio" name="provider" value="stripe" checked> Stripe</label><br>
+          <label><input type="radio" name="provider" value="paypal"> PayPal</label><br>
+          <label><input type="radio" name="provider" value="paymo"> Paymo</label>
+        </article>
+      </div>
+
+      <button class="learning-button learning-button--primary" type="submit">INITIALIZE PAYMENT <span aria-hidden="true">&gt;&gt;</span></button>
+    </form>
+
+    <div id="payment-result"></div>
+  </div></section>
+</main>
+{% endblock %}

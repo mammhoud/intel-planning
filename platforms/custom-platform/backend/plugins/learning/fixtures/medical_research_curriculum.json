@@ -1,0 +1,458 @@
+[
+  {
+    "model": "learning.module",
+    "pk": 101,
+    "fields": {
+      "course": 9,
+      "order": 1,
+      "title": "From Clinical Question to Protocol",
+      "description": "Frame a clinically relevant question and turn it into an ethical, testable protocol."
+    }
+  },
+  {
+    "model": "learning.module",
+    "pk": 102,
+    "fields": {
+      "course": 9,
+      "order": 2,
+      "title": "Design, Bias, and Study Readiness",
+      "description": "Select outcomes, protect study validity, and prepare a protocol for review."
+    }
+  },
+  {
+    "model": "learning.lesson",
+    "pk": 1001,
+    "fields": {
+      "module": 101,
+      "order": 1,
+      "title": "Writing an Answerable Clinical Question",
+      "description": "Use population, intervention, comparison, and outcome to make a research question precise.",
+      "content": "[{\"type\": \"rich_text\", \"value\": \"<p>A strong clinical question makes the population, exposure or intervention, comparison, and outcome visible. This lesson is educational and does not provide patient-specific medical advice.</p>\"}]",
+      "duration_minutes": 35,
+      "is_preview": true,
+      "is_active": true
+    }
+  },
+  {
+    "model": "learning.lesson",
+    "pk": 1002,
+    "fields": {
+      "module": 101,
+      "order": 2,
+      "title": "Choosing a Study Design",
+      "description": "Compare randomized, cohort, case-control, and pragmatic designs against the question and available evidence.",
+      "content": "[{\"type\": \"rich_text\", \"value\": \"<p>Study design should follow the question, not the other way around. Compare the strength of inference, practical burden, and ethical safeguards before selecting a design.</p>\"}]",
+      "duration_minutes": 45,
+      "is_preview": true,
+      "is_active": true
+    }
+  },
+  {
+    "model": "learning.lesson",
+    "pk": 1003,
+    "fields": {
+      "module": 102,
+      "order": 1,
+      "title": "Endpoints, Recruitment, and Bias Control",
+      "description": "Define outcomes and recruitment safeguards that keep the protocol analysis-ready.",
+      "content": "[{\"type\": \"rich_text\", \"value\": \"<p>Pre-specify endpoints, eligibility criteria, recruitment channels, and procedures for missing data. A transparent protocol helps reviewers understand what the study can and cannot conclude.</p>\"}]",
+      "duration_minutes": 55,
+      "is_preview": false,
+      "is_active": true
+    }
+  },
+  {
+    "model": "learning.lesson",
+    "pk": 1004,
+    "fields": {
+      "module": 102,
+      "order": 2,
+      "title": "Protocol Readiness Review",
+      "description": "Use a review checklist to identify gaps in governance, data quality, analysis, and participant protection.",
+      "content": "[{\"type\": \"rich_text\", \"value\": \"<p>Before submission, check the protocol against the research question, consent pathway, data management plan, statistical analysis plan, safety monitoring, and publication policy.</p>\"}]",
+      "duration_minutes": 50,
+      "is_preview": false,
+      "is_active": true
+    }
+  },
+  {
+    "model": "learning.module",
+    "pk": 103,
+    "fields": {
+      "course": 10,
+      "order": 1,
+      "title": "Describing Clinical Data",
+      "description": "Build a sound descriptive foundation before choosing statistical tests."
+    }
+  },
+  {
+    "model": "learning.module",
+    "pk": 104,
+    "fields": {
+      "course": 10,
+      "order": 2,
+      "title": "Uncertainty, Power, and Interpretation",
+      "description": "Interpret effect sizes, intervals, power, and regression without overstating evidence."
+    }
+  },
+  {
+    "model": "learning.lesson",
+    "pk": 1005,
+    "fields": {
+      "module": 103,
+      "order": 1,
+      "title": "Distributions and Descriptive Measures",
+      "description": "Choose summaries that reflect the shape and clinical meaning of a dataset.",
+      "content": "[{\"type\": \"rich_text\", \"value\": \"<p>Mean, median, spread, and graphical summaries answer different questions. Always inspect distribution, missingness, and measurement scale before reporting a number.</p>\"}]",
+      "duration_minutes": 45,
+      "is_preview": true,
+      "is_active": true
+    }
+  },
+  {
+    "model": "learning.lesson",
+    "pk": 1006,
+    "fields": {
+      "module": 103,
+      "order": 2,
+      "title": "Comparing Groups Responsibly",
+      "description": "Match common comparisons to the data structure and the research question.",
+      "content": "[{\"type\": \"rich_text\", \"value\": \"<p>A statistical test does not replace clinical reasoning. Pair group comparisons with effect sizes, confidence intervals, assumptions, and a clear description of the population.</p>\"}]",
+      "duration_minutes": 50,
+      "is_preview": true,
+      "is_active": true
+    }
+  },
+  {
+    "model": "learning.lesson",
+    "pk": 1007,
+    "fields": {
+      "module": 104,
+      "order": 1,
+      "title": "Confidence Intervals and Statistical Power",
+      "description": "Connect uncertainty, sample size, and clinically meaningful effects.",
+      "content": "[{\"type\": \"rich_text\", \"value\": \"<p>Confidence intervals show the precision of an estimate; power planning addresses the ability to detect an effect under stated assumptions. Neither alone proves clinical importance.</p>\"}]",
+      "duration_minutes": 55,
+      "is_preview": false,
+      "is_active": true
+    }
+  },
+  {
+    "model": "learning.lesson",
+    "pk": 1008,
+    "fields": {
+      "module": 104,
+      "order": 2,
+      "title": "Regression and Transparent Reporting",
+      "description": "Use regression as a tool for estimation and communicate assumptions and limitations.",
+      "content": "[{\"type\": \"rich_text\", \"value\": \"<p>Regression can adjust for measured covariates, but it cannot repair poor measurement, selection bias, or an unclear causal question. Report the model context and limitations.</p>\"}]",
+      "duration_minutes": 60,
+      "is_preview": false,
+      "is_active": true
+    }
+  },
+  {
+    "model": "learning.module",
+    "pk": 105,
+    "fields": {
+      "course": 11,
+      "order": 1,
+      "title": "Question, Search, and Screening",
+      "description": "Create a focused review question and a reproducible search and screening process."
+    }
+  },
+  {
+    "model": "learning.module",
+    "pk": 106,
+    "fields": {
+      "course": 11,
+      "order": 2,
+      "title": "Appraisal, Synthesis, and Certainty",
+      "description": "Assess risk of bias and communicate the certainty and limits of a synthesis."
+    }
+  },
+  {
+    "model": "learning.lesson",
+    "pk": 1009,
+    "fields": {
+      "module": 105,
+      "order": 1,
+      "title": "Building a Focused Review Question",
+      "description": "Use a structured question to define eligibility and prevent scope drift.",
+      "content": "[{\"type\": \"rich_text\", \"value\": \"<p>A focused review question sets the boundary for the search, screening, extraction, and synthesis. Document decisions before screening begins.</p>\"}]",
+      "duration_minutes": 40,
+      "is_preview": true,
+      "is_active": true
+    }
+  },
+  {
+    "model": "learning.lesson",
+    "pk": 1010,
+    "fields": {
+      "module": 105,
+      "order": 2,
+      "title": "Search Strategy and Screening Log",
+      "description": "Make discovery and screening reproducible with documented sources, dates, and decisions.",
+      "content": "[{\"type\": \"rich_text\", \"value\": \"<p>Record databases, search dates, terms, deduplication, screening decisions, and reasons for exclusion. A clear audit trail makes the review easier to update and trust.</p>\"}]",
+      "duration_minutes": 50,
+      "is_preview": true,
+      "is_active": true
+    }
+  },
+  {
+    "model": "learning.lesson",
+    "pk": 1011,
+    "fields": {
+      "module": 106,
+      "order": 1,
+      "title": "Risk of Bias and Evidence Certainty",
+      "description": "Assess how design and execution affect confidence in each result.",
+      "content": "[{\"type\": \"rich_text\", \"value\": \"<p>Risk-of-bias judgments should be tied to the design and conduct of each study. Avoid reducing a nuanced appraisal to a single unqualified score.</p>\"}]",
+      "duration_minutes": 60,
+      "is_preview": false,
+      "is_active": true
+    }
+  },
+  {
+    "model": "learning.lesson",
+    "pk": 1012,
+    "fields": {
+      "module": 106,
+      "order": 2,
+      "title": "Evidence Tables and Responsible Synthesis",
+      "description": "Present study characteristics, findings, heterogeneity, and uncertainty clearly.",
+      "content": "[{\"type\": \"rich_text\", \"value\": \"<p>A synthesis should show what was found, how consistent it was, and where uncertainty remains. Avoid claims that exceed the included evidence.</p>\"}]",
+      "duration_minutes": 55,
+      "is_preview": false,
+      "is_active": true
+    }
+  },
+  {
+    "model": "learning.module",
+    "pk": 107,
+    "fields": {
+      "course": 12,
+      "order": 1,
+      "title": "Clinical Data and Problem Framing",
+      "description": "Understand the clinical context, where the data comes from, and the question the study aims to answer."
+    }
+  },
+  {
+    "model": "learning.module",
+    "pk": 108,
+    "fields": {
+      "course": 12,
+      "order": 2,
+      "title": "Validation, Bias, and Communication",
+      "description": "Interpret findings carefully and communicate their limitations to clinical teams."
+    }
+  },
+  {
+    "model": "learning.lesson",
+    "pk": 1013,
+    "fields": {
+      "module": 107,
+      "order": 1,
+      "title": "Clinical Questions and Study Objectives",
+      "description": "Frame a focused clinical question and define measurable study objectives before analysis begins.",
+      "content": "[{\"type\": \"rich_text\", \"value\": \"<p>Rigorous observational research starts with a bounded clinical question, a defined population, and a clear account of who may be affected by bias or error.</p>\"}]",
+      "duration_minutes": 45,
+      "is_preview": true,
+      "is_active": true
+    }
+  },
+  {
+    "model": "learning.lesson",
+    "pk": 1014,
+    "fields": {
+      "module": 107,
+      "order": 2,
+      "title": "Clinical Data: Origins and Quality",
+      "description": "Know where the data came from, how it was recorded, and how well it represents the people being studied.",
+      "content": "[{\"type\": \"rich_text\", \"value\": \"<p>Clinical data reflects how care is delivered and recorded. Write down where the data came from and check whether it represents the people the findings will be applied to.</p>\"}]",
+      "duration_minutes": 55,
+      "is_preview": true,
+      "is_active": true
+    }
+  },
+  {
+    "model": "learning.lesson",
+    "pk": 1015,
+    "fields": {
+      "module": 108,
+      "order": 1,
+      "title": "Bias, Confounding, and Validation",
+      "description": "Check data and methods for bias and confounding, and validate findings without hiding uncertainty.",
+      "content": "[{\"type\": \"rich_text\", \"value\": \"<p>Confounding and bias are design problems as much as analysis problems. Examine subgroup and source-specific results, and state uncertainty around every estimate.</p>\"}]",
+      "duration_minutes": 65,
+      "is_preview": false,
+      "is_active": true
+    }
+  },
+  {
+    "model": "learning.lesson",
+    "pk": 1016,
+    "fields": {
+      "module": 108,
+      "order": 2,
+      "title": "Transparent Communication of Findings",
+      "description": "Communicate findings and limitations without presenting research output as clinical advice.",
+      "content": "[{\"type\": \"rich_text\", \"value\": \"<p>Reports should clarify what the analysis established and what it cannot. Observational findings are not a substitute for clinical judgment, governance, or trial-level evidence.</p>\"}]",
+      "duration_minutes": 50,
+      "is_preview": false,
+      "is_active": true
+    }
+  },
+  {
+    "model": "learning.module",
+    "pk": 109,
+    "fields": {
+      "course": 13,
+      "order": 1,
+      "title": "Manuscript Structure and Story",
+      "description": "Build a coherent scientific narrative from question, methods, results, and interpretation."
+    }
+  },
+  {
+    "model": "learning.module",
+    "pk": 110,
+    "fields": {
+      "course": 13,
+      "order": 2,
+      "title": "Tables, Figures, and Clear Writing",
+      "description": "Improve clarity while preserving authorship, evidence, and publication integrity."
+    }
+  },
+  {
+    "model": "learning.lesson",
+    "pk": 1017,
+    "fields": {
+      "module": 109,
+      "order": 1,
+      "title": "IMRaD as a Research Narrative",
+      "description": "Align introduction, methods, results, and discussion with the research question.",
+      "content": "[{\"type\": \"rich_text\", \"value\": \"<p>A manuscript is an argument supported by evidence. Each section should answer its role in the narrative while avoiding claims that the design cannot support.</p>\"}]",
+      "duration_minutes": 45,
+      "is_preview": true,
+      "is_active": true
+    }
+  },
+  {
+    "model": "learning.lesson",
+    "pk": 1018,
+    "fields": {
+      "module": 109,
+      "order": 2,
+      "title": "Abstracts and Results That Stay Precise",
+      "description": "Write concise abstracts and results that distinguish estimates, uncertainty, and interpretation.",
+      "content": "[{\"type\": \"rich_text\", \"value\": \"<p>Readers should be able to identify the question, design, population, main result, and uncertainty quickly. Keep interpretation in the discussion rather than embedding it in the result.</p>\"}]",
+      "duration_minutes": 40,
+      "is_preview": true,
+      "is_active": true
+    }
+  },
+  {
+    "model": "learning.lesson",
+    "pk": 1019,
+    "fields": {
+      "module": 110,
+      "order": 1,
+      "title": "Tables and Figures as Evidence",
+      "description": "Choose visual forms that make evidence easier to inspect and reproduce.",
+      "content": "[{\"type\": \"rich_text\", \"value\": \"<p>A good table or figure reduces cognitive load without hiding uncertainty. Label denominators, units, missing values, and analysis populations clearly.</p>\"}]",
+      "duration_minutes": 50,
+      "is_preview": false,
+      "is_active": true
+    }
+  },
+  {
+    "model": "learning.lesson",
+    "pk": 1020,
+    "fields": {
+      "module": 110,
+      "order": 2,
+      "title": "Writing Assistance and Authorship Integrity",
+      "description": "Use writing tools transparently without delegating evidence judgment or authorship responsibility.",
+      "content": "[{\"type\": \"rich_text\", \"value\": \"<p>Writing tools must not replace source verification, clinical reasoning, or author accountability. Follow the target journal and institution policy, and do not upload confidential manuscripts or identifiable data.</p>\"}]",
+      "duration_minutes": 55,
+      "is_preview": false,
+      "is_active": true
+    }
+  },
+  {
+    "model": "learning.module",
+    "pk": 111,
+    "fields": {
+      "course": 14,
+      "order": 1,
+      "title": "Ethics, Consent, and Good Clinical Practice",
+      "description": "Ground study work in participant protection, governance, and responsible conduct."
+    }
+  },
+  {
+    "model": "learning.module",
+    "pk": 112,
+    "fields": {
+      "course": 14,
+      "order": 2,
+      "title": "Data Stewardship and Publication Integrity",
+      "description": "Protect records and make authorship, reporting, peer review, and corrections trustworthy."
+    }
+  },
+  {
+    "model": "learning.lesson",
+    "pk": 1021,
+    "fields": {
+      "module": 111,
+      "order": 1,
+      "title": "Consent and Participant Protection",
+      "description": "Connect informed consent, risk minimization, privacy, and respectful participation.",
+      "content": "[{\"type\": \"rich_text\", \"value\": \"<p>Consent is an ongoing process, not only a signature. Research teams should explain purpose, procedures, risks, benefits, alternatives, privacy, and voluntary participation in accessible language.</p>\"}]",
+      "duration_minutes": 45,
+      "is_preview": true,
+      "is_active": true
+    }
+  },
+  {
+    "model": "learning.lesson",
+    "pk": 1022,
+    "fields": {
+      "module": 111,
+      "order": 2,
+      "title": "Good Clinical Practice in Daily Work",
+      "description": "Translate GCP principles into documentation, delegation, safety, and quality practices.",
+      "content": "[{\"type\": \"rich_text\", \"value\": \"<p>Good Clinical Practice supports participant rights, reliable data, and accountable study conduct. Apply local regulations, approved protocols, and institutional procedures.</p>\"}]",
+      "duration_minutes": 55,
+      "is_preview": true,
+      "is_active": true
+    }
+  },
+  {
+    "model": "learning.lesson",
+    "pk": 1023,
+    "fields": {
+      "module": 112,
+      "order": 1,
+      "title": "Data Stewardship and Reproducibility",
+      "description": "Plan secure, traceable, and reproducible handling of research data and records.",
+      "content": "[{\"type\": \"rich_text\", \"value\": \"<p>Good stewardship covers collection, access, quality checks, versioning, retention, sharing, and destruction. Use approved systems and minimize identifiable data.</p>\"}]",
+      "duration_minutes": 50,
+      "is_preview": false,
+      "is_active": true
+    }
+  },
+  {
+    "model": "learning.lesson",
+    "pk": 1024,
+    "fields": {
+      "module": 112,
+      "order": 2,
+      "title": "Authorship, Peer Review, and Corrections",
+      "description": "Handle contribution, review, reporting, and correction decisions with integrity.",
+      "content": "[{\"type\": \"rich_text\", \"value\": \"<p>Agree contributions early, disclose conflicts, preserve reviewer confidentiality, and correct the record when errors are found. Follow journal and institutional policies.</p>\"}]",
+      "duration_minutes": 50,
+      "is_preview": false,
+      "is_active": true
+    }
+  }
+]

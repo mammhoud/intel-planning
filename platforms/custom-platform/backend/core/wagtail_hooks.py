@@ -16,24 +16,18 @@ from django.templatetags.static import static
 from django.utils.html import format_html
 from django.utils.translation import gettext_lazy as _
 from wagtail import hooks
-from wagtail.snippets.models import register_snippet
 from wagtail.snippets.views.snippets import SnippetViewSet
-
-from .models import PluginState
 
 
 class PluginStateSnippetViewSet(SnippetViewSet):
     """Wagtail CMS control for persisted plugin toggles."""
 
-    model = PluginState
+    model = "core.PluginState"
     menu_label = _("Plugin toggles")
     menu_icon = "toggle-on"
     list_display = ["plugin_name", "enabled", "updated_at"]
     list_filter = ["enabled"]
     search_fields = ["plugin_name"]
-
-
-register_snippet(PluginStateSnippetViewSet)
 
 
 @hooks.register("insert_global_admin_css")
@@ -42,3 +36,10 @@ def structa_admin_theme() -> str:
     return format_html(
         '<link rel="stylesheet" href="{}">', static("css/admin_theme.css")
     )
+
+
+@hooks.register("register_snippets")
+def register_core_snippets():
+    """Deferred snippet registration to avoid import-time model issues."""
+    from wagtail.snippets.models import register_snippet
+    register_snippet(PluginStateSnippetViewSet)

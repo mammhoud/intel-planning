@@ -56,43 +56,42 @@ contracts synchronized across both directories.
 
 ## Rendering contract
 
-Custom Platforms Landing supports two roads:
+Custom Platforms Landing supports three roads:
 
 1. **Django/Fusion road** — Wagtail page handlers render full HTML or HTMX fragments directly.
    A fragment is a swapped content region (`hx-get` → `/fragment/pages/<slug>/`, target `#page-region`,
    swap `innerHTML`, push the canonical page path into history). Both the full document and the fragment
    share the **same context builder** (`apps/handlers/fragments.build_page_context`), so they cannot drift.
-2. **Astro/data API road** — Astro requests `/apis/*` JSON and renders full pages client-side.
+2. **Inertia/TSX road** — Authenticated platform flows (`/app/dashboard/`, `/app/products/`,
+   `/app/settings/`, `/app/reports/`) render Inertia TSX components via
+   `django_fusion.integrations.inertia.views.InertiaView`. Returns JSON with
+   `X-Inertia: true` header and shared props (`appName`, `authUser`, `flashStatus`,
+   `csrfToken`, `version`). TSX page components live in
+   `frontend/src/components/pages/*.tsx` and link to django-fusion `{% comp %}`
+   fragments via `FusionFragment`.
+3. **Astro/data API road** — Astro requests `/apis/*` JSON and renders full pages client-side.
 
-Both roads mount the **same five islands** (`render-mode`, `product-grid`, `product-language-filter`,
-`shop`, `magnetic`) and the **same fragment contract** (`GET /apis/fragments/`) that the frontend
-renders its HTMX navigation attributes from.
+**Inertia middleware** — `HandleInertiaRequests` is registered in `MIDDLEWARE` and
+decorates Inertia-shaped responses only. Fusion HTML routes are unaffected.
+
+**Shared props** — Both Fusion HTML context processors and `HandleInertiaRequests.get_shared_props()`
+provide identical shared data:
+| Data | Fusion HTML (context) | Inertia TSX (shared props) |
+|---|---|---|
+| `app.name` | `{{ app_name }}` | `sharedProps.appName` |
+| `auth.user` | `{{ auth_user }}` / `user.is_authenticated` | `sharedProps.authUser` |
+| `flash.status` | `{{ flash_status }}` | `sharedProps.flashStatus` |
+| `csrf_token` | `{% csrf_token %}` | `sharedProps.csrfToken` |
+
+**`{% comp %}` ↔ TSX linkage** — TSX page components declare `fragmentName` (dotted)
+matching a django-fusion component name (e.g. `components.dashboard`).
+`{% comp "components.dashboard" /%}` renders the same fragment server-side.
+TSX `FusionFragment` props must match `{% comp %}` tag keyword arguments.
 
 **Fragment endpoint** — `/fragment/pages/<slug>/` — renders the shared Django content partial and is
 safe to swap into an Astro shell. An `Accept: text/event-stream` request streams the same fragment as
 one SSE `fragment` event (django-fusion streamer). An optional `?fragment=<name>` argument selects an
-alternate view over the same page (`?fragment=about_services` → consolidated /about/services/).
-
-**Fragment contract** — declared once in `apps/handlers/fragments.py` (`FRAGMENTS` tuple of
-`FragmentSpec`): name, model, slug, args, route, template, fragment, context_extra, options.
-Consumed by:
-
-* the PageHandler views (`get_context_data` → `build_page_context`)
-* the fragment endpoint (`/fragment/pages/<slug>/` → `build_page_context` + `HX-*` response headers)
-* the frontend (`Header.astro`, `Footer.astro`, `Layout.astro` → HTMX attributes from `/apis/fragments/`)
-* `manage.py fragment_contract` (print / validate; wired into `make check` and the `check` target)
-
-📌 Fragment args are how endpoints resolve a page: detail pages take the Wagtail slug from the route;
-index/singleton pages are pinned by their seeded slug. The Astro shell never hard-codes fragment URLs —
-`Header.astro` and `Footer.astro` render HTMX attributes from `GET /apis/fragments/` (routes map), so a
-new page is one backend declaration, never a frontend edit. Fragment options are the swap contract
-(target / swap / push-url / scroll / timeout) — global defaults in `FUSION_FRAGMENTS`, per-fragment
-overrides in the spec, resolved by `fragment_options()` and echoed as `HX-*` response headers.
-
-**HTMX navigation** — `{% hx_nav href %}` (`fusion_extras.py`) renders the attributes for an internal
-page link from the contract; external links get nothing. Used in `header.html` (nav + dropdowns),
-`footer.html` (link columns), and the fallback link list. The Django road mirrors the client runtime
-inline in `pages/base.html` (title / active nav / canonical URL / scroll / `fusion:navigated`).## Content and templates
+alternate view over the same page (`?fragment=about_services` → consolidated /about/services/).## Content and templates
 
 - Wagtail page models and StreamField blocks live in `backend/apps/pages/` and `backend/apps/content/`.
 - A block's template must preserve its StreamField `value` contract and remain safe for both full-page

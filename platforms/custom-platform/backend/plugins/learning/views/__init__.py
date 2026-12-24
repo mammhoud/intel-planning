@@ -18,8 +18,25 @@ from .enrollment import (
     enrollment_status_update,
 )
 from .lessons import complete_lesson, course_continue, course_watch, lesson_navigate
+from .payments import (
+    initialize_payment,
+    payment_status,
+    verify_payment,
+    webhook_paymo,
+    webhook_paypal,
+    webhook_stripe,
+)
 from .profile import dashboard, profile_dashboard
 from .quizzes import submit_quiz
+from .schedule import (
+    class_claim_spot,
+    class_detail,
+    class_list,
+    schedule_detail,
+    schedule_list,
+    schedule_ongoing,
+    schedule_today,
+)
 from .teaching import edit_course_description, teaching_dashboard
 from .wishlist import toggle_wishlist
 
@@ -42,6 +59,21 @@ __all__ = [
     "enroll",
     "enrollment_list",
     "enrollment_status_update",
+    # payments
+    "initialize_payment",
+    "payment_status",
+    "verify_payment",
+    "webhook_stripe",
+    "webhook_paypal",
+    "webhook_paymo",
+    # schedule / classes
+    "schedule_list",
+    "schedule_detail",
+    "schedule_today",
+    "schedule_ongoing",
+    "class_detail",
+    "class_list",
+    "class_claim_spot",
     # profile
     "dashboard",
     "profile_dashboard",

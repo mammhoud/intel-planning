@@ -1,0 +1,38 @@
+{% extends "pages/base.html" %}
+{% load i18n %}
+{% block title %}Classes · Custom Platforms{% endblock %}
+{% block content %}
+<main class="learning-surface">
+  <section class="learning-hero learning-hero--compact reg-marks">
+    <div class="container-fusion">
+      <p class="learning-kicker">[ LEARNING / CLASSES ]</p>
+      <h1 class="learning-hero__title">Classes<br><span>course sessions.</span></h1>
+      <p class="learning-hero__intro">Browse class instances across all courses.</p>
+    </div>
+  </section>
+
+  {% include "learning/partials/learner_nav.html" %}
+
+  <section class="learning-sheet"><div class="container-fusion">
+    <div class="learning-section-head"><div><p class="learning-kicker">[ CLASSES / ALL ]</p><h2 class="learning-section-title">Class List</h2></div></div>
+
+    {% if classes %}
+      <div class="learning-progress-grid">
+        {% for class_instance in classes %}
+        <article class="learning-progress-card">
+          <header><span class="learning-stamp">CLASS / {{ forloop.counter|stringformat:"02d" }}</span></header>
+          <h2>{{ class_instance.title|default:"Untitled Class" }}</h2>
+          <p><strong>Course:</strong> {{ class_instance.course.title }}</p>
+          <p><strong>Type:</strong> {{ class_instance.get_class_type_display }}</p>
+          <p><strong>Status:</strong> {{ class_instance.get_status_display }}</p>
+          <p><strong>Instructor:</strong> {{ class_instance.instructor_names }}</p>
+          <a class="learning-link learning-link--arrow" href="{% url 'learning:class_detail' class_instance.pk %}">VIEW <span aria-hidden="true">&gt;&gt;</span></a>
+        </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="learning-empty learning-empty--wide"><p class="learning-kicker">[ CLASSES / EMPTY ]</p><p class="learning-empty__title">No classes available right now.</p></div>
+    {% endif %}
+  </div></section>
+</main>
+{% endblock %}

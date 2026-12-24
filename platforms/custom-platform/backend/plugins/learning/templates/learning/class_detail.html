@@ -1,0 +1,65 @@
+{% extends "pages/base.html" %}
+{% load i18n %}
+{% block title %}Class · {{ class_instance.title }} · Custom Platforms{% endblock %}
+{% block content %}
+<main class="learning-surface">
+  <section class="learning-hero learning-hero--compact reg-marks">
+    <div class="container-fusion">
+      <p class="learning-kicker">[ LEARNING / CLASS DETAIL ]</p>
+      <h1 class="learning-hero__title">{{ class_instance.title|default:"Class" }}<br><span>{{ class_instance.get_class_type_display }}.</span></h1>
+      <p class="learning-hero__intro">{{ class_instance.course.title }} · {{ class_instance.instructor_names }}</p>
+    </div>
+  </section>
+
+  {% include "learning/partials/learner_nav.html" %}
+
+  <section class="learning-sheet"><div class="container-fusion">
+    <div class="learning-section-head"><div><p class="learning-kicker">[ CLASS / INFO ]</p><h2 class="learning-section-title">Class Details</h2></div></div>
+
+    <div class="learning-progress-grid">
+      <article class="learning-progress-card">
+        <header><span class="learning-stamp">COURSE</span></header>
+        <p><strong>Course:</strong> {{ class_instance.course.title }}</p>
+        {% if class_instance.module %}<p><strong>Module:</strong> {{ class_instance.module.title }}</p>{% endif %}
+        <p><strong>Sequence:</strong> {{ class_instance.sequence }}</p>
+        <p><strong>Type:</strong> {{ class_instance.get_class_type_display }}</p>
+        <p><strong>Status:</strong> {{ class_instance.get_status_display }}</p>
+      </article>
+
+      <article class="learning-progress-card">
+        <header><span class="learning-stamp">INSTRUCTORS</span></header>
+        <p>{{ class_instance.instructor_names }}</p>
+        <p><strong>Primary:</strong> {{ class_instance.primary_instructor.get_full_name|default:class_instance.primary_instructor }}</p>
+      </article>
+
+      <article class="learning-progress-card">
+        <header><span class="learning-stamp">SCHEDULE</span></header>
+        {% if class_instance.schedule %}
+        <p><strong>Date:</strong> {{ class_instance.schedule.start_date }}</p>
+        <p><strong>Time:</strong> {{ class_instance.schedule.start_time }} → {{ class_instance.schedule.end_time }}</p>
+        <p><strong>Platform:</strong> {{ class_instance.schedule.get_meeting_platform_display }}</p>
+        {% if class_instance.schedule.meeting_link %}<p><a class="learning-link learning-link--arrow" href="{{ class_instance.schedule.meeting_link }}">JOIN MEETING <span aria-hidden="true">&gt;&gt;</span></a></p>{% endif %}
+        {% else %}
+        <p>No schedule assigned to this class.</p>
+        {% endif %}
+      </article>
+
+      <article class="learning-progress-card">
+        <header><span class="learning-stamp">SETTINGS</span></header>
+        <p><strong>Max Students:</strong> {{ class_instance.max_students|default:"Unlimited" }}</p>
+        <p><strong>Available Spots:</strong> {{ class_instance.available_spots|default:"—" }}</p>
+        <p><strong>Mandatory:</strong> {% if class_instance.is_mandatory %}Yes{% else %}No{% endif %}</p>
+        <p><strong>Requires Registration:</strong> {% if class_instance.requires_registration %}Yes{% else %}No{% endif %}</p>
+        <p><strong>Published:</strong> {% if class_instance.is_published %}Yes{% else %}No{% endif %}</p>
+      </article>
+
+      {% if class_instance.objectives %}
+      <article class="learning-progress-card">
+        <header><span class="learning-stamp">OBJECTIVES</span></header>
+        <p>{{ class_instance.objectives }}</p>
+      </article>
+      {% endif %}
+    </div>
+  </div></section>
+</main>
+{% endblock %}

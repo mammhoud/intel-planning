@@ -243,6 +243,119 @@
     left: auto;
     right: 50%;
   }
+  /* ── RTL mirroring of physical properties used across the site ──
+     Every physical (left/right) declaration below has its RTL counterpart.
+     Tailwind logical equivalents (ml↔mr, pl↔pr, l→r, r→l, border-l↔border-r)
+     are mirrored in the HTML via `html[dir="rtl"] .rtl-*` overrides where
+     inline classes can't express direction. ── */
+
+  /* Header — desktop dropdown (line 199: absolute left-0 → right-0 in RTL) */
+  html[dir="rtl"] .nav-dropdown__panel,
+  html[dir="rtl"] .absolute.left-0 {
+    left: auto;
+    right: 0;
+  }
+  /* Header — mobile sub-nav border-l → border-r (line 380) */
+  html[dir="rtl"] .mobile-sub-nav {
+    border-left: 0;
+    border-right: 1px solid hsl(var(--op-line));
+    padding-left: 0;
+    padding-right: 0.75rem;
+    margin-left: 0;
+    margin-right: 0.75rem;
+  }
+  /* Header — cart badge -right-1 -top-1 → -left-1 -top-1 */
+  html[dir="rtl"] .cart-badge {
+    right: auto;
+    left: -0.25rem;
+  }
+  /* Header — status line margin-right → margin-left */
+  html[dir="rtl"] .status-line {
+    margin-right: 0;
+    margin-left: 0.25rem;
+  }
+  /* Globals — padding-left/right mirror */
+  html[dir="rtl"] [class*="pl-"],
+  html[dir="rtl"] [class*="pr-"] {
+    /* handled per-block below to avoid blanket override */
+  }
+  html[dir="rtl"] .learning-nav__mark {
+    border-right: 0;
+    border-left: 1px solid var(--learning-rule);
+    padding-right: 0;
+    padding-left: 1.5rem;
+  }
+  html[dir="rtl"] .learning-nav__links a {
+    border-right: 0;
+    border-left: 1px solid var(--learning-rule);
+  }
+  html[dir="rtl"] .learning-nav__identity {
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: 0;
+    padding-right: 1rem;
+  }
+  html[dir="rtl"] .learning-tabs button {
+    border-right: 0;
+    border-left: 1px solid var(--learning-rule);
+  }
+  html[dir="rtl"] .learning-prose ul {
+    padding-left: 0;
+    padding-right: 1.4rem;
+  }
+  html[dir="rtl"] .learning-record-card {
+    /* flex-direction column stays, but text alignment flips */
+    text-align: right;
+  }
+
+  /* Contact form / form labels — text-align left → right */
+  html[dir="rtl"] .text-align-left,
+  html[dir="rtl"] [style*="text-align: left"] {
+    text-align: right !important;
+  }
+
+  /* Event timeline line (already handled above) — keep mirrored */
+  html[dir="rtl"] .event-timeline__line {
+    left: auto;
+    right: 50%;
+  }
+
+  /* Hero corners — tl ↔ br mirror */
+  html[dir="rtl"] .hero__corner-tl {
+    top: auto;
+    bottom: 0;
+    left: auto;
+    right: 0;
+    border-top: 0;
+    border-left: 0;
+    border-bottom: 1px solid;
+    border-right: 1px solid;
+  }
+  html[dir="rtl"] .hero__corner-br {
+    top: 0;
+    bottom: auto;
+    left: 0;
+    right: auto;
+    border-top: 1px solid;
+    border-left: 1px solid;
+    border-bottom: 0;
+    border-right: 0;
+  }
+
+  /* Form blocks — border-left → border-right */
+  html[dir="rtl"] .block-with-left-border {
+    border-left: 0;
+    border-right: 1px solid hsl(var(--op-line));
+    padding-left: 0;
+    padding-right: 0.75rem;
+  }
+
+  /* BackToTop / floating right-aligned controls */
+  html[dir="rtl"] [style*="right: 1.25rem"],
+  html[dir="rtl"] .right-\[1\.25rem\] {
+    right: auto;
+    left: 1.25rem;
+  }
   body {
     @apply bg-op-paper text-op-ink antialiased;
     font-feature-settings: "cv11", "ss01";
@@ -1288,6 +1401,36 @@
   }
   .page-section__intro {
     @apply text-op-muted;
+  }
+
+  /* ── Page header BEM block ───────────────────────────────────────── */
+  /* Masthead for archive and detail sheets: index + eyebrow over the top
+     rule, title and intro on the left, actions on the right. A printed page
+     header — hairline rules and mono telemetry — never a banner. The detail
+     variant sets a smaller title because the article body owns the h1. */
+  .page-header {
+    @apply relative border-b border-op-line bg-op-paper;
+  }
+  .page-header__inner {
+    @apply grid gap-8 py-12 md:grid-cols-[minmax(0,1fr)_auto] md:items-end md:py-16;
+  }
+  .page-header__meta {
+    @apply mb-5 flex items-center gap-4;
+  }
+  .page-header__index {
+    @apply font-mono text-[0.72rem] uppercase tracking-[0.18em] text-op-muted tabular-nums;
+  }
+  .page-header__title {
+    @apply font-display text-4xl font-bold tracking-tight text-op-ink md:text-5xl;
+  }
+  .page-header__intro {
+    @apply mt-4 max-w-2xl leading-relaxed text-op-muted;
+  }
+  .page-header__actions {
+    @apply flex flex-wrap items-center gap-3;
+  }
+  .page-header--detail .page-header__title {
+    @apply text-3xl md:text-4xl;
   }
 
   /* ── Hero BEM block ─────────────────────────────────────────────── */
