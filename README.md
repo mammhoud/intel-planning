@@ -18,6 +18,18 @@
 
 > **Status: Beta.** Intel Planning provides a portable agent skill, an OpenCode V2 adapter, Python utilities, and repository scripts. These are separate surfaces with different runtime guarantees. Read the [release-readiness guide](docs/07-release-readiness.md) before production use.
 
+## Visual intelligence reports
+
+Generate a single-file interactive HTML report with graph topology, critical path, impact ranking, task and requirement tables, risk registers, evidence, decisions, and spec portfolio metrics:
+
+```bash
+intel-planning report --input analysis.json --output reports/analysis.html
+intel-planning report --repo-root . --output reports/portfolio.html
+intel-planning report --input analysis.json --output reports/offline.html --no-cdn
+```
+
+The report embeds its data, styles, and JavaScript in one HTML artifact. Optional CDN assets use Tailwind Browser v4, daisyUI v5 CSS/themes, Inter, and Chart.js; `--no-cdn` keeps the report offline-capable. FlyonUI was not selected because its official installation requires a Tailwind build and does not provide CDN support. See [visual reports and graph intelligence](docs/visual-reports-and-graph-intelligence.md).
+
 ## Why Intel Planning?
 
 Engineering work often loses the thread between a request, its requirements, the files changed, the tests that prove behavior, and the follow-up decisions. Intel Planning makes those connections explicit.
@@ -31,7 +43,6 @@ Engineering work often loses the thread between a request, its requirements, the
 - **Result refinement:** tune generated artifacts with deterministic cleanup, configurable structural checks, and machine-readable findings before approval.
 - **Deprecation intelligence:** reconcile feature removals across plans using source-verified dates, lifecycle tags, replacement links and dependency updates.
 - **Project lens and role delegation:** inspect real manifests, toolchains and project conventions, then assign bounded file ownership to verified engineering roles and levels.
-- **Cost-aware coding prompts:** create small, evidence-backed hand-offs inspired by minimum-sufficient engineering, without removing quality or security checks.\n- **Deprecation intelligence:** reconcile feature removals across plans using source-verified dates, lifecycle tags, replacement links and dependency updates.\n- **Project lens and role delegation:** inspect real manifests, toolchains and project conventions, then assign bounded file ownership to verified engineering roles and levels.\n- **Cost-aware coding prompts:** create small, evidence-backed hand-offs inspired by minimum-sufficient engineering, without removing quality or security checks.
 - **Cost-aware coding prompts:** create small, evidence-backed hand-offs inspired by minimum-sufficient engineering, without removing quality or security checks.
 - **Automatic attribute selection:** infer workflow, risk, scope, profiles, lenses, and tags from task and verified repository evidence, with confidence and review gates.
 - **Recoverable context selection:** prioritize source-backed evidence, fingerprint included context, and preserve exact recovery handles for omitted records.
@@ -51,7 +62,9 @@ Engineering work often loses the thread between a request, its requirements, the
 | Workflow catalog | Reusable change-shape blocks and exit evidence | `src/intel_planning/workflow_blocks.py` |
 | Templates and examples | Repeatable planning artifacts | `spec-template/`, `examples/` |
 
-The skill also provides a deprecation lifecycle, project environment lens, role/file ownership matrix, attribute-driven workflow matrix, and bounded coding prompt contract. See [cost-efficient planning](docs/cost-efficient-planning.md), [deprecation lifecycle](references/deprecation-lifecycle.md), [project lens and roles](references/project-lens-and-roles.md), [workflow matrix](references/workflow-matrix.md), and [prompt workflow](references/prompt-ponytail.md).\n\nThe plugin does not itself execute shell commands, edit source files, create branches, or push commits. The host agent may act only through its normal tools and permissions. The `AUTO` script mode currently performs discovery, plan linting, and design generation, then stops for review. It is not end-to-end autonomous delivery.
+The skill also provides a deprecation lifecycle, project environment lens, role/file ownership matrix, attribute-driven workflow matrix, and bounded coding prompt contract. See [cost-efficient planning](docs/cost-efficient-planning.md), [deprecation lifecycle](references/deprecation-lifecycle.md), [project lens and roles](references/project-lens-and-roles.md), [workflow matrix](references/workflow-matrix.md), and [prompt workflow](references/prompt-ponytail.md).
+
+The plugin does not itself execute shell commands, edit source files, create branches, or push commits. The host agent may act only through its normal tools and permissions. The `AUTO` script mode currently performs discovery, plan linting, and design generation, then stops for review. It is not end-to-end autonomous delivery.
 The skill also provides a deprecation lifecycle, project environment lens, role/file ownership matrix, attribute-driven workflow matrix, recoverable context selection, prompt compilation, reusable workflow blocks, and benchmark contracts. See [cost-efficient planning](docs/cost-efficient-planning.md), [context intelligence](docs/context-intelligence.md), [prompt compiler](docs/prompt-compiler-and-workflow-blocks.md), [evaluation and cost](docs/evaluation-and-cost.md), [deprecation lifecycle](references/deprecation-lifecycle.md), [project lens and roles](references/project-lens-and-roles.md), [workflow matrix](references/workflow-matrix.md), and [prompt workflow](references/prompt-ponytail.md).
 The skill also provides a deprecation lifecycle, project environment lens, role/file ownership matrix, automatic workflow/lens/profile/tag selection, recoverable context selection, prompt compilation, reusable workflow blocks, and benchmark contracts. See [automatic selection](docs/automatic-selection.md), [cost-efficient planning](docs/cost-efficient-planning.md), [context intelligence](docs/context-intelligence.md), [prompt compiler](docs/prompt-compiler-and-workflow-blocks.md), [evaluation and cost](docs/evaluation-and-cost.md), [deprecation lifecycle](references/deprecation-lifecycle.md), [project lens and roles](references/project-lens-and-roles.md), [workflow matrix](references/workflow-matrix.md), and [prompt workflow](references/prompt-ponytail.md).
 
@@ -68,6 +81,19 @@ The skill also provides a deprecation lifecycle, project environment lens, role/
 The selector is deterministic rules-based guidance. It ranks explicit choices and supplied repository evidence ahead of bounded task-language heuristics, then returns selected attributes with reasons and review requirements. It does not crawl repositories or verify facts that its caller has not supplied.
 
 The plugin does not itself execute shell commands, edit source files, create branches, or push commits. The host agent may act only through its normal tools and permissions. The `AUTO` script mode currently performs discovery, plan linting, and design generation, then stops for review. It is not end-to-end autonomous delivery.
+
+## Adaptive learning and guarded execution
+
+The Python API now includes evidence-linked outcome ranking and an approval-aware action executor. Learning is advisory and cannot lower risk or remove mandatory safeguards. Execution uses explicit host handlers, dependency checks, approval gates, and mandatory verification; it does not run arbitrary shell commands. See [adaptive learning and execution](docs/adaptive-learning-execution.md).
+
+The integrated **Adaptive Planning Controller** now connects the selector, reviewed PL-task outcomes, integrity-checked learning history, accuracy/rework metrics, recurring error-pattern detection, benchmarked rule proposals, and guarded execution:
+
+```bash
+intel-planning adaptive status
+intel-planning adaptive verify
+```
+
+The Python API runs `ANALYZE → PLAN → EXECUTE → VERIFY → LEARN`. It automatically loads and validates `.intel-planning/adaptive-learning.jsonl`, learns only from reviewed labels with evidence, and requires an explicit approval after a candidate selector passes its benchmark. Approval and go/no-go gates remain outside the learning system. See [Adaptive Planning Controller](docs/adaptive-learning-execution.md).
 
 ## Workflow
 

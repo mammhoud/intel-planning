@@ -100,36 +100,13 @@ def render_markdown(rows: list[dict[str, Any]]) -> str:
 
 
 def render_html(rows: list[dict[str, Any]]) -> str:
-    body = []
-    for r in rows:
-        body.append(
-            "<tr>"
-            f"<td>{r['name']}<br><code>{r['feature']}</code></td>"
-            f"<td>{r['state']}</td>"
-            f"<td>{r['gates_passed']}/{r['gates_total']}</td>"
-            f"<td>{r['tags_done']}/{r['tags_total']}</td>"
-            "<td><div class='bar'><span style='width:"
-            f"{r['percent']}%'></span></div>{r['percent']}%</td>"
-            "</tr>"
-        )
-    return (
-        "<!doctype html><html lang='en'><head><meta charset='utf-8'>"
-        "<title>Intel Planning Dashboard</title><style>"
-        "body{font:14px/1.5 system-ui,sans-serif;margin:2rem;color:#111}"
-        "table{border-collapse:collapse;width:100%}"
-        "th,td{border:1px solid #ddd;padding:.5rem;text-align:left}"
-        "th{background:#f4f4f4}"
-        ".bar{display:inline-block;width:120px;height:8px;background:#eee;"
-        "margin-right:.5rem;vertical-align:middle}"
-        ".bar span{display:block;height:100%;background:#111}"
-        "</style></head><body>"
-        f"<h1>Intel Planning Dashboard</h1><p>Specs: {len(rows)}</p>"
-        "<table><thead><tr><th>Feature</th><th>State</th><th>Gates</th>"
-        "<th>Tags</th><th>Progress</th></tr></thead><tbody>"
-        + "".join(body)
-        + "</tbody></table></body></html>"
-    )
-
+    """Render portfolio rows through the full single-file visual report."""
+    from .visual_report import render_report
+    return render_report({
+        "project": {"name": "Intel Planning Portfolio"},
+        "summary": {"description": "Progress dashboard across discovered specification folders."},
+        "specs": rows,
+    })
 
 def build(repo_root: str | Path = ".", fmt: str = "md") -> str:
     """Build the dashboard in the requested format."""

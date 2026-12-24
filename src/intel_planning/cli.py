@@ -189,6 +189,79 @@ def cmd_run_mode(args: argparse.Namespace) -> int:
     return 0
 
 
+
+def cmd_adaptive(args: argparse.Namespace) -> int:
+    """Inspect or verify the adaptive learning ledger without executing actions."""
+    from .adaptive import AdaptivePlanningController
+
+    try:
+        controller = AdaptivePlanningController(args.ledger)
+        integrity = controller.ledger.verify()
+        if args.adaptive_action == "verify":
+            print(json.dumps(integrity, indent=2))
+            return 0
+        report = {
+            "integrity": integrity,
+            "metrics": controller.metrics(),
+            "patterns": controller.detect_patterns(),
+            "learned_events": len(controller.learner.events),
+        }
+        print(json.dumps(report, indent=2, ensure_ascii=False))
+        return 0
+    except (OSError, ValueError, TypeError) as exc:
+        print(f"Adaptive ledger validation failed: {exc}", file=sys.stderr)
+        return 2
+
+
+def cmd_report(args: argparse.Namespace) -> int:
+    """Generate a single-file visual analysis report."""
+    from .dashboard import collect
+    from .visual_report import build_report
+
+    root = Path(args.repo_root).resolve()
+    if args.input:
+        try:
+            payload = json.loads(Path(args.input).read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            print(f"Could not read report input: {exc}", file=sys.stderr)
+            return 2
+        if not isinstance(payload, dict):
+            print("Report input must be a JSON object.", file=sys.stderr)
+            return 2
+    else:
+        payload = {
+            "project": {"name": root.name or "Intel Planning", "repository_root": str(root)},
+            "summary": {"description": "Portfolio dashboard generated from discovered spec folders."},
+            "specs": collect(root),
+        }
+    ledger_path = root / ".intel-planning" / "adaptive-learning.jsonl"
+    if "adaptive" not in payload and ledger_path.is_file():
+        from .adaptive import AdaptivePlanningController
+        try:
+            controller = AdaptivePlanningController(ledger_path)
+            payload["adaptive"] = {
+                "integrity": controller.ledger.verify(),
+                "metrics": controller.metrics(),
+                "patterns": controller.detect_patterns(),
+            }
+        except (OSError, ValueError, TypeError) as exc:
+            payload["adaptive"] = {
+                "integrity": {"valid": False, "error": str(exc), "path": str(ledger_path)},
+                "metrics": {},
+                "patterns": [],
+            }
+    try:
+        destination = build_report(
+            payload, args.output, title=args.title, template_path=args.template,
+            use_cdn=not args.no_cdn,
+        )
+    except (OSError, ValueError, TypeError) as exc:
+        print(f"Could not generate visual report: {exc}", file=sys.stderr)
+        return 2
+    print(f"Generated visual report: {destination.resolve()}")
+    return 0
+
+
 def cmd_profiles(args: argparse.Namespace) -> int:
     """Print supported planning and task-execution profiles."""
     print("# Planning profiles")
@@ -329,6 +402,19 @@ def main() -> None:
     status.add_argument("--repo-root", default=".")
     status.add_argument("--format", default="md", choices=["md", "json", "html"])
     status.add_argument("--output")
+    report = sub.add_parser("report", help="generate a single-file visual analysis dashboard")
+    report.add_argument("--input", help="analysis payload JSON; omit for spec portfolio discovery")
+    report.add_argument("--repo-root", default=".")
+    report.add_argument("--output", default="intel-planning-report.html")
+    report.add_argument("--title")
+    report.add_argument("--template", help="custom HTML template")
+    report.add_argument("--no-cdn", action="store_true", help="disable optional CDN assets")
+    adaptive = sub.add_parser("adaptive", help="inspect and verify reviewed adaptive-learning history")
+    adaptive_sub = adaptive.add_subparsers(dest="adaptive_action", required=True)
+    adaptive_status = adaptive_sub.add_parser("status", help="show selection accuracy, rework, and patterns")
+    adaptive_status.add_argument("--ledger", default=".intel-planning/adaptive-learning.jsonl")
+    adaptive_verify = adaptive_sub.add_parser("verify", help="verify the learning ledger hash chain")
+    adaptive_verify.add_argument("--ledger", default=".intel-planning/adaptive-learning.jsonl")
     init = sub.add_parser("init")
     init.add_argument("slug")
     init.add_argument("--name")
@@ -376,6 +462,10 @@ def main() -> None:
         sys.exit(cmd_init(args))
     if args.command == "status":
         sys.exit(cmd_status(args))
+    if args.command == "adaptive":
+        sys.exit(cmd_adaptive(args))
+    if args.command == "report":
+        sys.exit(cmd_report(args))
     if args.command == "run-mode":
         sys.exit(cmd_run_mode(args))
     if args.command == "update":

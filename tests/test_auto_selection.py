@@ -137,3 +137,38 @@ def test_freshness_is_a_supported_lens():
         explicit_lenses=("freshness",),
     ))
     assert "freshness" in result.lenses
+
+
+def test_focus_is_a_prioritized_subset_of_selected_lenses():
+    """Focus is separate from the full lens set and is evidence-ranked."""
+    result = select_attributes(SelectionRequest(
+        task="Investigate authentication performance and test coverage",
+        changed_paths=("src/auth/token.py", "tests/auth/test_token.py"),
+    ))
+    assert result.focus
+    assert len(result.focus) <= 3
+    assert set(result.focus) <= set(result.lenses)
+    assert any(item.attribute == "focus" for item in result.evidence)
+
+
+def test_explicit_focus_is_preserved_and_validated():
+    """Explicit focus values override automatic focus ranking."""
+    result = select_attributes(SelectionRequest(
+        task="Add a small endpoint", explicit_focus=("security", "performance"),
+    ))
+    assert result.focus == ("security", "performance")
+
+
+def test_reviewed_learning_is_an_optional_focus_tie_breaker():
+    """Feedback is accepted as an advisory selector input."""
+    from intel_planning.learning import LearningEvent, OutcomeLearner
+
+    learner = OutcomeLearner()
+    digest = learner.evidence_digest("reviewed focus outcome")
+    learner.record(LearningEvent("focus", "quality", True, digest))
+    result = select_attributes(
+        SelectionRequest(task="Investigate API quality and performance"),
+        learner=learner,
+    )
+    assert set(result.focus) <= set(result.lenses)
+    assert any(item.attribute == "focus" for item in result.evidence)
