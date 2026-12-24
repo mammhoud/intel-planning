@@ -37,3 +37,10 @@ def test_low_risk_action_without_verifier_is_not_claimed_verified():
     result = executor.execute(Action("write-file", "write"))
     assert result.status == "verification_failed"
     assert not result.verified
+
+
+def test_irreversible_action_requires_approval_even_when_low_risk():
+    """Irreversible operations always require a human approval gate."""
+    executor = ActionExecutor({"publish": lambda: "published"}, {"publish": bool})
+    action = Action("publish", "publish", reversible=False)
+    assert executor.execute(action).status == "approval_required"
