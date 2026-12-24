@@ -18,7 +18,7 @@
 
 > **Status: Beta.** Intel Planning provides a portable agent skill, an OpenCode V2 adapter, Python utilities, and repository scripts. These are separate surfaces with different runtime guarantees. Read the [release-readiness guide](docs/07-release-readiness.md) before production use.
 
-## Why Intel Planning?
+## Visual intelligence reports\n\nGenerate a single-file interactive HTML report with graph topology, critical path, impact ranking, task and requirement tables, risk registers, evidence, decisions, and spec portfolio metrics:\n\n```bash\nintel-planning report --input analysis.json --output reports/analysis.html\nintel-planning report --repo-root . --output reports/portfolio.html\nintel-planning report --input analysis.json --output reports/offline.html --no-cdn\n```\n\nThe report embeds its data, styles, and JavaScript in one HTML artifact. Optional CDN assets are progressive enhancements; local graph rendering and report content do not require a running backend. See [visual reports and graph intelligence](docs/visual-reports-and-graph-intelligence.md).\n\n## Why Intel Planning?
 
 Engineering work often loses the thread between a request, its requirements, the files changed, the tests that prove behavior, and the follow-up decisions. Intel Planning makes those connections explicit.
 
