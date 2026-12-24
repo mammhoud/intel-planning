@@ -339,38 +339,72 @@ class AdaptivePlanningController:
         }
 
     def detect_patterns(self) -> list[dict[str, Any]]:
-        """Find recurring workflow/Focus/Lens combinations linked to poor outcomes."""
+        """Find recurring selection errors and poor outcomes by workflow and dimension.
+
+        When reviewer labels exist, the detector distinguishes false-positive
+        selections from missed expected attributes. Unlabeled outcomes remain
+        useful for operational failure/rework signals, but are never presented
+        as evidence that a particular selection was incorrect.
+        """
         buckets: dict[tuple[str, str, str], list[AdaptiveOutcome]] = {}
         for row in self.ledger.records:
-            for lens in set(row.focus):
-                buckets.setdefault((row.workflow, "focus", lens), []).append(row)
-            for lens in set(row.lenses):
-                buckets.setdefault((row.workflow, "lens", lens), []).append(row)
+            for attribute, actual, expected in (
+                ("focus", row.focus, row.expected_focus),
+                ("lens", row.lenses, row.expected_lenses),
+            ):
+                for value in set(actual) | set(expected):
+                    buckets.setdefault((row.workflow, attribute, value), []).append(row)
+
         patterns = []
         for (workflow, attribute, value), rows in buckets.items():
             if len(rows) < self.min_pattern_samples:
                 continue
-            expected = [
-                row.expected_focus if attribute == "focus" else row.expected_lenses
-                for row in rows
-            ]
-            failures = sum(
-                (not row.task_success) or row.rework_count >= self.rework_threshold
-                or (bool(labels) and value not in labels)
-                for row, labels in zip(rows, expected)
+            false_positives = false_negatives = labeled_samples = 0
+            operational_failures = 0
+            for row in rows:
+                actual = set(row.focus if attribute == "focus" else row.lenses)
+                expected = set(row.expected_focus if attribute == "focus" else row.expected_lenses)
+                if expected:
+                    labeled_samples += 1
+                    false_positives += int(value in actual and value not in expected)
+                    false_negatives += int(value not in actual and value in expected)
+                operational_failures += int(
+                    not row.task_success or row.rework_count >= self.rework_threshold
+                )
+
+            selection_errors = false_positives + false_negatives
+            selection_error_rate = (
+                selection_errors / labeled_samples if labeled_samples else None
             )
-            rate = failures / len(rows)
-            if rate >= 0.5:
+            outcome_failure_rate = operational_failures / len(rows)
+            if ((selection_error_rate is not None and selection_error_rate >= 0.5)
+                    or outcome_failure_rate >= 0.5):
+                if false_negatives > false_positives:
+                    direction = "missed_expected_attribute"
+                elif false_positives > false_negatives:
+                    direction = "unnecessary_selected_attribute"
+                else:
+                    direction = "repeated_failure_or_rework"
                 patterns.append({
-                    "workflow": workflow, "attribute": attribute,
-                    "focus": value, "value": value, "samples": len(rows),
-                    "failure_or_rework_rate": rate,
+                    "workflow": workflow,
+                    "attribute": attribute,
+                    "focus": value,
+                    "value": value,
+                    "samples": len(rows),
+                    "labeled_samples": labeled_samples,
+                    "false_positives": false_positives,
+                    "false_negatives": false_negatives,
+                    "selection_error_rate": selection_error_rate,
+                    "failure_or_rework_rate": outcome_failure_rate,
+                    "pattern": direction,
                     "recommendation": (
-                        f"Review the {attribute} rule for {value!r} in {workflow}; compare its "
-                        "trigger phrases and repository evidence against reviewed task labels."
+                        f"Review the {attribute} rule for {value!r} in {workflow}. "
+                        f"Observed pattern: {direction}; compare trigger phrases and "
+                        "repository evidence against reviewed labels before changing rules."
                     ),
                 })
         return sorted(patterns, key=lambda item: (
+            -(item["selection_error_rate"] or 0.0),
             -item["failure_or_rework_rate"], -item["samples"],
             item["workflow"], item["attribute"], item["value"],
         ))
