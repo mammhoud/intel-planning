@@ -67,7 +67,11 @@ Do not pass guesses as repository signals. A filename alone does not prove runti
 
 The selector supports workflow-matrix lenses plus requirements, provenance, recovery, compatibility, performance, and freshness. Unknown lens names fail validation. Full definitions remain in references/workflow-matrix.md.
 
-## Focus versus lenses\n\n`focus` is a prioritized subset of up to three selected lenses. It directs initial inspection effort; `lenses` remains the complete required inspection set. Explicit focus values are included in lenses, and workflow-required and safety lenses cannot be removed. Reviewed learning is used only as a tie-breaker after evidence scores.\n\n## Reading the selection report
+## Focus versus lenses
+
+`focus` is a prioritized subset of up to three selected lenses. It directs initial inspection effort; `lenses` remains the complete required inspection set. Explicit focus values are included in lenses, and workflow-required and safety lenses cannot be removed. Reviewed learning is used only as a tie-breaker after evidence scores.
+
+## Reading the selection report
 
 - `workflow` identifies the dominant change shape; inspect `evidence` when several workflow signals compete.
 - `risk`, `scope`, and `uncertainty` are separate dimensions. A multi-file task is not automatically cross-system, and a multi-file task is not automatically parallel.
