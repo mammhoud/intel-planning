@@ -26,10 +26,13 @@ and activates a candidate only after explicit approval.
   selection accuracy across available labels, rework rate, average rework,
   and successful-task counts. Metrics are null when no labeled denominator
   exists; the controller does not invent accuracy.
-- **Pattern detector:** groups reviewed outcomes by workflow, attribute family (Focus or full Lenses), and lens value.
-  It flags repeated failures, rework, or label mismatches only after the
-  configured minimum sample size. Correlation is a review signal, not proof
-  that a lens caused the failure.
+- **Pattern detector:** groups reviewed outcomes by workflow and attribute
+  family (Focus or full Lenses). With reviewer labels it distinguishes false
+  positives (selected but not expected) from false negatives (expected but
+  omitted), and reports selection-error rates separately from operational
+  failure/rework rates. Unlabeled records contribute only to operational
+  signals, never fabricated selection-error labels. Correlation is a review
+  signal, not proof that a rule caused the outcome.
 - **Benchmark gate:** compares an injected candidate selector with the active
   selector on caller-supplied, frozen labeled benchmark cases. It reports
   Focus F1, Lens F1, workflow accuracy, aggregate score, improvement, and
@@ -114,8 +117,11 @@ for pattern in controller.detect_patterns():
     print(pattern["recommendation"])
 ```
 
-Patterns require at least three samples by default and a failure/rework
-rate of at least 50%. Configure the sample floor and rework threshold when
+Patterns require at least three samples by default. A labeled selection-error
+rate or operational failure/rework rate of at least 50% triggers a review
+signal. Each pattern reports sample counts, false positives, false negatives,
+selection-error rate, operational failure/rework rate, and a suggested
+investigation. Configure the sample floor and rework threshold when
 constructing the controller.
 
 ## Benchmark and approve a rule proposal
