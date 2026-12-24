@@ -56,6 +56,16 @@ report does not fetch project source code or execute actions. Reports may
 contain sensitive project metadata; store and share them accordingly.
 
 
+## Adaptive learning dashboard integration
+
+When a repository contains `.intel-planning/adaptive-learning.jsonl`, the
+portfolio report loads and validates the ledger through the Adaptive Planning
+Controller. It adds reviewed selection accuracy, Focus/Lens metrics, workflow
+accuracy, rework rate, average rework, recurring selection patterns, and ledger
+integrity to the dashboard. An invalid ledger is surfaced as a critical report
+finding; it is never silently treated as empty or healthy. See
+[Adaptive Planning Controller](adaptive-learning-execution.md).
+
 ## Design system and offline behavior
 
 The default report uses a lightweight token-based component system with
