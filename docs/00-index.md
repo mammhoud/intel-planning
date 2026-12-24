@@ -30,10 +30,14 @@ Intel Planning is an evidence-driven planning and delivery toolkit for coding ag
 | [Installation](installation.md) | Python, skill, and plugin installation |
 | [Intelligence](intelligence.md) | Skill discovery and predictive Python API |
 | [Planning](planning.md) | Option comparison and planning decisions |
-| [Diagrams and tags](diagrams-and-tags.md) | PL tags, dependency diagrams, Gantt charts |\n| [Visual reports and graph intelligence](visual-reports-and-graph-intelligence.md) | Graph engines, dashboards, and one-file HTML reports |
+| [Diagrams and tags](diagrams-and-tags.md) | PL tags, dependency diagrams, Gantt charts |
+| [Visual reports and graph intelligence](visual-reports-and-graph-intelligence.md) | Graph engines, dashboards, and one-file HTML reports |
 | [MCP](mcp.md) | MCP presets and validation helpers |
 | [Timeline integrity](timeline-integrity.md) | Hash-chained event records and verification |
-| [Cost-efficient planning](cost-efficient-planning.md) | Profiles, evidence freshness, deprecation, role delegation and bounded prompts |\n| [Deprecation lifecycle](../references/deprecation-lifecycle.md) | Source-verified dates, deprecated task tags and plan reconciliation |\n| [Project lens and roles](../references/project-lens-and-roles.md) | Environment discovery, file-type ownership and competency levels |\n| [Ponytail-inspired prompt workflow](../references/prompt-ponytail.md) | Minimum-sufficient coding and cost-aware hand-offs |
+| [Cost-efficient planning](cost-efficient-planning.md) | Profiles, evidence freshness, deprecation, role delegation and bounded prompts |
+| [Deprecation lifecycle](../references/deprecation-lifecycle.md) | Source-verified dates, deprecated task tags and plan reconciliation |
+| [Project lens and roles](../references/project-lens-and-roles.md) | Environment discovery, file-type ownership and competency levels |
+| [Ponytail-inspired prompt workflow](../references/prompt-ponytail.md) | Minimum-sufficient coding and cost-aware hand-offs |
 | [Cost-efficient planning](cost-efficient-planning.md) | Profiles, evidence freshness, deprecation, role delegation and bounded prompts |
 | [Context intelligence](context-intelligence.md) | Selective context, fingerprints, and recoverable omissions |
 | [Automatic attribute selection](automatic-selection.md) | Evidence-based workflow, lens, profile, and tag selection |
