@@ -66,3 +66,18 @@ def test_report_surfaces_adaptive_integrity_failure_and_review_patterns():
     html = render_report(payload, use_cdn=False)
     assert "Adaptive learning" in html
     assert "record hash mismatch" in html
+
+
+
+def test_report_uses_cdn_compatible_daisyui_and_disables_all_external_assets():
+    """CDN reports use daisyUI CSS; offline reports remain fully local."""
+    online = render_report(sample(), use_cdn=True)
+    offline = render_report(sample(), use_cdn=False)
+    assert "cdn.jsdelivr.net/npm/daisyui@5/daisyui.css" in online
+    assert "cdn.jsdelivr.net/npm/daisyui@5/themes.css" in online
+    assert "cdn.jsdelivr.net/npm/@tailwindcss/browser@4" in online
+    assert "badge badge-sm badge-outline" in online
+    assert "preline@" not in online
+    assert "daisyui.css" not in offline
+    assert "tailwindcss/browser" not in offline
+    assert "chart.umd" not in offline
