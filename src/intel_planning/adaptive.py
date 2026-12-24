@@ -433,7 +433,11 @@ class AdaptivePlanningController:
             ),
             "approved": False,
         }
-        self._proposals[proposal_id] = {"selector": candidate_selector, "benchmark": result}
+        self._proposals[proposal_id] = {
+            "selector": candidate_selector,
+            "benchmark": result,
+            "ledger_head": self.ledger.verify()["head"],
+        }
         return result
 
     def approve_proposal(self, proposal_id: str, *, approved: bool) -> dict[str, Any]:
@@ -444,6 +448,8 @@ class AdaptivePlanningController:
         if not proposal:
             raise KeyError(f"unknown or unbenchmarked proposal: {proposal_id}")
         result = proposal["benchmark"]
+        if proposal["ledger_head"] != self.ledger.verify()["head"]:
+            raise ValueError("learning ledger changed since benchmark; rebenchmark before approval")
         if not result["eligible_for_approval"]:
             raise ValueError("proposal did not meet benchmark improvement and safety gates")
         self.selector = proposal["selector"]
