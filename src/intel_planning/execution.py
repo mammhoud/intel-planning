@@ -48,14 +48,14 @@ class ActionExecutor:
         explicit go/no-go. Successful actions are idempotently returned.
         """
         previous = self.results.get(action.action_id)
-        if previous and previous.status == "succeeded":
+        if previous:
             return previous
         if action.handler not in self.handlers:
             return ActionResult(action.action_id, "blocked", "handler is not allowlisted")
         if any(self.results.get(dep, ActionResult(dep, "missing", "")).status != "succeeded"
                for dep in action.depends_on):
             return ActionResult(action.action_id, "blocked", "dependencies are not complete")
-        if (action.requires_approval or action.risk in {"high", "critical"}) and not approved:
+        if (action.requires_approval or not action.reversible or action.risk in {"high", "critical"}) and not approved:
             return ActionResult(action.action_id, "approval_required", "human approval is required")
         if action.risk == "critical" and not go_no_go:
             return ActionResult(action.action_id, "go_no_go_required", "explicit go/no-go is required")
