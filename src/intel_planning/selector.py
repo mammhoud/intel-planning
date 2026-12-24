@@ -315,8 +315,8 @@ def select_attributes(request: SelectionRequest, learner: OutcomeLearner | None 
         raise ValueError("unknown lens: " + ", ".join(sorted(invalid)))
     selected = {name for name, score in scores.items() if score >= 2}
     selected.update(request.explicit_lenses)
-    selected.update(request.explicit_focus)
     selected.difference_update(request.excluded_lenses)
+    selected.update(request.explicit_focus)
     mandatory_lenses = set(WORKFLOW_LENSES.get(workflow, ())) | {"quality", "provenance"}
     if risk in {"high", "critical"}:
         mandatory_lenses.update(("security", "recovery"))
