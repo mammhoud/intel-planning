@@ -73,3 +73,12 @@ Intel Planning is an evidence-driven planning and delivery toolkit for coding ag
 | Released | Immutable version and published artifact are available. |
 
 A green CI badge, a documented workflow, or a generated plan does not independently prove production readiness.
+
+
+## Interactive examples
+
+| Example | What it demonstrates |
+|---|---|
+| [Complete visual report demo](../examples/feature-tour-report.html) | Dashboard, graph engines, adaptive metrics, traceability, filters, and export |
+| [Demo input payload](../examples/feature-tour-analysis.json) | Reproducible JSON input for the report generator |
+| [Visual report demo guide](visual-report-demo.md) | Inspection and regeneration instructions |
