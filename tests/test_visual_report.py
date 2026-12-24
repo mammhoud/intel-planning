@@ -81,3 +81,37 @@ def test_report_uses_cdn_compatible_daisyui_and_disables_all_external_assets():
     assert "daisyui.css" not in offline
     assert "tailwindcss/browser" not in offline
     assert "chart.umd" not in offline
+
+
+
+def test_cli_report_auto_loads_and_validates_adaptive_ledger(tmp_path):
+    """Repository reports include the verified adaptive ledger without manual JSON wiring."""
+    from argparse import Namespace
+
+    from intel_planning.adaptive import AdaptivePlanningController
+    from intel_planning.cli import cmd_report
+    from intel_planning.selector import SelectionRequest
+
+    root = tmp_path / "demo-repository"
+    ledger = root / ".intel-planning" / "adaptive-learning.jsonl"
+    controller = AdaptivePlanningController(ledger)
+    selection = controller.select(SelectionRequest(task="Fix API bug"))
+    controller.record_outcome(
+        "PL-CLI-001", selection,
+        task_success=True, rework_count=0,
+        evidence="reviewed CI and selection evidence",
+        reviewed=True,
+        expected_focus=selection.focus,
+        expected_lenses=selection.lenses,
+        expected_workflow=selection.workflow,
+    )
+    output = tmp_path / "report.html"
+    args = Namespace(
+        repo_root=str(root), input=None, output=str(output),
+        title=None, template=None, no_cdn=True,
+    )
+    assert cmd_report(args) == 0
+    report = output.read_text(encoding="utf-8")
+    assert "Adaptive learning" in report
+    assert "100.0%" in report
+    assert "Ledger verified" in report
