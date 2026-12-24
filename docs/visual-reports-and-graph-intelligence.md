@@ -54,3 +54,14 @@ Missing fields are shown as unavailable or zero, not guessed. Input values are
 escaped in the UI and serialized data escapes script-closing sequences. The
 report does not fetch project source code or execute actions. Reports may
 contain sensitive project metadata; store and share them accordingly.
+
+
+## Design system and offline behavior
+
+The default report uses a lightweight token-based component system with
+responsive cards, tables, filters, status pills, navigation, and print styles.
+It deliberately avoids requiring a React build or runtime: React-oriented
+component libraries such as ReUI would undermine the single-file artifact
+contract unless separately bundled. Optional CDN assets provide Inter
+typography and Chart.js doughnut rendering; the report falls back to local
+HTML/CSS/SVG bars and graph rendering when CDN access is disabled or unavailable.
