@@ -56,11 +56,11 @@ class AdaptiveOutcome:
             raise ValueError("task_id and workflow must be non-empty strings")
         for field_name in ("focus", "lenses", "expected_focus", "expected_lenses"):
             values = getattr(self, field_name)
-            if not isinstance(values, (tuple, list)) or any(
+            if (not isinstance(values, (tuple, list)) or any(
                 not isinstance(value, str) or value not in VALID_LENSES for value in values
-            ):
-                raise ValueError(f"{field_name} must contain only supported lens names")
-        if not self.reviewed:
+            ) or len(set(values)) != len(values)):
+                raise ValueError(f"{field_name} must contain unique supported lens names")
+        if self.reviewed is not True:
             raise ValueError("only explicitly reviewed outcomes may enter adaptive learning")
         if not isinstance(self.task_success, bool):
             raise ValueError("task_success must be boolean")
@@ -76,6 +76,10 @@ class AdaptiveOutcome:
             raise ValueError("selection_confidence must be between 0 and 1")
         if not isinstance(self.note, str):
             raise ValueError("note must be text")
+        if self.expected_workflow is not None and (
+            not isinstance(self.expected_workflow, str) or not self.expected_workflow.strip()
+        ):
+            raise ValueError("expected_workflow must be non-empty text when supplied")
 
 
 class IntegrityLedger:
@@ -266,7 +270,7 @@ class AdaptivePlanningController:
         note: str = "",
     ) -> AdaptiveOutcome:
         """Persist a reviewed PL-task outcome linked to its selection and evidence."""
-        if not reviewed:
+        if reviewed is not True:
             raise ValueError("outcome must be explicitly reviewed before learning")
         if not isinstance(evidence, str) or not evidence.strip():
             raise ValueError("review evidence must be non-empty text")
