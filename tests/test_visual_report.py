@@ -113,5 +113,6 @@ def test_cli_report_auto_loads_and_validates_adaptive_ledger(tmp_path):
     assert cmd_report(args) == 0
     report = output.read_text(encoding="utf-8")
     assert "Adaptive learning" in report
-    assert "100.0%" in report
+    assert '"selection_accuracy":1.0' in report
+    assert '"reviewed_tasks":1' in report
     assert "Ledger verified" in report
