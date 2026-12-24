@@ -36,3 +36,21 @@ def test_graph_rejects_unknown_nodes_duplicate_ids_and_negative_weights():
     with pytest.raises(ValueError, match="non-negative"):
         GraphEngine.from_dict({"nodes": [{"id": "A"}, {"id": "B"}],
                                "edges": [{"source": "A", "target": "B", "weight": -1}]})
+
+
+def test_critical_path_ignores_non_dependency_edges_and_propagates_risk():
+    """Evidence relationships must not distort the delivery critical path."""
+    result = analyze_graph({
+        "nodes": [
+            {"id": "A", "duration": 2, "risk": "high"},
+            {"id": "B", "duration": 3},
+            {"id": "C", "duration": 1},
+        ],
+        "edges": [
+            {"source": "A", "target": "B", "kind": "depends_on"},
+            {"source": "B", "target": "C", "kind": "depends_on"},
+            {"source": "A", "target": "C", "kind": "documents"},
+        ],
+    })
+    assert result["critical_path"] == ["A", "B", "C"]
+    assert next(row for row in result["node_metrics"] if row["id"] == "C")["propagated_risk_score"] == 3
