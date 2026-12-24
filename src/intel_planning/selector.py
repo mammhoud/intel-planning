@@ -5,6 +5,7 @@ from dataclasses import asdict, dataclass, field
 from pathlib import PurePosixPath
 from typing import Iterable
 from .profiles import recommend_profiles
+from .learning import OutcomeLearner
 
 VALID_LENSES = frozenset({
     "environment", "architecture", "dependency", "deprecation", "security",
@@ -236,7 +237,7 @@ def _workflow(text: str, paths: tuple[str, ...], explicit: str | None) -> tuple[
     return winner, round(confidence, 2), evidence
 
 
-def select_attributes(request: SelectionRequest) -> AttributeSelection:
+def select_attributes(request: SelectionRequest, learner: OutcomeLearner | None = None) -> AttributeSelection:
     """Select workflow, profiles, lenses, and tags from task and repo evidence.
 
     Explicit user choices override inference. Weak confidence, high risk, or
@@ -314,6 +315,7 @@ def select_attributes(request: SelectionRequest) -> AttributeSelection:
         raise ValueError("unknown lens: " + ", ".join(sorted(invalid)))
     selected = {name for name, score in scores.items() if score >= 2}
     selected.update(request.explicit_lenses)
+    selected.update(request.explicit_focus)
     selected.difference_update(request.excluded_lenses)
     mandatory_lenses = set(WORKFLOW_LENSES.get(workflow, ())) | {"quality", "provenance"}
     if risk in {"high", "critical"}:
@@ -322,14 +324,16 @@ def select_attributes(request: SelectionRequest) -> AttributeSelection:
     lenses = tuple(sorted(selected))
     # Focus is a small, prioritized subset; lenses remain the complete inspection set.
     focus = tuple(request.explicit_focus) or tuple(
-        name for name, _ in sorted(scores.items(), key=lambda item: (-item[1], item[0]))
-        if name in selected
+        name for name, _ in sorted(
+            scores.items(),
+            key=lambda item: (-item[1], -(learner.score("focus", item[0]) if learner else 0.5), item[0]),
+        ) if name in selected
     )[:3]
     for name in request.explicit_focus:
         evidence.append(SelectionEvidence("focus", name, "explicit", "explicit user focus", 100))
     for name in focus:
         if name not in request.explicit_focus:
-            evidence.append(SelectionEvidence("focus", name, "inference", "highest evidence-weighted lens priority", scores.get(name, 0)))
+            evidence.append(SelectionEvidence("focus", name, "learned_tiebreaker" if learner else "inference", "evidence-weighted priority with reviewed feedback as tie-breaker" if learner else "highest evidence-weighted lens priority", scores.get(name, 0)))
     for name in request.explicit_lenses:
         evidence.append(SelectionEvidence("lens", name, "explicit", "explicit user inclusion", 100))
     for name in request.excluded_lenses:
