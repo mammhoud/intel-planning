@@ -69,6 +69,10 @@ The selector is deterministic rules-based guidance. It ranks explicit choices an
 
 The plugin does not itself execute shell commands, edit source files, create branches, or push commits. The host agent may act only through its normal tools and permissions. The `AUTO` script mode currently performs discovery, plan linting, and design generation, then stops for review. It is not end-to-end autonomous delivery.
 
+## Adaptive learning and guarded execution
+
+The Python API now includes evidence-linked outcome ranking and an approval-aware action executor. Learning is advisory and cannot lower risk or remove mandatory safeguards. Execution uses explicit host handlers, dependency checks, approval gates, and mandatory verification; it does not run arbitrary shell commands. See [adaptive learning and execution](docs/adaptive-learning-execution.md).
+
 ## Workflow
 
 ```mermaid
