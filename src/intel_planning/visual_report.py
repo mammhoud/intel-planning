@@ -94,9 +94,15 @@ def render_report(payload: Mapping[str, Any], *, title: str | None = None,
         raise FileNotFoundError(f"visual report template not found: {template}")
     serialized = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     document = template.read_text(encoding="utf-8")
+    cdn_head = (
+        '<link rel="preconnect" href="https://fonts.googleapis.com">'
+        '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
+        '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">'
+        '<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>'
+    ) if use_cdn else "<!-- CDN disabled: local CSS, SVG charts, and graph renderer remain available. -->"
     return (document.replace("__REPORT_TITLE__", html.escape(report_title, quote=True))
             .replace("__REPORT_DATA__", serialized)
-            .replace("__CDN_ENABLED__", "true" if use_cdn else "false"))
+            .replace("__CDN_HEAD__", cdn_head))
 
 
 def build_report(payload: Mapping[str, Any], output: str | Path, **kwargs: Any) -> Path:
