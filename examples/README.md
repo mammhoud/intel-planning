@@ -26,3 +26,12 @@ This directory contains example planning artifacts. Example content demonstrates
 ```
 
 See [team-invitations/README.md](team-invitations/README.md) for the sample. Use [spec-template/](../spec-template/README.md) for a fresh feature.
+
+
+## Complete visual report demo
+
+- Rendered report: [feature-tour-report.html](feature-tour-report.html)
+- Input payload: [feature-tour-analysis.json](feature-tour-analysis.json)
+- Regeneration and feature tour: [visual-report-demo.md](../docs/visual-report-demo.md)
+
+The demo is synthetic and intended to exercise every major report section.
