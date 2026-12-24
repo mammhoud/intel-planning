@@ -234,6 +234,22 @@ def cmd_report(args: argparse.Namespace) -> int:
             "summary": {"description": "Portfolio dashboard generated from discovered spec folders."},
             "specs": collect(root),
         }
+    ledger_path = root / ".intel-planning" / "adaptive-learning.jsonl"
+    if "adaptive" not in payload and ledger_path.is_file():
+        from .adaptive import AdaptivePlanningController
+        try:
+            controller = AdaptivePlanningController(ledger_path)
+            payload["adaptive"] = {
+                "integrity": controller.ledger.verify(),
+                "metrics": controller.metrics(),
+                "patterns": controller.detect_patterns(),
+            }
+        except (OSError, ValueError, TypeError) as exc:
+            payload["adaptive"] = {
+                "integrity": {"valid": False, "error": str(exc), "path": str(ledger_path)},
+                "metrics": {},
+                "patterns": [],
+            }
     try:
         destination = build_report(
             payload, args.output, title=args.title, template_path=args.template,
