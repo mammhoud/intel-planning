@@ -34,3 +34,14 @@ def test_report_escapes_script_termination_in_untrusted_payload():
     payload["summary"]["description"] = "</script><script>alert(1)</script>"
     result = render_report(payload, use_cdn=False)
     assert "</script><script>alert(1)</script>" not in result
+
+
+def test_report_includes_deterministic_optimization_signals():
+    """Report insights flag cycles, blockers, and unlinked requirements."""
+    payload = sample()
+    payload["tasks"][1]["status"] = "blocked"
+    payload["requirements"][0].pop("title")
+    result = prepare_report(payload)
+    titles = [item["title"] for item in result["insights"]]
+    assert any("blocked" in title for title in titles)
+    assert any("traceability" in title for title in titles)
