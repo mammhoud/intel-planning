@@ -1,13 +1,14 @@
 # custom-platform — Plans (master plan)
 
-> **Status:** Active — plugin/navigation program landed; webinar IA landed; catalogue volume at target (3 published, §11.3); register items C1–C10 + C14 closed; **backend test suite green (357/357, 2026-12-24, §13.5)**; C11–C13 + C15–C27 remain (§13, §17.1).
-> **P2 (in progress):** CDN + WhiteNoise config landed (`settings.py` CDN_URL prefix, WHITENOISE_*); Service Worker (`frontend/public/sw.js` + registration in `Layout.astro`); GraphQL (`backend/graphql_api/`, `/graphql/` endpoint); Playwright CI (`.github/workflows/ci.yml`).
+> **Status:** Active — plugin/navigation program landed; webinar IA landed; catalogue volume at target (3 published, §11.3); register items C1–C10 + C14 closed; **backend test suite green (357→360/360, 2026-12-25, §13.5)**; P2 + P3 complete; C11–C13 + C15–C27 remain (§13, §17.1).
+> **P2 — complete (2026-12-25):** CDN + WhiteNoise (`settings.py` CDN_URL prefix, WHITENOISE_*); Service Worker (`frontend/public/sw.js` + `Layout.astro`); GraphQL (`backend/graphql_api/`, `/graphql/`); Playwright CI (`.github/workflows/ci.yml`).
+> **P3 — complete (2026-12-25):** ML recommendations (`GET /learning/api/courses/recommendations/`, 64/64 learning tests); multi-region read replica DATABASES + ReadWriteRouter; plugin marketplace (`GET /apis/plugins/`, capability listing via core.catalogue). C17/C23 stay platform-tree per §21.1 boundary.
 > **Completion pass:** 2026-12-24 — **backend suite repaired red→green (357/357): email domain, static-preview paths, discovery-phantom tables, empty-tree 404 (§13.5)**; C10 parity debt cleared + C14 Playwright pin (§13.3); C8 RTL audit + full verification + plan updates earlier the same day (§13.2); C1–C7 previously closed.
 > **Owner:** custom-platform product team
 > **Scope owner:** the custom-platform product (unified Structa: landing shell + LMS)
 > **Canonical path:** `Clients/custom-platform/`
 > **Runtime identity:** `structa-main` (preserved — directory path and container/DJANGO_SITE identity are separate concerns)
-> **Branch:** `generic` · **Last updated:** 2026-12-24
+> **Branch:** `generic` · **Last updated:** 2026-12-25
 > **Tags:** `#custom-platform` `#plugins` `#wagtail` `#navigation` `#fusion` `#assets`
 
 This is the single plan entry point for the custom-platform product. Product-scoped
