@@ -1120,6 +1120,54 @@ def courses_api(request):
     })
 
 
+def plugins_api(request):
+    """GET /apis/plugins/ — plugin marketplace capability listing.
+
+    Reports every declared product plugin (learning, ecomm, blog, portfolio)
+    with its title, icon, URL prefix, capabilities and human-readable
+    description. Powers the plugin marketplace surface: clients can list
+    what capabilities exist, which plugins are enabled, and where each
+    plugin mounts (``/<url_prefix>/`` or ``/components/<name>/…``).
+    """
+    from core.catalogue import PLUGINS, PLUGIN_ORDER, ROOT_MOUNTED, disabled_plugin_names
+
+    disabled = disabled_plugin_names()
+    plugins = []
+    for name in PLUGIN_ORDER:
+        entry = PLUGINS.get(name)
+        if entry is None:
+            continue
+        plugins.append(
+            {
+                "name": entry.name,
+                "title": str(entry.title),
+                "icon": entry.icon,
+                "url_prefix": entry.url_prefix,
+                "capabilities": sorted(entry.capabilities),
+                "description": str(entry.description),
+                "enabled": name not in disabled,
+                "root_mounted": entry.name in ROOT_MOUNTED,
+            }
+        )
+    # Any plugins declared but not in PLUGIN_ORDER (appended at the end).
+    for name, entry in PLUGINS.items():
+        if name not in PLUGIN_ORDER:
+            plugins.append(
+                {
+                    "name": entry.name,
+                    "title": str(entry.title),
+                    "icon": entry.icon,
+                    "url_prefix": entry.url_prefix,
+                    "capabilities": sorted(entry.capabilities),
+                    "description": str(entry.description),
+                    "enabled": name not in disabled,
+                    "root_mounted": entry.name in ROOT_MOUNTED,
+                }
+            )
+    return JsonResponse({"plugins": plugins, "count": len(plugins)})
+
+
+
 def pricing_api(request):
     """GET /apis/pricing/ — every live, non-hidden product with its editions.
 

@@ -150,6 +150,7 @@ urlpatterns = [
     path("apis/pricing/", pages_api.pricing_api, name="pricing_api"),
     path("apis/products/", pages_api.products_api, name="products_api"),
     path("apis/courses/", pages_api.courses_api, name="courses_api"),
+    path("apis/plugins/", pages_api.plugins_api, name="plugins_api"),
 
     # ── LMS catalog API — merged LMS frontend course pages (/api/courses/*)
     # Served from the same Course model with the paginated LMS contract

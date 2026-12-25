@@ -85,6 +85,26 @@ class ShopEcommTestCase(TestCase):
         self.assertEqual(payload["cart"]["count"], 0)
         self.assertEqual(payload["cart"]["lines"], [])
 
+    def test_plugins_api_serves_capability_listing(self):
+        """GET /apis/plugins/ — every declared plugin with capabilities."""
+        response = self.client.get("/apis/plugins/")
+        self.assertEqual(response.status_code, 200)
+        payload = response.json()
+        self.assertEqual(payload["count"], 4)
+        names = {p["name"] for p in payload["plugins"]}
+        self.assertEqual(names, {"learning", "ecomm", "blog", "portfolio"})
+        for p in payload["plugins"]:
+            self.assertIn("title", p)
+            self.assertIn("icon", p)
+            self.assertIn("url_prefix", p)
+            self.assertIn("capabilities", p)
+            self.assertIn("description", p)
+            self.assertIn("enabled", p)
+            self.assertIn("root_mounted", p)
+        learning = next(p for p in payload["plugins"] if p["name"] == "learning")
+        self.assertTrue(learning["root_mounted"])
+        self.assertIn("learning", learning["capabilities"])
+
     def test_cart_json_add_set_remove_roundtrip(self):
         """The JSON cart road mutates the same Cart the plugin views serve."""
         from plugins.ecomm.models import Cart
