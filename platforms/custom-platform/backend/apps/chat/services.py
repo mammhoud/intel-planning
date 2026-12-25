@@ -100,9 +100,6 @@ def post_message(conversation: Conversation, user, body: str) -> ChatMessage:
     Conversation.objects.filter(pk=conversation.pk).update(
         last_message_at=message.created_at
     )
-    from .notifications import queue_message_notifications
-
-    queue_message_notifications(message.pk)
     return message
 
 

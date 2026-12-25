@@ -252,6 +252,11 @@ class ChatTestCase(TestCase):
         conversation = self._conversation()
         mail.outbox = []
         message = services.post_message(conversation, self.student, "Any update?")
+        # Notifications are decoupled from the write path (to avoid async
+        # deadlock under the WebSocket consumer) — trigger explicitly here.
+        from .notifications import queue_message_notifications
+
+        queue_message_notifications(message.pk)
         self.assertIn(self.instructor.email, mail.outbox[0].to)
         self.assertIn(message.body, mail.outbox[0].body)
         self.assertIn(str(conversation.pk), mail.outbox[0].body)

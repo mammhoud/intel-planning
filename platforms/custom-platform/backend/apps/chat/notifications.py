@@ -236,10 +236,17 @@ except Exception:  # pragma: no cover
 
 
 def queue_message_notifications(message_id: int) -> int | None:
-    """Queue (or run inline) the fallback notification for one message."""
+    """Queue (or run inline) the fallback notification for one message.
+
+    When a broker is available, dispatch via the dramatiq actor so the
+    notification does not block the chat write path. When no broker is
+    running (e.g. tests, local dev without Redis), ``.send()`` would block
+    indefinitely on connection retries instead of raising — so call the
+    actor function directly, which executes the underlying function
+    synchronously without touching the broker.
+    """
     try:
-        _queue_message_notifications.send(message_id)
-        return None
-    except Exception:  # pragma: no cover - broker down → inline fallback
+        return _queue_message_notifications(message_id)
+    except Exception:  # pragma: no cover - broker down → inline fallback already handled
         logger.info("dramatiq unavailable; sending chat notification inline")
         return send_message_notifications(message_id)

@@ -15,6 +15,7 @@ cursor-based polling (PL-140) unchanged.
 
 from __future__ import annotations
 
+import asyncio
 import json
 
 from channels.db import database_sync_to_async
@@ -106,6 +107,20 @@ class ChatConsumer(AsyncJsonWebsocketConsumer):
                 "type": "chat.message",
                 "message": payload,
             },
+        )
+
+        # Offline-participant notification must never block chat delivery —
+        # fire it and forget it (inline when no broker is available).
+        # thread_sensitive=False avoids sharing database_sync_to_async's
+        # single dedicated thread, which deadlocked here under the consumer's
+        # event loop.
+        from asgiref.sync import sync_to_async
+        from .notifications import queue_message_notifications
+
+        asyncio.create_task(
+            sync_to_async(queue_message_notifications, thread_sensitive=False)(
+                message.pk
+            )
         )
 
     async def _handle_mark_read(self, content):
