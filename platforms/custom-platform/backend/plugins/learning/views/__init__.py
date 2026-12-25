@@ -28,6 +28,7 @@ from .payments import (
 )
 from .profile import dashboard, profile_dashboard
 from .quizzes import submit_quiz
+from .recommendations import course_recommendations_api
 from .schedule import (
     class_claim_spot,
     class_detail,

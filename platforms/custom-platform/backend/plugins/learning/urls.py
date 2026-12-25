@@ -51,6 +51,11 @@ urlpatterns = [
     # ── Public API ─────────────────────────────────────────────────────
     path("api/courses/search/", courses_api.course_search_api, name="course_search_api"),
     path("api/courses/<slug:slug>/", courses_api.course_detail_api, name="course_detail_api"),
+    path(
+        "api/courses/recommendations/",
+        views.course_recommendations_api,
+        name="course_recommendations_api",
+    ),
     # ── Schedule / Classes (LMS merge, PL-005) ─────────────────────────
     path("schedules/", views.schedule_list, name="schedule_list"),
     path("schedules/<int:pk>/", views.schedule_detail, name="schedule_detail"),

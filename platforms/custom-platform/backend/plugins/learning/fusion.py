@@ -52,6 +52,11 @@ class LearningApplication(Application):
         path("enrollment/<int:enrollment_id>/status/", views.enrollment_status_update, name="enrollment_status_update"),
         path("enrollment/form/<int:course_id>/", views.course_enrollment_form, name="course_enrollment_form"),
         path("api/courses/search/", courses_api.course_search_api, name="course_search_api"),
+        path(
+            "api/courses/recommendations/",
+            views.course_recommendations_api,
+            name="course_recommendations_api",
+        ),
         path("api/courses/<slug:slug>/", courses_api.course_detail_api, name="course_detail_api"),
     ]
 

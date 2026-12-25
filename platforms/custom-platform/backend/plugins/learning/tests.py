@@ -7,6 +7,7 @@ from django.urls import reverse
 from .models import (
     Certificate,
     Course,
+    CourseTag,
     Enrollment,
     Lesson,
     LessonProgress,
@@ -14,6 +15,8 @@ from .models import (
     Module,
     ModuleProgress,
     Review,
+    Specialization,
+    Wishlist,
 )
 
 
@@ -833,3 +836,121 @@ class WebinarReplayAccessTests(TestCase):
             )
         )
         self.assertEqual(response.status_code, 404)
+
+
+class CourseRecommendationsTestCase(TestCase):
+    """Content-based + collaborative recommendation ranking."""
+
+    @classmethod
+    def setUpTestData(cls):
+        User = get_user_model()
+        cls.instructor = User.objects.create_user(
+            "instr@example.com", "instr@example.com", "pass-1234"
+        )
+        cls.learner = User.objects.create_user(
+            "learner@example.com", "learner@example.com", "pass-1234"
+        )
+        cls.other = User.objects.create_user(
+            "other@example.com", "other@example.com", "pass-1234"
+        )
+
+        # Shared tags / specializations for content-based matching.
+        cls.tag_django = CourseTag.objects.create(name="Django")
+        cls.tag_htmx = CourseTag.objects.create(name="HTMX")
+        cls.spec_web = Specialization.objects.create(title="Web Development")
+
+        # Wishlisted by learner — carries Django + Web Development.
+        cls.wishlisted_course = Course.objects.create(
+            title="Django Foundations",
+            short_description="Learn Django.",
+            instructor=cls.instructor,
+            is_published=True,
+        )
+        cls.wishlisted_course.tags.add(cls.tag_django)
+        cls.wishlisted_course.specializations.add(cls.spec_web)
+        Wishlist.objects.create(user=cls.learner, course=cls.wishlisted_course)
+
+        # Same tags as wishlisted → should score high (content-based).
+        cls.match_course = Course.objects.create(
+            title="Django + HTMX Web Apps",
+            short_description="Modern Django.",
+            instructor=cls.instructor,
+            is_published=True,
+        )
+        cls.match_course.tags.add(cls.tag_django, cls.tag_htmx)
+        cls.match_course.specializations.add(cls.spec_web)
+
+        # Same specialization but different tags → moderate score.
+        cls.spec_only_course = Course.objects.create(
+            title="Web Dev Basics",
+            short_description="Web fundamentals.",
+            instructor=cls.instructor,
+            is_published=True,
+        )
+        cls.spec_only_course.specializations.add(cls.spec_web)
+
+        # Unrelated course → should not rank.
+        cls.unrelated_course = Course.objects.create(
+            title="Cooking 101",
+            short_description="Learn to cook.",
+            instructor=cls.instructor,
+            is_published=True,
+        )
+
+        # Already enrolled → must be excluded.
+        cls.enrolled_course = Course.objects.create(
+            title="Already Enrolled",
+            short_description="You own this.",
+            instructor=cls.instructor,
+            is_published=True,
+        )
+        Enrollment.objects.create(user=cls.learner, course=cls.enrolled_course)
+
+        # Unpublished → must be excluded.
+        cls.unpublished_course = Course.objects.create(
+            title="Unpublished Draft",
+            short_description="Not live yet.",
+            instructor=cls.instructor,
+            is_published=False,
+        )
+
+        # Collaborative signal: other user wishlists the match course too.
+        Wishlist.objects.create(user=cls.other, course=cls.match_course)
+
+    def test_recommendations_are_public(self):
+        """Unauthenticated visitors get newest published courses."""
+        response = self.client.get(reverse("learning:course_recommendations_api"))
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertEqual(data["strategy"], "newest_published")
+        self.assertGreaterEqual(data["count"], 1)
+
+    def test_recommendations_require_auth_for_personalized(self):
+        """Signed-in learners get content-based + collaborative ranking."""
+        self.client.force_login(self.learner)
+        response = self.client.get(reverse("learning:course_recommendations_api"))
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertEqual(data["strategy"], "content_collaborative")
+        slugs = [c["slug"] for c in data["results"]]
+
+        # Wishlisted + enrolled + unpublished are excluded.
+        self.assertNotIn(self.wishlisted_course.slug, slugs)
+        self.assertNotIn(self.enrolled_course.slug, slugs)
+        self.assertNotIn(self.unpublished_course.slug, slugs)
+
+        # Match course ranks highest (shared tags + specialization + collaborative).
+        self.assertEqual(slugs[0], self.match_course.slug)
+        self.assertContains(response, "Django + HTMX Web Apps")
+
+    def test_recommendations_limit(self):
+        """``?limit=`` caps the result count."""
+        self.client.force_login(self.learner)
+        response = self.client.get(
+            reverse("learning:course_recommendations_api"), {"limit": 1}
+        )
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertEqual(len(data["results"]), 1)
+        self.assertEqual(data["count"], 1)
+
