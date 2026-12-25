@@ -1,0 +1,151 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+env:
+  PYTHON_VERSION: "3.11"
+  # The host has no node/npm — use bun (pre-installed at ~/.nvm/...).
+  # CI installs its own bun via oven-sh/setup-bun.
+  NODE_VERSION: "22"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend test suite
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ env.PYTHON_VERSION }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: "uv"
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v3
+
+      - name: Sync Python dependencies (workspace)
+        run: cd projects && uv sync
+
+      - name: Backend system checks
+        run: |
+          cd platforms/custom-platform/backend
+          uv run python manage.py check
+
+      - name: Migrate + seed test data
+        run: |
+          cd platforms/custom-platform/backend
+          uv run python manage.py migrate --noinput
+          uv run python manage.py seed_pages
+          uv run python manage.py seed_navigation
+          uv run python manage.py seed_learning
+
+      - name: Run full backend test suite
+        run: |
+          cd platforms/custom-platform/backend
+          uv run python manage.py test --verbosity=2
+
+      - name: Fragment contract check
+        run: |
+          cd platforms/custom-platform/backend
+          uv run python manage.py fragment_contract --check
+
+  frontend:
+    name: Frontend check + unit tests + Playwright E2E
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: backend
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up bun
+        uses: oven-sh/setup-bun@v1
+        with:
+          bun-version: latest
+
+      - name: Install frontend dependencies
+        run: |
+          cd platforms/custom-platform/frontend
+          bun install
+
+      - name: Frontend type check
+        run: |
+          cd platforms/custom-platform/frontend
+          bun run check
+
+      - name: Frontend unit tests
+        run: |
+          cd platforms/custom-platform/frontend
+          bun test
+
+      - name: Build frontend (static)
+        run: |
+          cd platforms/custom-platform/frontend
+          bun run build
+
+      - name: Set up Python for Playwright seed
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Install uv + sync backend deps (for E2E seed)
+        run: |
+          pip install uv
+          cd projects && uv sync
+
+      - name: Seed E2E test user
+        run: |
+          cd platforms/custom-platform/backend
+          uv run python manage.py migrate --noinput
+          uv run python manage.py seed_e2e_user --force
+        env:
+          E2E_USER_EMAIL: e2e-playwright@custom-platform
+          E2E_USER_PASSWORD: e2e-test-password-do-not-use-in-prod
+
+      - name: Start backend + frontend dev servers for Playwright
+        run: |
+          cd platforms/custom-platform
+          # Backend on :8074, frontend dev on :3000 (proxies /apis etc. to backend)
+          uv run python manage.py runserver 0.0.0.0:8074 > /tmp/e2e-backend.log 2>&1 &
+          BACKEND_PID=$!
+          cd frontend
+          bun run dev > /tmp/e2e-frontend.log 2>&1 &
+          FRONTEND_PID=$!
+          # Wait for both to be reachable
+          for i in $(seq 1 60); do
+            if curl -sf http://127.0.0.1:8074/apis/health/ > /dev/null 2>&1 && \
+               curl -sf http://127.0.0.1:3000/ > /dev/null 2>&1; then
+              echo "Both servers reachable after ${i}s"
+              break
+            fi
+            sleep 1
+          done
+          curl -sf http://127.0.0.1:8074/apis/health/ || (cat /tmp/e2e-backend.log; exit 1)
+          curl -sf http://127.0.0.1:3000/ || (cat /tmp/e2e-frontend.log; exit 1)
+
+      - name: Run Playwright E2E suite
+        run: |
+          cd platforms/custom-platform/frontend
+          bun run test:e2e
+        env:
+          E2E_FRONTEND_URL: http://127.0.0.1:3000
+          E2E_BACKEND_URL: http://127.0.0.1:8074
+          E2E_USER_EMAIL: e2e-playwright@custom-platform
+          E2E_USER_PASSWORD: e2e-test-password-do-not-use-in-prod
+
+      - name: Upload Playwright artifacts on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: platforms/custom-platform/frontend/playwright-report/
+          retention-days: 7

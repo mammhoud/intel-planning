@@ -164,6 +164,9 @@ INSTALLED_APPS = [
     "apps.components",
     "apps.domain",
     "apps.chat",
+    # GraphQL — read-only public API for the Astro road + external clients.
+    # `graphene_django` exposes models through `/graphql/` (graphql_api.schema).
+    "graphene_django",
 ]
 
 # ── Operit admin theme (Unfold) ─────────────────────────────────────────────
@@ -667,6 +670,39 @@ _SHARED_STATIC_DIR = BASE_DIR / "assets" / "static"
 STATICFILES_DIRS = [
     path for path in (_BACKEND_STATIC_DIR, _SHARED_STATIC_DIR) if path.exists()
 ]
+
+# ── CDN / static serving ─────────────────────────────────────────────
+# WhiteNoise (declared dependency) serves /static/ in production. Compression
+# + immutable cache headers keep the compiled bundles small and cacheable.
+# CDN_URL, when set (e.g. https://cdn.custom-platform/static/), prefixes every
+# STATIC_URL reference so rendered HTML points at the CDN edge instead of the
+# origin. Leave unset for local/dev — /static/ is served by WhiteNoise directly.
+_CDN_URL = os.environ.get("CDN_URL", "")
+STATIC_URL = _CDN_URL.rstrip("/") + "/static/" if _CDN_URL else "/static/"
+WHITENOISE_USE_FINDERS = True
+WHITENOISE_AUTOREFRESH = True  # dev convenience; False in production builds
+WHITENOISE_MAX_AGE = 31536000  # 1 year — fingerprinted bundles are immutable
+WHITENOISE_COMPRESSION_EXTENSIONS = [
+    ".css", ".js", ".svg", ".woff2", ".woff", ".ttf", ".eot", ".ico", ".json",
+]
+WHITENOISE_COMPRESS_EXTENSIONS = True  # serve .br / .gz when available
+WHITENOISE_MIMETYPES = {
+    ".woff2": "font/woff2",
+    ".woff": "font/woff",
+    ".ttf": "font/ttf",
+    ".eot": "application/vnd.ms-fontobject",
+    ".svg": "image/svg+xml",
+}
+
+# ── GraphQL ──────────────────────────────────────────────────────────
+# Read-only public GraphQL API at /graphql/ (graphiql enabled in DEBUG).
+# `graphql_api.schema` is the single type root. Keep the surface narrow
+# (pages, articles, carts, orders) until P3b adds provisioning mutations.
+GRAPHENE = {
+    "SCHEMA": "graphql_api.schema",
+    "SCHEMA_OUTPUT": "schema.graphql",  # `manage.py graphql_schema` writes here
+    "MIDDLEWARE": [],  # no auth middleware yet — read-only surface
+}
 
 # ── Wagtail ────────────────────────────────────────────────────────
 # Identity defaults come from the project config cascade (configs/admin.yml +

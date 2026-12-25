@@ -9,6 +9,7 @@ from django_fusion.core.middlewares.language import set_language_api
 from django_fusion.contrib.api import health, branding, layouts
 from django_fusion.designer import urls as fusion_designer_urls
 from django_fusion.tasks.views import TaskCenterView
+from graphene_django.views import GraphQLView
 from plugins.learning import views as learning_views
 from apps.pages import redirects as pages_redirects
 from plugins.learning.api import courses as courses_api
@@ -177,6 +178,14 @@ urlpatterns = [
     path("fragment/pages/<slug:slug>/", pages_api.page_fragment_api, name="page_fragment_api"),
     path("apis/assets/", pages_api.assets_api, name="assets_api"),
 
+    # ── GraphQL — read-only public API (graphene-django) ──
+    # graphiql enabled in DEBUG for the interactive explorer; production
+    # serves POST-only JSON. No mutations exposed yet (P3b provisioning).
+    path(
+        "graphql/",
+        GraphQLView.as_view(graphiql=settings.DEBUG),
+        name="graphql",
+    ),
     # ── Auth status (allauth pages are registered once above) ─────────
     path("apis/auth/status/", pages_api.auth_status_api, name="auth_status_api"),
     path("apis/auth/social-providers/", pages_api.social_providers_api, name="social_providers_api"),

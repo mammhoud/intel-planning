@@ -423,5 +423,17 @@ void THEME_STORAGE_KEY;
       window.__FUSION_SITE_NAME = siteName;
       window.__FUSION_FRAGMENT_TARGET = '#page-region';
     </script>
+
+    <!-- Service Worker — offline shell cache for the Astro road. Core pages
+         and static assets are precached on install; dynamic API calls are
+         network-first. Bump CACHE_NAME in public/sw.js when shell assets
+         change. -->
+    <script is:inline>
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch((err) => {
+          console.warn('[SW] registration failed', err);
+        });
+      }
+    </script>
   </body>
 </html>
