@@ -375,6 +375,21 @@ if _use_postgres:
             "PORT": os.environ.get("DJANGO_DB_PORT") or str(_cfg("DATABASE.postgres.port", "5432")),
         }
     }
+    _replica_host = os.environ.get("DJANGO_DB_REPLICA_HOST") or _cfg(
+        "DATABASE.replica.host", ""
+    )
+    if _replica_host:
+        DATABASES["replica"] = {
+            "ENGINE": "django.db.backends.postgresql",
+            "NAME": os.environ.get("DJANGO_DB_REPLICA_NAME") or DATABASES["default"]["NAME"],
+            "USER": os.environ.get("DJANGO_DB_REPLICA_USER") or DATABASES["default"]["USER"],
+            "PASSWORD": os.environ.get("DJANGO_DB_REPLICA_PASSWORD") or DATABASES["default"]["PASSWORD"],
+            "HOST": _replica_host,
+            "PORT": os.environ.get("DJANGO_DB_REPLICA_PORT") or str(_cfg("DATABASE.replica.port", "5432")),
+        }
+    else:
+        # No replica configured — reads route to default (same primary).
+        DATABASES["replica"] = dict(DATABASES["default"])
 else:
     _db_sqlite_name = os.environ.get("DJANGO_DB_PATH")
     if _db_sqlite_name:
@@ -385,6 +400,19 @@ else:
             _db_sqlite_path = BASE_DIR / _db_sqlite_path
     DATABASES = {
         "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": _db_sqlite_path,
+        },
+        # ── Read replica (multi-region) ──────────────────────────────
+        # ``ReadWriteRouter`` (core/db_routers.py) routes reads to this
+        # database and writes to ``default``.  When no replica host is
+        # configured (local/dev), it falls back to the same file as
+        # ``default`` — reads just go to the same SQLite file, which is
+        # harmless and keeps dev/staging working without a Postgres
+        # read replica.  In production set ``DJANGO_DB_REPLICA_HOST``
+        # (and optionally ``DJANGO_DB_REPLICA_PORT``) to point at a
+        # read replica for read-scale across regions.
+        "replica": {
             "ENGINE": "django.db.backends.sqlite3",
             "NAME": _db_sqlite_path,
         }
